@@ -316,6 +316,35 @@
 	max-width: 46ch;
 }
 
+/* secondary host-only sound toggle */
+.pt-sales__sound {
+	font: inherit;
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 700;
+	font-size: clamp(12px, 1.3vw, 15px);
+	letter-spacing: 0.1em;
+	padding: 8px 14px;
+	min-height: 44px;
+	border: 3px solid var(--ink);
+	background: transparent;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.pt-sales__sound[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+.pt-sales__sound:focus-visible {
+	outline: 3px solid var(--cobalt);
+	outline-offset: 3px;
+}
+
+.pt-sales__sound[hidden] {
+	display: none;
+}
+
 .pt-sales__error {
 	margin: 0;
 	font-weight: 700;

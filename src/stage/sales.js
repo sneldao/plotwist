@@ -1,4 +1,5 @@
 import { renderJoinQr } from "../remote/qr.js";
+import { createStudioAudio } from "./sales-audio.js";
 import lampUrl from "./morning-lamp.svg";
 import "./sales.css";
 
@@ -78,6 +79,7 @@ export function mountSalesStage(root, show) {
 		</div>
 		<div class="pt-sales__controls">
 			<button type="button" class="pt-sales__action" hidden></button>
+			<button type="button" class="pt-sales__sound" aria-pressed="false" hidden>Studio sound: off</button>
 			<p class="pt-sales__cue"></p>
 			<p class="pt-sales__error" role="status" hidden></p>
 		</div>`;
@@ -93,6 +95,7 @@ export function mountSalesStage(root, show) {
 		stamp: el.querySelector(".pt-sales__stamp"),
 		qr: el.querySelector(".pt-sales__qr"),
 		action: el.querySelector(".pt-sales__action"),
+		sound: el.querySelector(".pt-sales__sound"),
 		cue: el.querySelector(".pt-sales__cue"),
 		error: el.querySelector(".pt-sales__error"),
 	};
@@ -114,6 +117,11 @@ export function mountSalesStage(root, show) {
 	let context = "";
 	let pending = null;
 	let errorContext = null;
+	let lastCueEff = null; // effective phase observed for the current pitch
+	const audio = createStudioAudio();
+	let audioOn = false;
+	let audioBlocked = false;
+	let soundPending = false;
 
 	function stopClock() {
 		if (timer !== null) {
@@ -183,6 +191,7 @@ export function mountSalesStage(root, show) {
 		if (sold === null || celebrated || soldBaseline !== 0 || sold <= 0) return;
 		if (eff !== "live") return;
 		celebrated = true;
+		if (lastSnap?.isHost === true) audio.play("sale");
 		el.classList.add("pt-sales--firstsale");
 		ui.stamp.hidden = false;
 		ui.sold.classList.remove("pt-sales__sold--settle");
@@ -241,6 +250,46 @@ export function mountSalesStage(root, show) {
 		if (showError) ui.error.textContent = "That did not take — press again to retry.";
 	}
 
+	function syncSoundControl() {
+		ui.sound.hidden = !(lastSnap?.isHost === true);
+		ui.sound.disabled = soundPending;
+		ui.sound.setAttribute("aria-pressed", String(audioOn));
+		ui.sound.textContent = audioOn
+			? "Studio sound: on"
+			: audioBlocked
+				? "Studio sound: blocked — tap to retry"
+				: "Studio sound: off";
+	}
+
+	ui.sound.addEventListener("click", () => {
+		if (disposed || lastSnap?.isHost !== true || soundPending) return;
+		if (audioOn) {
+			audio.mute();
+			audioOn = false;
+			syncSoundControl();
+			return;
+		}
+		soundPending = true;
+		syncSoundControl();
+		// gesture context must reach AudioContext synchronously before awaits
+		const attempt = audio.enable();
+		Promise.resolve(attempt).then((ok) => {
+			soundPending = false;
+			if (disposed) {
+				if (ok) audio.dispose();
+				return;
+			}
+			if (lastSnap?.isHost !== true) {
+				if (ok) audio.mute();
+				syncSoundControl();
+				return;
+			}
+			audioOn = ok === true;
+			audioBlocked = ok !== true;
+			syncSoundControl();
+		});
+	});
+
 	ui.action.addEventListener("click", async () => {
 		if (disposed || pending !== null) return;
 		const action = actionFor(lastSnap, lastEff);
@@ -264,14 +313,20 @@ export function mountSalesStage(root, show) {
 		}
 	});
 
-	function render(snap) {
+	function render(snap, fromResync = false) {
 		if (disposed) return;
 		lastSnap = snap;
+		if (snap?.isHost !== true && (audioOn || soundPending)) {
+			audio.mute();
+			audioOn = false;
+			soundPending = false;
+		}
 		const pitch = pitchKey(snap);
 		if (pitch !== lastPitchId) {
 			lastPitchId = pitch;
 			soldBaseline = null;
 			celebrated = false;
+			lastCueEff = null;
 			el.classList.remove("pt-sales--firstsale");
 			ui.sold.classList.remove("pt-sales__sold--settle");
 			ui.stamp.hidden = true;
@@ -281,6 +336,15 @@ export function mountSalesStage(root, show) {
 		const eff = effectivePhase(snap);
 		const remaining = remainingFor(snap, eff);
 		lastEff = eff;
+
+		// Phase cues fire only for transitions observed on the same pitch
+		// while the board is live — never on mount, polling, or a catch-up
+		// render after the tab was hidden.
+		if (!fromResync && snap?.isHost === true && document.visibilityState !== "hidden") {
+			if (lastCueEff === "ready" && eff === "live") audio.play("open");
+			else if (lastCueEff === "live" && eff === "closed") audio.play("close");
+		}
+		lastCueEff = eff;
 
 		const sold = validCount(snap?.soldCount);
 		if (sold !== lastSold) {
@@ -307,6 +371,7 @@ export function mountSalesStage(root, show) {
 		const cue = phaseCue(eff);
 		if (ui.cue.textContent !== cue) ui.cue.textContent = cue;
 		paintControls();
+		syncSoundControl();
 
 		// countdown is display-only: tick while live with a valid end time
 		const liveTick = eff === "live" && remaining !== null && remaining > 0;
@@ -321,7 +386,7 @@ export function mountSalesStage(root, show) {
 	}
 
 	const resync = () => {
-		if (!disposed && lastSnap) render(lastSnap);
+		if (!disposed && lastSnap) render(lastSnap, true);
 	};
 	document.addEventListener("visibilitychange", resync);
 	window.addEventListener("pageshow", resync);
@@ -339,6 +404,7 @@ export function mountSalesStage(root, show) {
 		if (disposed) return;
 		disposed = true;
 		stopClock();
+		audio.dispose();
 		document.removeEventListener("visibilitychange", resync);
 		window.removeEventListener("pageshow", resync);
 		if (typeof unsub === "function") unsub();
