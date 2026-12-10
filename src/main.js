@@ -92,7 +92,7 @@ async function boot() {
 		try {
 			liveShow = await createLiveShow(code ? { code, host: true } : { host: true });
 			if (!code) {
-				history.replaceState(null, "", `/?host=${liveShow.snapshot.roomCode}`);
+				history.replaceState(null, "", `?host=${liveShow.snapshot.roomCode}`);
 			}
 			const stage = await loadSurface("./stage/index.js");
 			if (typeof stage?.mountStage === "function") {
@@ -110,10 +110,10 @@ async function boot() {
 	// its host call to action, so no extra link is added alongside it.
 	const stage = await loadSurface("./stage/index.js");
 	if (typeof stage?.mountPreview === "function") {
-		stage.mountPreview(app, { onHost: () => location.assign("/?host=1") });
+		stage.mountPreview(app, { onHost: () => location.assign("?host=1") });
 	} else {
 		const a = document.createElement("a");
-		a.href = "/?host=1";
+		a.href = "?host=1";
 		a.textContent = "Host a live room";
 		a.style.cssText = "display:block;font-size:1.4em;margin:1em 0";
 		app.append(a);
