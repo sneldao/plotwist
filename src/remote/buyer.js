@@ -1,0 +1,320 @@
+import "./buyer.css";
+
+function buzz(pattern) {
+	try {
+		if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+			navigator.vibrate(pattern);
+		}
+	} catch {
+		/* haptics are best-effort */
+	}
+}
+
+/* Buyer phones stay silent — the seller is speaking. Haptics only. */
+
+/**
+ * Mount the buyer remote into `root`.
+ *
+ * @param {HTMLElement} root
+ * @param {object} show — the shared sales interface supplied by Agent B:
+ *   show.subscribe(render) replays the current snapshot immediately and
+ *   pushes updates; show.buy() resolves after the server accepts or
+ *   recognizes the buyer's receipt for the current pitch. Snapshots carry
+ *   { roomCode, joinUrl, pitchId, pitchNumber, phase, product, endsAt,
+ *   soldCount, boughtByMe, isHost }. Phase is ready | live | closed.
+ *   When `show` is nullish, the remote renders a static live-phase demo so
+ *   the surface can be playtested before the backend lands.
+ * @returns {() => void} unmount function.
+ */
+export function mountBuyerRemote(root, show) {
+	let snapshot = null;
+	let buying = false;
+	let buyError = null;
+	/* Pitch the last tap was acknowledged for, receipt still pending. */
+	let ackedPitch = null;
+	let wakeLock = null;
+	let unsub = null;
+	let dead = false;
+
+	root.innerHTML = "";
+	root.classList.add("plotwist-buyer");
+
+	const roomBar = document.createElement("div");
+	roomBar.className = "pb-room";
+
+	const main = document.createElement("div");
+	main.className = "pb-main";
+
+	const status = document.createElement("p");
+	status.className = "pb-status";
+	status.setAttribute("role", "status");
+	status.setAttribute("aria-live", "polite");
+
+	root.append(roomBar, status, main);
+
+	async function keepAwake() {
+		try {
+			const req = await navigator.wakeLock?.request("screen");
+			if (req) {
+				wakeLock = req;
+				wakeLock.addEventListener?.("release", () => {
+					wakeLock = null;
+				});
+			}
+		} catch {
+			/* WakeLock is best-effort */
+		}
+	}
+
+	function onVisible() {
+		if (!dead && document.visibilityState === "visible" && !wakeLock) {
+			void keepAwake();
+		}
+	}
+
+	const firstGesture = () => {
+		void keepAwake();
+	};
+	root.addEventListener("pointerdown", firstGesture, { once: true });
+	document.addEventListener("visibilitychange", onVisible);
+
+	function setStatus(text, toneName = "") {
+		status.textContent = text;
+		if (toneName) status.dataset.tone = toneName;
+		else delete status.dataset.tone;
+	}
+
+	function productTitle() {
+		return snapshot?.product?.title || "this";
+	}
+
+	async function buy() {
+		if (snapshot?.phase !== "live" || buying) return;
+		if (snapshot.boughtByMe) return;
+		const pitchId = snapshot.pitchId;
+		buying = true;
+		buyError = null;
+		paint();
+		try {
+			await show?.buy?.();
+			if (dead) return;
+			/* Server receipt arrives via snapshot; only celebrate a tap that
+			   is still for the pitch it was made on. */
+			if (snapshot?.phase === "live" && snapshot.pitchId === pitchId && !snapshot.boughtByMe) {
+				/* buy() resolved but the receipt hasn't landed yet — say so
+				   instead of faking success. The button stays armed and the
+				   snapshot will flip us to Bought. */
+				ackedPitch = pitchId;
+				buzz(15);
+			}
+		} catch {
+			if (dead) return;
+			if (snapshot?.phase === "live" && snapshot.pitchId === pitchId && !snapshot.boughtByMe) {
+				buyError = pitchId;
+				setStatus("Couldn't send. Tap to retry — you won't buy twice.", "bad");
+				buzz([30, 40, 30]);
+			}
+		} finally {
+			buying = false;
+			if (!dead) paint();
+		}
+	}
+
+	function renderRoomBar() {
+		roomBar.innerHTML = "";
+		const label = document.createElement("span");
+		label.textContent = snapshot?.roomCode ? "You're a buyer" : "plotwist";
+		const code = document.createElement("span");
+		code.className = "pb-room-code";
+		code.textContent = snapshot?.roomCode ?? "····";
+		const pitch = document.createElement("span");
+		pitch.className = "pb-pitch";
+		pitch.textContent =
+			snapshot?.pitchNumber != null ? `Seller ${snapshot.pitchNumber}` : "";
+		roomBar.append(label, code, pitch);
+	}
+
+	function renderBuyButton() {
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "pb-buy";
+		if (buyError) btn.classList.add("pb-buy-error");
+		btn.disabled = buying;
+		btn.setAttribute("aria-live", "off");
+
+		const tag = document.createElement("span");
+		tag.className = "pb-buy-tag";
+		tag.textContent = productTitle();
+
+		const label = document.createElement("span");
+		label.className = "pb-buy-label";
+		label.textContent = buying ? "Sending…" : buyError ? "Tap to retry" : "I'd buy it";
+
+		const hint = document.createElement("span");
+		hint.className = "pb-buy-hint";
+		hint.textContent = buying
+			? "One tap is enough — hold tight."
+			: "One tap per seller. Doing nothing means pass.";
+
+		btn.append(tag, label, hint);
+		btn.addEventListener("click", () => void buy());
+		btn.addEventListener("pointerdown", () => {
+			if (!btn.disabled) buzz(8);
+		});
+		return btn;
+	}
+
+	function paint() {
+		if (dead) return;
+
+		const phase = snapshot?.phase ?? "lobby";
+		const bought = snapshot?.boughtByMe === true;
+		root.dataset.phase = phase;
+
+		const focusedBuy = main.contains(document.activeElement) && document.activeElement !== main;
+		main.innerHTML = "";
+
+		renderRoomBar();
+
+		if (!snapshot) {
+			setStatus("Connecting to the room…");
+			const p = document.createElement("p");
+			p.className = "pb-title";
+			p.textContent = "Look up at the projector.";
+			main.append(p);
+			return;
+		}
+
+		if (snapshot.isHost) {
+			setStatus("You're the host — run the pitch from the projector.");
+			const p = document.createElement("p");
+			p.className = "pb-title";
+			p.textContent = "This phone is a buyer screen; the stage runs the show.";
+			main.append(p);
+			return;
+		}
+
+		if (phase === "ready") {
+			const eyebrow = document.createElement("p");
+			eyebrow.className = "pb-eyebrow";
+			eyebrow.textContent = "YOU'RE A BUYER";
+			const title = document.createElement("p");
+			title.className = "pb-title";
+			title.textContent = "Look up until the pitch starts.";
+			const product = document.createElement("p");
+			product.className = "pb-product";
+			product.textContent = `For sale: ${productTitle()}`;
+			main.append(eyebrow, title, product);
+			if (!bought) setStatus("The host will start the 30-second clock.");
+			return;
+		}
+
+		if (phase === "live") {
+			if (bought) {
+				const glow = document.createElement("div");
+				glow.className = "pb-sold-flash";
+				glow.setAttribute("aria-hidden", "true");
+				main.append(glow);
+				const title = document.createElement("p");
+				title.className = "pb-title pb-bought";
+				title.textContent = "Bought! Look up.";
+				main.append(title);
+				setStatus(`You bought ${productTitle()}. Watch the seller.`, "good");
+				return;
+			}
+			const eyebrow = document.createElement("p");
+			eyebrow.className = "pb-eyebrow";
+			eyebrow.textContent = "THE PITCH IS LIVE";
+			main.append(eyebrow, renderBuyButton());
+			if (focusedBuy) {
+				main.querySelector(".pb-buy")?.focus({ preventScroll: true });
+			}
+			if (buying) {
+				setStatus("Sending…");
+			} else if (!buyError && ackedPitch !== snapshot?.pitchId) {
+				setStatus("Convinced? Tap once.");
+			} else if (!buyError) {
+				setStatus("Confirmed — waiting for the room…");
+			}
+			return;
+		}
+
+		if (phase === "closed") {
+			const eyebrow = document.createElement("p");
+			eyebrow.className = "pb-eyebrow";
+			eyebrow.textContent = bought ? "SOLD TO YOU" : "PITCH OVER";
+			const count = document.createElement("p");
+			count.className = "pb-count";
+			const n = Number(snapshot.soldCount ?? 0);
+			count.textContent = `SOLD ${n}`;
+			const stay = document.createElement("p");
+			stay.className = "pb-stay";
+			stay.textContent = bought
+				? "Nice. Stay here for the next seller."
+				: "Stay here for the next seller.";
+			main.append(eyebrow, count, stay);
+			setStatus(
+				bought ? "Your buy is in. Same room, next seller." : "Same room — the next seller is up soon.",
+			);
+			return;
+		}
+
+		setStatus("Look up at the projector.");
+	}
+
+	if (!show || typeof show.subscribe !== "function") {
+		snapshot = {
+			roomCode: "DEMO",
+			joinUrl: "",
+			pitchId: "demo-pitch-1",
+			pitchNumber: 1,
+			phase: "live",
+			product: { title: "A lamp for people who hate mornings", imageUrl: null },
+			endsAt: null,
+			soldCount: 0,
+			boughtByMe: false,
+			isHost: false,
+		};
+		paint();
+		return () => {
+			dead = true;
+			root.innerHTML = "";
+		};
+	}
+
+	unsub = show.subscribe((next) => {
+		if (dead) return;		const pitchChanged = snapshot?.pitchId !== next?.pitchId;
+		const newlyBought = next?.boughtByMe && !snapshot?.boughtByMe;
+		snapshot = next;
+		if (pitchChanged) {
+			/* New seller: drop any in-flight buy state; the button re-arms.
+			   boughtByMe comes from the server, so a refresh restores the
+				   receipt without ever re-sending. */
+			buying = false;
+			buyError = null;
+			ackedPitch = null;
+		}
+		if (next?.boughtByMe && buyError) buyError = null;
+		if (next?.boughtByMe) ackedPitch = null;
+		if (newlyBought && next?.phase === "live") buzz([20, 60, 20]);
+		paint();
+	});
+
+	return () => {
+		dead = true;
+		try {
+			typeof unsub === "function" ? unsub() : unsub?.unsubscribe?.();
+		} catch {
+			/* unsubscribe is best-effort */
+		}
+		try {
+			wakeLock?.release?.();
+		} catch {
+			/* best-effort */
+		}
+		document.removeEventListener("visibilitychange", onVisible);
+		root.innerHTML = "";
+	};
+}
+
+export default mountBuyerRemote;

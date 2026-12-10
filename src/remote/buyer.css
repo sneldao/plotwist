@@ -1,0 +1,256 @@
+/* plotwist — Agent C: buyer remote for "Sell me this X". Mobile-first,
+   dark-room friendly. Silent by design: haptics only, the seller speaks. */
+
+.plotwist-buyer {
+	--pb-bg: #141318;
+	--pb-ink: #f5f2ea;
+	--pb-muted: #b9b3a6;
+	--pb-line: #2c2c36;
+	--pb-buy: #ffd23f;
+	--pb-buy-ink: #241a02;
+	--pb-good: #8fe3a8;
+	--pb-bad: #ff9d94;
+	--pb-focus: #7cc4ff;
+	--pb-card: #1c1c24;
+	box-sizing: border-box;
+	min-height: 100dvh;
+	margin: 0 auto;
+	max-width: 30rem;
+	padding: 1.25rem 1.25rem 2.5rem;
+	background: var(--pb-bg);
+	color: var(--pb-ink);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-tap-highlight-color: transparent;
+	overscroll-behavior: none;
+}
+
+.plotwist-buyer * {
+	box-sizing: inherit;
+}
+
+.pb-main {
+	position: relative;
+}
+
+.pb-room {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+	font-size: 0.875rem;
+	color: var(--pb-muted);
+}
+
+.pb-room-code {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.18em;
+	font-weight: 700;
+	color: var(--pb-ink);
+	border: 1px solid var(--pb-line);
+	border-radius: 0.5rem;
+	padding: 0.35rem 0.6rem;
+}
+
+.pb-pitch {
+	margin-left: auto;
+	font-size: 0.8rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.pb-eyebrow {
+	margin: 0 0 0.35rem;
+	font-size: 0.75rem;
+	letter-spacing: 0.22em;
+	color: var(--pb-muted);
+}
+
+.pb-title {
+	margin: 0 0 1rem;
+	font-size: 1.6rem;
+	line-height: 1.15;
+}
+
+/* Ready phase: name the prize so a cold join knows what's happening. */
+.pb-product {
+	margin: 0 0 1rem;
+	font-size: 1.1rem;
+	color: var(--pb-buy);
+	font-weight: 600;
+}
+
+.pb-status {
+	min-height: 1.75rem;
+	margin: 0 0 1rem;
+	font-size: 1rem;
+	color: var(--pb-muted);
+}
+
+.pb-status[data-tone="good"] {
+	color: var(--pb-good);
+}
+
+.pb-status[data-tone="bad"] {
+	color: var(--pb-bad);
+}
+
+/* The one big button. Thumb-sized, unmissable, keyboard-operable. */
+.pb-buy {
+	appearance: none;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	display: block;
+	width: 100%;
+	min-height: 9rem;
+	margin-top: 0.5rem;
+	border: 0;
+	border-radius: 1.25rem;
+	background: var(--pb-buy);
+	color: var(--pb-buy-ink);
+	padding: 1.25rem 1.1rem;
+	text-align: center;
+	cursor: pointer;
+	transition: transform 80ms ease-out;
+}
+
+.pb-buy-tag {
+	display: block;
+	font-size: 0.85rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	opacity: 0.75;
+	margin-bottom: 0.35rem;
+}
+
+.pb-buy-label {
+	display: block;
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.1;
+}
+
+.pb-buy-hint {
+	display: block;
+	margin-top: 0.4rem;
+	font-size: 0.85rem;
+	opacity: 0.7;
+}
+
+.pb-buy:disabled {
+	cursor: wait;
+	opacity: 0.8;
+}
+
+.pb-buy:focus-visible {
+	outline: 3px solid var(--pb-focus);
+	outline-offset: 3px;
+}
+
+.pb-buy:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+.pb-buy-error {
+	animation: pb-shake 320ms ease-in-out;
+	outline: 3px solid var(--pb-bad);
+	outline-offset: 3px;
+}
+
+@keyframes pb-shake {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	20% {
+		transform: translateX(-6px);
+	}
+	40% {
+		transform: translateX(5px);
+	}
+	60% {
+		transform: translateX(-3px);
+	}
+	80% {
+		transform: translateX(2px);
+	}
+}
+
+/* Bought state: the phone becomes a receipt. */
+.pb-bought {
+	color: var(--pb-good);
+	animation: pb-rise 240ms ease-out;
+}
+
+@keyframes pb-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+.pb-sold-flash {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 5;
+	background: radial-gradient(ellipse at center, rgba(255, 210, 63, 0.35), rgba(255, 210, 63, 0.06));
+	animation: pb-flashfade 1.2s ease-out forwards;
+}
+
+@keyframes pb-flashfade {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+/* Closed state: the count, nothing else to do. */
+.pb-count {
+	margin: 0.5rem 0;
+	font-size: 3rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	font-variant-numeric: tabular-nums;
+}
+
+.pb-stay {
+	margin: 0.5rem 0 0;
+	font-size: 1rem;
+	color: var(--pb-muted);
+}
+
+@media (min-width: 48rem) {
+	.plotwist-buyer {
+		max-width: 34rem;
+	}
+	.pb-title {
+		font-size: 1.9rem;
+	}
+}
+
+@supports (padding: env(safe-area-inset-top)) {
+	.plotwist-buyer {
+		padding-top: calc(1.25rem + env(safe-area-inset-top));
+		padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pb-buy {
+		transition: none;
+	}
+	.pb-buy-error,
+	.pb-bought {
+		animation: none;
+	}
+	.pb-sold-flash {
+		animation: none;
+		opacity: 0.3;
+	}
+}
