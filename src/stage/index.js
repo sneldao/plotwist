@@ -426,7 +426,7 @@ export function mountPreview(root, { onHost, onJoin, joinOpen = false } = {}) {
 
 	const kicker = document.createElement("p");
 	kicker.className = "pt-deck__kicker";
-	kicker.textContent = "SOLO DEMO · NO ROOM NEEDED";
+	kicker.textContent = "TRY IT · NO ROOM NEEDED";
 
 	const title = document.createElement("h2");
 	title.className = "pt-deck__title";
@@ -444,6 +444,8 @@ export function mountPreview(root, { onHost, onJoin, joinOpen = false } = {}) {
 			current = current === "news" ? "wildlife" : "news";
 			applyScene(ui, CHANNELS[current]);
 			animateCut(ui);
+			intro.textContent =
+				"In a live room, one person tells the story. Everyone else votes on their phones.";
 			cutBtn.textContent = `Cut to ${current === "news" ? "Wildlife" : "News"}`;
 			const res = PREVIEW_RESULT[current];
 			onair.textContent = res.onair;

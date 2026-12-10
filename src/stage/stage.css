@@ -686,10 +686,15 @@
 	align-self: stretch;
 	margin-top: 4px;
 	padding: 14px 18px;
+	background: #962b1e;
 	font-size: 1.25rem;
 	font-weight: 800;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
+}
+
+.pt-stage--preview.pt-stage--wildlife .pt-deck__cut {
+	background: #264432;
 }
 
 .pt-stage--preview .pt-deck__result {
@@ -718,19 +723,47 @@
 }
 
 .pt-stage--preview .pt-deck__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	min-width: 0;
+	margin: 0;
 	padding: 0;
 	border: 0;
+	box-shadow: none;
 	background: none;
 	font: inherit;
-	color: var(--accent);
+	font-size: 0.95rem;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: normal;
+	color: #962b1e;
 	text-decoration: underline;
 	cursor: pointer;
 }
 
+.pt-stage--preview .pt-deck__link:hover {
+	background: none;
+}
+
+.pt-stage--preview .pt-deck__link:active {
+	box-shadow: none;
+	transform: none;
+}
+
 .pt-stage--preview .pt-deck__join summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
 	cursor: pointer;
-	color: var(--accent);
+	font-size: 0.95rem;
+	color: #962b1e;
 	text-decoration: underline;
+}
+
+.pt-stage--preview.pt-stage--wildlife .pt-deck__link,
+.pt-stage--preview.pt-stage--wildlife .pt-deck__join summary {
+	color: #264432;
 }
 
 .pt-stage--preview .pt-deck__join form {
@@ -746,7 +779,9 @@
 }
 
 .pt-stage--preview .pt-deck__join input {
-	width: 9ch;
+	width: 12ch;
+	min-width: 130px;
+	max-width: 100%;
 	padding: 8px 10px;
 	border: 2px solid var(--ink);
 	background: var(--paper);
@@ -782,5 +817,48 @@
 	.pt-stage--preview .pt-stage__subject,
 	.pt-stage--preview .pt-stage__ident {
 		width: min(58vw, 220px);
+	}
+}
+
+@media (min-width: 820px) {
+	.pt-stage--preview {
+		display: grid;
+		grid-template-columns: minmax(270px, 0.8fr) minmax(0, 1.35fr);
+		grid-template-rows: auto 1fr;
+		align-items: start;
+		align-content: start;
+		column-gap: clamp(20px, 3vw, 48px);
+	}
+
+	.pt-stage--preview .pt-stage__mast {
+		grid-column: 1 / -1;
+	}
+
+	.pt-stage--preview .pt-deck {
+		width: 100%;
+		max-width: none;
+	}
+
+	.pt-stage--preview .pt-deck__title {
+		font-size: clamp(32px, 3.5vw, 60px);
+	}
+
+	/* Solo preview hides the copy column contents anyway; keep the
+	   artwork and headline centered and fully visible. */
+	.pt-stage--preview .pt-stage__screen .pt-stage__field {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pt-stage--preview .pt-stage__copy {
+		display: none;
+	}
+
+	.pt-stage--preview .pt-stage__art {
+		justify-items: center;
+	}
+
+	.pt-stage--preview .pt-stage__subject,
+	.pt-stage--preview .pt-stage__ident {
+		width: min(38vw, 380px);
 	}
 }
