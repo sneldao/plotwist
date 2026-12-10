@@ -144,6 +144,34 @@ Explicitly out: shake-to-vote (iOS motion permission = door friction), vote
 percentages (kills the reveal), new channels, anything needing accounts or
 camera.
 
+## 2026-12-10 — Agent C: remote delight half shipped + verified live
+
+Implemented entirely in `src/remote/` (no shared files touched):
+
+- **Hold-to-vote:** press-and-hold ~550ms with a fill meter, rising charge
+  tone and a ready tick; release to lock in. Quick taps no longer vote
+  (verified: tap → `aria-pressed=false`, 800ms hold → vote locked in).
+  Keyboard (Space/Enter hold) works the same; native click-through is
+  swallowed; long-press context menu suppressed; screen-reader hold hint
+  included.
+- **Phones-as-lighting:** reveal paints a channel-tinted screen glow overlay
+  (verified in DOM: `pw-glow-wildlife`), plus WakeLock so screens stay up
+  for the show (requested on first gesture, re-acquired on foreground).
+- **Role signatures:** shutter double-buzz + three-blip jingle for NEWS;
+  long growl buzz + descending sweep for WILDLIFE. Lock-in gets a soft
+  two-tone confirm. All WebAudio, zero assets, everything guarded.
+- Copy retuned for the gesture (“VOTE NOW — HOLD A CHANNEL”, “Press, hold,
+  release…”); reveal cue gets a gentle rise-in, disabled under
+  `prefers-reduced-motion`.
+
+Verified live (room `8FB9BFD7`, WILDLIFE path — both reveal branches now
+proven across rounds): `lint` clean, `build` passes, show tests 5/5, dev
+server stopped afterward.
+
+A's half remains: channel-slam cut, auto-cycling TV-left-on preview,
+test-card idle state. Suggested: A pairs the slam timing to the remote's
+reveal beat (~0.5s static, then cut) so projector + room glow land together.
+
 ## 2026-12-10 — Public HTTPS: GitHub Pages live round verified
 
 Site: <https://sneldao.github.io/plotwist/> (GitHub Pages, repo
@@ -170,3 +198,42 @@ host + mobile-emulated (iPhone 14) audience, one new live room:
   `/plotwist/`.
 
 Limits: browser emulation only — no physical phone, no mobile-data run.
+
+## 2026-12-10 — Launch Week 16 recon: what Supabase is hyping, and what it means for us
+
+Researched via Tavily (public sources) on submission day.
+
+**Launch Week 16 is live this week (Dec 7–11); the theme is AI agents.**
+
+- Day 1 (Dec 7): Storage Versioning, public alpha — an undo button for files.
+- Day 2 (Dec 8): Scoped access for Supabase MCP — scope an agent to chosen
+  projects, keep it within the connector's role, confirm destructive SQL.
+  Supabase is explicitly warning about prompt injection.
+- Day 4 (Dec 10): Supabase CLI v3 with agentic debugging; Connected Logs
+  (trace one request or user across logs with a coding agent).
+- Backdrop (AWS re:Invent, Dec 3): ~60% of new Supabase databases are now
+  provisioned by AI agents; LinkedIn post claims growth from 1,500/week to
+  1M+ databases per week.
+
+**Builder Day rules checked against plotwist** (supabase.com/builderday/rules):
+
+- Requires at least one of Database, Auth, Storage, Edge Functions,
+  Realtime. plotwist uses all five — a pitch line, not just compliance.
+- Public repo, readable: ours is public.
+- Submit before minute 90 on the city page; submitting does not stop you
+  building.
+- Judging heuristics: something people want to show a friend, actually
+  works, understandable in a few seconds. Voters decide from a short
+  preview — "a project that explains itself does better than a bigger one
+  that does not."
+- Pitch round: top 3 get 3 minutes on the big screen, use the live
+  project, no slides needed. Judges pick the city winner.
+
+**Actions taken from the recon:**
+
+- Pitch should name all five Supabase features in the first 30 seconds and
+  lean on the live Realtime demo (the room voting is the show).
+- README first screen and the solo preview (`/`) are the voter storefront:
+  one glance must say "audience votes, story changes."
+- Verify the London city page submission (repo link + live URL) well
+  before minute 90.
