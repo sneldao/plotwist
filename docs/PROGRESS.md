@@ -237,3 +237,47 @@ Researched via Tavily (public sources) on submission day.
   one glance must say "audience votes, story changes."
 - Verify the London city page submission (repo link + live URL) well
   before minute 90.
+
+## 2026-12-10 — Social recon (Monid free social API): trends and what they mean for plotwist
+
+Ran Monid CLI (provider `sft`, free tier: 50 calls/hour, 200/day shared
+across instagram/youtube/tiktok/x/reddit/linkedin; 300/day across all sft
+endpoints) over TikTok, Reddit and YouTube. Note: Reddit search requires
+every keyword to match a post, so keep queries to one or two words.
+
+**What the data says (past week):**
+
+- TikTok "supabase": small, builder-centric audience. Supabase's own
+  Launch Week Day 1 video: 3,080 views, 208 likes; everything else under
+  ~250 views.
+- TikTok "vibe coding": biggest hit 8.1K views — an Indonesian video on
+  20,656 vibe-coded apps leaking data. Security anxiety is the one
+  vibe-coding theme that travels; most posts sit under 1K views.
+- Reddit "supabase" this week: dominated by security anxiety ("Is
+  supabase database hackable?", "Security review of pre-launch app", RLS
+  leak warnings) plus recurring Supabase-vs-alternatives comparison
+  threads. Near-zero Builder Day chatter on Reddit.
+- YouTube: evergreen tutorials dominate ("Getting Started with Supabase
+  Realtime" 6.8K views; "Broadcast from Database" 11K). Realtime has a
+  long tail, no viral spike.
+
+**Insights to build and pitch by:**
+
+1. Security is the resonant Supabase theme, and plotwist is clean:
+   anonymous auth, RLS-scoped ballots, 403 on unauthorized reveals. Pitch
+   line: "a room game where 200 strangers' phones hit your database, and
+   the security holds."
+2. The audience is in the room, not on the feed. Builder Day votes come
+   from people physically present; don't spend submission-hour on social
+   posting. The social play is after the event: a 30-second clip of a
+   room reacting to the projector beats tutorial-format content in this
+   niche.
+3. Hooks that work here: a stunt ("I put 200 phones in one room and let
+   them change the story") or a promise, not feature framing.
+4. Realtime is under-marketed: Supabase's own Realtime videos are old
+   with modest views. "Postgres Realtime as a party trick" is an angle
+   nobody owns — useful for the global round.
+
+Tool notes: Monid CLI already installed and authenticated
+(`monid run -p sft -e /free/tiktok/search -i '{...}'`). Tavily key shared
+in chat earlier should be rotated; keep keys out of the repo.
