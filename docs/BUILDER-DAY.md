@@ -10,8 +10,9 @@ up the projector *while the seller is still speaking*. That is the demo.
 and let buyers scan its single QR. Visitors on the homepage can try a local
 sample or enter a room code. News/Wildlife remains available for existing
 rooms; it is not another decision a first-time player needs to make.
-The [London entry](https://supabase.com/builderday/city/london/p/plotwist) is
-already submitted; its captured preview is separate from the live app.
+The [London voting entry](https://supabase.com/builderday/city/london/p/sell-me-this-lamp-by-plotwist)
+was resubmitted at 20:23 UTC as **Sell Me This Lamp by plotwist**. Share
+this link rather than the original channel-game entry.
 
 ### Run the show
 
