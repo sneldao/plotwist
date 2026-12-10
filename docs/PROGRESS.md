@@ -330,3 +330,7 @@ Looked at what a cold visitor actually sees on the public Pages site: the homepa
 C-lane fix, verified: the buyer ready screen now names the prize — "For sale: A lamp for people who hate mornings" in the buy-gold style — so a scanned-in stranger knows what they're buying before the clock starts (lint clean, browser-asserted). Uncommitted: that one-line addition + this entry.
 
 Clarity recommendations, in leverage order: (1) B/human — deploy the current tree; every sales link is broken until then, nothing else matters. (2) A/human — give the homepage one job for cold visitors (what it is in one line, demo auto-plays, room actions labeled "In the room? …"), and decide which game is the front door — two unexplained games is the core confusion. (3) B — after deploy, single dead-end sweep: every shared/entry URL either works or says exactly what to do next. (4) Human — re-run the stranger test on the deployed site, not localhost.
+
+## 2026-12-10 — Sales release shipped
+
+Sales release: projector `b631126`, buyer remote `098fd29`, sales homepage + manual-entry repair `800dea3`. The projector renders ledger counts; a retry by one buyer cannot increase the total. Browser/hosted verification is recorded in docs/supabase.md. Physical-phone/mobile-data check remains in docs/PLAYTEST.md. Existing channel rooms stay available.

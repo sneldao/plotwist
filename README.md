@@ -14,10 +14,14 @@ when they're convinced. Watch the first sale land while the seller is still talk
 
 ### Original channel game
 
-[Try the channel demo](https://sneldao.github.io/plotwist/?mode=channels) ·
-[Host a News/Wildlife room](https://sneldao.github.io/plotwist/?mode=channels&host=1).
-Old `?host=CODE` and `?room=CODE` links still restore and join their original
-channel rooms. Sales rooms always share buyer links containing `mode=sell`.
+The bare `/` URL is now the sales front door. The News/Wildlife game lives
+behind its own routes:
+
+- `/?mode=channels` — [solo channel demo](https://sneldao.github.io/plotwist/?mode=channels)
+- `/?mode=channels&join=1` — enter a channel room code by hand
+- `/?mode=channels&host=1` — [host a News/Wildlife room](https://sneldao.github.io/plotwist/?mode=channels&host=1)
+- `/?room=CODE` (and `?host=CODE`) — old links still join and restore their
+  original channel rooms. Sales rooms always share buyer links containing `mode=sell`.
 
 See the [build handoff](docs/BUILDER-DAY.md), [live verification log](docs/PROGRESS.md)
 and [Supabase setup](docs/supabase.md). At Builder Day the room votes decide the
