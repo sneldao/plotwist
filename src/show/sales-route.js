@@ -96,13 +96,15 @@ function mountSalesFallback(root, show) {
 }
 
 function mountJoinForm(root) {
+	const panel = document.createElement("section");
+	panel.className = "sales-join-panel";
 	const heading = document.createElement("h1");
-	heading.className = "pt-pitch-entry__title";
+	heading.className = "sales-join__title";
 	heading.textContent = "Join as a buyer";
 	const intro = document.createElement("p");
+	intro.className = "sales-join__intro";
 	intro.textContent =
 		"Enter the code on the projector. When the pitch starts, tap once if you'd buy it. No payment.";
-	root.append(heading, intro);
 	const form = document.createElement("form");
 	form.className = "sales-join";
 	form.noValidate = true;
@@ -139,12 +141,12 @@ function mountJoinForm(root) {
 		}
 		location.assign(`?mode=sell&room=${encodeURIComponent(code)}`);
 	});
-	root.append(form);
 	const back = document.createElement("a");
 	back.className = "sales-join__back";
 	back.href = "./";
 	back.textContent = "Back to plotwist";
-	root.append(back);
+	panel.append(heading, intro, form, back);
+	root.append(panel);
 	input.focus();
 }
 
@@ -219,6 +221,7 @@ export async function bootSales(root, params) {
 	// ?mode=sell&join=1: manual room-code entry. Bare homepage mounts the
 	// sales home card instead — no server traffic until a real route.
 	if (params.has("join")) {
+		await import("../stage/sales-home.css");
 		mountJoinForm(root);
 		return null;
 	}

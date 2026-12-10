@@ -21,7 +21,7 @@ export function mountSalesHome(root) {
 					<a class="sales-home__primary" href="?mode=sell&host=1">Host on a big screen</a>
 					<a class="sales-home__secondary" href="?mode=sell&join=1">Join as a buyer</a>
 				</div>
-				<p class="sales-home__note">Have a room code? Join above. No money changes hands.</p>
+				<p class="sales-home__note">No money changes hands.</p>
 			</div>
 			<figure class="sales-home__ticket">
 				<p class="sales-home__lot">LOT 01 · THE MORNING LAMP</p>

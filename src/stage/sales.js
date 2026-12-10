@@ -78,6 +78,7 @@ export function mountSalesStage(root, show) {
 		</div>
 		<div class="pt-sales__controls">
 			<button type="button" class="pt-sales__action" hidden></button>
+			<p class="pt-sales__cue"></p>
 			<p class="pt-sales__error" role="status" hidden></p>
 		</div>`;
 
@@ -92,6 +93,7 @@ export function mountSalesStage(root, show) {
 		stamp: el.querySelector(".pt-sales__stamp"),
 		qr: el.querySelector(".pt-sales__qr"),
 		action: el.querySelector(".pt-sales__action"),
+		cue: el.querySelector(".pt-sales__cue"),
 		error: el.querySelector(".pt-sales__error"),
 	};
 
@@ -155,6 +157,15 @@ export function mountSalesStage(root, show) {
 		const t = endsAtMs(snap);
 		if (!Number.isFinite(t)) return null; // still syncing
 		return Math.max(0, Math.min(LIVE_SECONDS, Math.ceil((t - nowFor(snap)) / 1000)));
+	}
+
+	function phaseCue(eff) {
+		if (eff === "ready")
+			return "Choose a seller. Start the clock when they're ready.";
+		if (eff === "live")
+			return "Sell us the lamp. Buyers: tap when you're convinced.";
+		if (eff === "closed") return "Time's up. Bring up the next seller.";
+		return "";
 	}
 
 	function phaseLabel(eff, remaining) {
@@ -293,6 +304,8 @@ export function mountSalesStage(root, show) {
 		const label = phaseLabel(eff, remaining);
 		if (ui.phase.textContent !== label) ui.phase.textContent = label;
 		el.dataset.phase = eff;
+		const cue = phaseCue(eff);
+		if (ui.cue.textContent !== cue) ui.cue.textContent = cue;
 		paintControls();
 
 		// countdown is display-only: tick while live with a valid end time

@@ -334,3 +334,10 @@ Clarity recommendations, in leverage order: (1) B/human — deploy the current t
 ## 2026-12-10 — Sales release shipped
 
 Sales release: projector `b631126`, buyer remote `098fd29`, sales homepage + manual-entry repair `800dea3`. The projector renders ledger counts; a retry by one buyer cannot increase the total. Browser/hosted verification is recorded in docs/supabase.md. Physical-phone/mobile-data check remains in docs/PLAYTEST.md. Existing channel rooms stay available.
+
+Public Pages check, two isolated browser sessions: the homepage sample reached
+`SOLD 1` without creating a room. From **Host on a big screen**, the live room
+started a separate tally. A second browser opened the projector's buyer link
+and tapped **I'd buy it**; the projector showed `SOLD 1` during the pitch and
+the dedicated remote showed **Bought! Look up.** Reloading that remote
+restored its receipt. This exercised the QR destination, not a physical scan.

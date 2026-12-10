@@ -219,7 +219,7 @@ export function mountBuyerRemote(root, show) {
 			const title = document.createElement("p");
 			title.className = "pb-title";
 			title.textContent =
-				"Watch the seller. Tap “I'd buy it” when you're convinced.";
+				"Watch the seller. Your buy button appears when the pitch starts.";
 			const product = document.createElement("p");
 			product.className = "pb-product";
 			product.textContent = `For sale: ${productTitle()}`;

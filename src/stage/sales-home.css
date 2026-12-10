@@ -7,7 +7,10 @@
 .sales-home *::after,
 .sales-join,
 .sales-join *,
+.sales-join-panel,
+.sales-join-panel *,
 .sales-join__title,
+.sales-join__intro,
 .sales-join__back {
 	box-sizing: border-box;
 }
@@ -58,7 +61,7 @@ body:has(.sales-join) {
 	font-size: clamp(11px, 1.4vw, 14px);
 	font-weight: 700;
 	letter-spacing: 0.22em;
-	color: var(--orange);
+	color: #93400e;
 }
 
 /* ---------- hero ---------- */
@@ -156,7 +159,7 @@ body:has(.sales-join) {
 	font-size: 12px;
 	font-weight: 700;
 	letter-spacing: 0.18em;
-	color: var(--orange);
+	color: #93400e;
 	margin: 0;
 	border-bottom: 2px solid var(--ink);
 	padding-bottom: 8px;
@@ -207,7 +210,7 @@ body:has(.sales-join) {
 	font: inherit;
 	font-weight: 700;
 	font-size: 15px;
-	color: var(--cream);
+	color: var(--ink);
 	background: var(--orange);
 	border: 3px solid var(--ink);
 	box-shadow: 4px 4px 0 var(--ink);
@@ -232,6 +235,20 @@ body:has(.sales-join) {
 }
 
 /* ---------- join form (sales-join, mounted by sales-route) ---------- */
+
+.sales-join-panel {
+	max-width: 30rem;
+	margin: 0 auto;
+	padding: clamp(16px, 4vw, 28px);
+	color: #1d1812;
+	font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.sales-join__intro {
+	font-size: 15px;
+	line-height: 1.5;
+	margin: 0 0 6px;
+}
 
 .sales-join__title {
 	font-family: Georgia, "Times New Roman", serif;
@@ -327,12 +344,27 @@ body:has(.sales-join) {
 		gap: 18px;
 	}
 
+	.sales-home__actions {
+		gap: 6px 12px;
+	}
+
+	.sales-home__primary {
+		padding-inline: 14px;
+		font-size: 16px;
+	}
+
 	.sales-home__img {
 		width: min(56%, 200px);
 	}
 
 	.sales-home__ticket {
 		padding: 14px;
+	}
+}
+
+@media (max-width: 480px) and (max-height: 720px) {
+	.sales-home__img {
+		width: min(40%, 125px);
 	}
 }
 
