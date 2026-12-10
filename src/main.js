@@ -86,6 +86,15 @@ function mountFallback(root, show) {
 
 async function boot() {
 	app.textContent = "";
+
+	// Sales-mode game is a separate namespace; dispatch before any legacy
+	// route so a sales URL never falls through to the channel game.
+	if (params.get("mode") === "sell") {
+		const { bootSales } = await import("./show/sales-route.js");
+		liveShow = await bootSales(app, params);
+		return;
+	}
+
 	const roomParam = params.get("room");
 	const hostParam = params.get("host");
 

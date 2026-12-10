@@ -17,7 +17,9 @@ pg_ctl -D "$data" -l "$data/log" -w start >/dev/null \
 output="$(psql -h "$data" -p "$port" -U postgres -d postgres -X -A -v ON_ERROR_STOP=1 -q \
 	-f "$root/fixture.sql" \
 	-f "$root/../../supabase/migrations/20261210190000_plotwist.sql" \
-	-f "$root/checks.sql")"
+	-f "$root/../../supabase/migrations/20261210200300_sales.sql" \
+	-f "$root/checks.sql" \
+	-f "$root/sales.sql")"
 printf '%s\n' "$output"
 
 fail=0
@@ -52,6 +54,33 @@ need 'CHECK bad prop refused: Bad prop path'
 need_re 'CHECK member prop insert refused: new row violates row-level security policy'
 need_re 'CHECK archive: news prop [A-Z0-9]+/[0-9a-f-]{36}/prop\.png'
 need 'CHECKS DONE'
+
+need 'CHECK sales initial: ready sold 0'
+need 'CHECK sales m2 sees own membership: 1'
+need 'CHECK sales outsider state: null'
+need 'CHECK sales outsider act refused: Not a sales room member'
+need_re 'CHECK sales outsider write refused: permission denied'
+need 'CHECK sales member start refused: Host only'
+need 'CHECK sales host buy refused: Host cannot buy'
+need 'CHECK sales early buy refused: Pitch is not live'
+need 'CHECK sales started phase: live'
+need 'CHECK sales window ~30s: true'
+need 'CHECK sales after m1 buy: 1'
+need 'CHECK sales dup same buyer: 1'
+need 'CHECK sales m1 receipts: 1'
+need 'CHECK sales m2 sees m1 receipt: 0'
+need 'CHECK sales after m2 buy: 2'
+need 'CHECK sales early next refused: Pitch has not ended'
+need 'CHECK sales late buy refused: Pitch is not live'
+need 'CHECK sales count still: 2'
+need 'CHECK sales next number: 2 sold 0 phase ready'
+need 'CHECK sales fresh pitch: true'
+need 'CHECK sales stale pitch refused: Pitch has changed'
+need 'CHECK sales third pitch: 3 sold 0'
+need 'CHECK sales members stored: 4'
+need 'CHECK sales pitch2 stored sold: 0'
+need 'CHECK sales pitch1 receipts stored: 2'
+need 'SALES CHECKS DONE'
 
 if grep -Fq 'NO ERROR' <<<"$output"; then
 	echo "FAIL: an expected refusal did not error" >&2
