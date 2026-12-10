@@ -1,0 +1,9 @@
+project_id = "plotwist"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+# verify_jwt stays off: the function forwards the caller's Authorization
+# header into the database, where pt_act verifies the real user and host.
+[functions.reveal]
+verify_jwt = false

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Validate the plotwist migration on a throwaway local PostgreSQL 17 cluster.
+# Exits nonzero if any check regresses or an expected refusal stops erroring.
+# Usage: tests/localdb/run.sh   (uses initdb/pg_ctl/psql on PATH)
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")" && pwd)"
+data="$(mktemp -d /tmp/plotwist-pg.XXXXXX)"
+port=55439
+trap 'pg_ctl -D "$data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$data"' EXIT
+
+initdb -D "$data" -U postgres >/dev/null
+# No TCP listener at all: socket inside the throwaway datadir only.
+pg_ctl -D "$data" -l "$data/log" -w start >/dev/null \
+	-o "-p $port -k $data -c listen_addresses='' -c wal_level=logical"
+
+output="$(psql -h "$data" -p "$port" -U postgres -d postgres -X -A -v ON_ERROR_STOP=1 -q \
+	-f "$root/fixture.sql" \
+	-f "$root/../../supabase/migrations/20261210190000_plotwist.sql" \
+	-f "$root/checks.sql")"
+printf '%s\n' "$output"
+
+fail=0
+need() { # exact line match
+	if ! grep -Fxq "$1" <<<"$output"; then
+		echo "MISSING: $1" >&2
+		fail=1
+	fi
+}
+need_re() { # regex match
+	if ! grep -Eq "$1" <<<"$output"; then
+		echo "MISSING: /$1/" >&2
+		fail=1
+	fi
+}
+
+need 'CHECK outsider sees rooms: 0'
+need 'CHECK outsider vote refused: Not a member of this room'
+need 'CHECK outsider sees ballots: 0'
+need 'CHECK member reveal refused: Host only'
+need 'CHECK winner (tie): news'
+need 'CHECK late vote refused: Voting is not open'
+need 'CHECK replay phase: join'
+need 'CHECK fresh round: true'
+need 'CHECK stale round refused: Room or round has changed'
+need 'CHECK switch leaves one ballot: 1 choice wildlife'
+need 'CHECK round2 winner: wildlife'
+need 'CHECK members stored: 3'
+need 'CHECK round1 total ballots stored: 2'
+need 'CHECK round2 total ballots stored: 1'
+need 'CHECK bad prop refused: Bad prop path'
+need_re 'CHECK member prop insert refused: new row violates row-level security policy'
+need_re 'CHECK archive: news prop [A-Z0-9]+/[0-9a-f-]{36}/prop\.png'
+need 'CHECKS DONE'
+
+if grep -Fq 'NO ERROR' <<<"$output"; then
+	echo "FAIL: an expected refusal did not error" >&2
+	fail=1
+fi
+[[ $fail -eq 0 ]] && echo "ALL CHECKS PASSED" || exit 1
