@@ -3,6 +3,8 @@ import { renderJoinQr, renderQr } from "./qr.js";
 
 export { renderJoinQr, renderQr };
 
+const HOLD_MS = 550;
+
 const CHANNELS = {
 	news: {
 		kicker: "● LIVE",
@@ -11,6 +13,7 @@ const CHANNELS = {
 		buttonHint: "Breaking the mug story",
 		stageLine: "“LOCAL MUG REFUSES TO COMMENT”",
 		role: "PRESS: shout a question.",
+		revealBuzz: [30, 50, 30],
 	},
 	wildlife: {
 		kicker: "FIG. 01",
@@ -19,6 +22,7 @@ const CHANNELS = {
 		buttonHint: "Nature documentary",
 		stageLine: "“Fig. 01: the common desk mug”",
 		role: "FIELD CREW: make jungle noises.",
+		revealBuzz: [280],
 	},
 };
 
@@ -50,6 +54,41 @@ function buzz(pattern) {
 	}
 }
 
+/* Tiny WebAudio bleeps — no assets. Everything is guarded; silence on failure. */
+let actx = null;
+function tone(freq, dur = 0.09, type = "sine", gain = 0.05, when = 0, slideTo = null) {
+	try {
+		const AC = window.AudioContext || window.webkitAudioContext;
+		if (!AC) return;
+		actx ??= new AC();
+		if (actx.state === "suspended") void actx.resume();
+		const t = actx.currentTime + when;
+		const osc = actx.createOscillator();
+		const amp = actx.createGain();
+		osc.type = type;
+		osc.frequency.setValueAtTime(freq, t);
+		if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+		amp.gain.setValueAtTime(0.0001, t);
+		amp.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+		amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+		osc.connect(amp).connect(actx.destination);
+		osc.start(t);
+		osc.stop(t + dur + 0.05);
+	} catch {
+		/* silent */
+	}
+}
+
+function revealStinger(channel) {
+	if (channel === "news") {
+		tone(523, 0.09, "square", 0.035);
+		tone(659, 0.09, "square", 0.035, 0.1);
+		tone(784, 0.16, "square", 0.035, 0.2);
+	} else {
+		tone(300, 0.45, "triangle", 0.05, 0, 120);
+	}
+}
+
 /**
  * Mount the audience remote into `root`.
  *
@@ -68,6 +107,9 @@ export function mountRemote(root, show) {
 	let voting = null;
 	let voteError = null;
 	let restored = false;
+	let lastRevealRound = null;
+	let ignoreClickUntil = 0;
+	let wakeLock = null;
 	let unsub = null;
 	let dead = false;
 
@@ -85,11 +127,48 @@ export function mountRemote(root, show) {
 	status.setAttribute("role", "status");
 	status.setAttribute("aria-live", "polite");
 
-	root.append(roomBar, status, main);
+	const holdHelp = document.createElement("p");
+	holdHelp.className = "pw-sr-only";
+	holdHelp.textContent =
+		"To vote, press and hold a channel button for half a second, then release.";
 
-	function setStatus(text, tone = "") {
+	root.append(roomBar, status, main, holdHelp);
+
+	async function keepAwake() {
+		try {
+			const req = await navigator.wakeLock?.request("screen");
+			if (req) {
+				wakeLock = req;
+				wakeLock.addEventListener?.("release", () => {
+					wakeLock = null;
+				});
+			}
+		} catch {
+			/* WakeLock is best-effort */
+		}
+		/* Unlock a suspended AudioContext inside the same user gesture. */
+		try {
+			if (actx?.state === "suspended") await actx.resume();
+		} catch {
+			/* silent */
+		}
+	}
+
+	function onVisible() {
+		if (!dead && document.visibilityState === "visible" && !wakeLock) {
+			void keepAwake();
+		}
+	}
+
+	const firstGesture = () => {
+		void keepAwake();
+	};
+	root.addEventListener("pointerdown", firstGesture, { once: true });
+	document.addEventListener("visibilitychange", onVisible);
+
+	function setStatus(text, toneName = "") {
 		status.textContent = text;
-		if (tone) status.dataset.tone = tone;
+		if (toneName) status.dataset.tone = toneName;
 		else delete status.dataset.tone;
 	}
 
@@ -101,6 +180,26 @@ export function mountRemote(root, show) {
 		code.className = "pw-room-code";
 		code.textContent = snapshot?.roomCode ?? "····";
 		roomBar.append(label, code);
+	}
+
+	function renderGlow(phase, winner) {
+		const old = root.querySelector(":scope > .pw-glow");
+		if (phase === "reveal" && winner) {
+			if (old?.dataset.channel === winner) return;
+			old?.remove();
+			const glow = document.createElement("div");
+			glow.className = `pw-glow pw-glow-${winner}`;
+			glow.dataset.channel = winner;
+			glow.setAttribute("aria-hidden", "true");
+			root.prepend(glow);
+			if (lastRevealRound !== snapshot?.roundId) {
+				lastRevealRound = snapshot?.roundId;
+				buzz(CHANNELS[winner].revealBuzz);
+				revealStinger(winner);
+			}
+		} else {
+			old?.remove();
+		}
 	}
 
 	function renderChoices() {
@@ -129,13 +228,92 @@ export function mountRemote(root, show) {
 			const hint = document.createElement("span");
 			hint.className = "pw-choice-hint";
 			hint.textContent =
-				voting === channel ? "Sending…" : selected === channel ? "✓ Your pick — tap the other to switch" : meta.buttonHint;
+				voting === channel
+					? "Locking in…"
+					: selected === channel
+						? "✓ Your pick — hold the other to switch"
+						: "Press and hold to lock in";
 
-			btn.append(kicker, name, hint);
-			btn.addEventListener("click", () => castVote(channel));
+			const meter = document.createElement("span");
+			meter.className = "pw-meter";
+			meter.setAttribute("aria-hidden", "true");
+			meter.style.setProperty("--pw-hold", `${HOLD_MS}ms`);
+
+			btn.append(kicker, name, hint, meter);
+			wireHold(btn, channel, () => interactive);
+			btn.addEventListener("click", () => {
+				/* All activation flows through the hold gesture; the native
+				   click that follows pointerup/keyup is swallowed here. */
+				if (Date.now() < ignoreClickUntil) return;
+			});
+			btn.addEventListener("contextmenu", (e) => e.preventDefault());
 			wrap.append(btn);
 		}
 		return wrap;
+	}
+
+	function wireHold(btn, channel, isLive) {
+		let holdTimer = null;
+		let charging = false;
+		let armed = false;
+
+		const start = () => {
+			if (!isLive() || voting || charging) return;
+			charging = true;
+			armed = false;
+			btn.classList.add("is-charging");
+			tone(220, HOLD_MS / 1000, "sine", 0.035, 0, 440);
+			holdTimer = setTimeout(() => {
+				armed = true;
+				tone(880, 0.06, "sine", 0.04);
+			}, HOLD_MS);
+		};
+
+		const cancel = () => {
+			if (!charging) return;
+			clearTimeout(holdTimer);
+			charging = false;
+			armed = false;
+			btn.classList.remove("is-charging");
+		};
+
+		const finish = () => {
+			if (!charging) return;
+			clearTimeout(holdTimer);
+			charging = false;
+			btn.classList.remove("is-charging");
+			if (armed && isLive() && !voting) {
+				armed = false;
+				ignoreClickUntil = Date.now() + 800;
+				void castVote(channel);
+			}
+			armed = false;
+		};
+
+		btn.addEventListener("pointerdown", (e) => {
+			if (e.pointerType === "mouse" && e.button !== 0) return;
+			try {
+				btn.setPointerCapture?.(e.pointerId);
+			} catch {
+				/* capture is best-effort */
+			}
+			start();
+		});
+		btn.addEventListener("pointerup", finish);
+		btn.addEventListener("pointercancel", cancel);
+		btn.addEventListener("keydown", (e) => {
+			if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+				e.preventDefault();
+				start();
+			}
+		});
+		btn.addEventListener("keyup", (e) => {
+			if (e.key === " " || e.key === "Enter") {
+				e.preventDefault();
+				finish();
+			}
+		});
+		btn.addEventListener("blur", cancel);
 	}
 
 	async function castVote(channel) {
@@ -149,11 +327,13 @@ export function mountRemote(root, show) {
 			selected = channel;
 			storeVote(snapshot?.roundId, channel);
 			buzz(15);
-			setStatus("Vote landed — look back up. 👀", "good");
+			tone(660, 0.08, "sine", 0.05);
+			tone(880, 0.1, "sine", 0.05, 0.08);
+			setStatus("Vote locked in — look back up. 👀", "good");
 		} catch {
 			if (dead) return;
 			voteError = channel;
-			setStatus("Couldn’t reach the room — tap again to retry.", "bad");
+			setStatus("Couldn’t reach the room — hold again to retry.", "bad");
 			buzz([30, 40, 30]);
 		} finally {
 			voting = null;
@@ -172,10 +352,12 @@ export function mountRemote(root, show) {
 			p.className = "pw-title";
 			p.textContent = "Look up at the projector.";
 			main.append(p);
+			renderGlow(null, null);
 			return;
 		}
 
 		const phase = snapshot.phase ?? "join";
+		renderGlow(phase, snapshot.winner);
 
 		if (phase === "join") {
 			const eyebrow = document.createElement("p");
@@ -183,21 +365,21 @@ export function mountRemote(root, show) {
 			eyebrow.textContent = "YOU’RE IN — FIRST VOTE OPENS SOON";
 			const title = document.createElement("p");
 			title.className = "pw-title";
-			title.textContent = "Look up. When the host opens the vote, tap a channel.";
+			title.textContent = "Look up. When the host opens the vote, hold a channel.";
 			main.append(eyebrow, title, renderChoices());
-			if (!selected) setStatus("Get ready — pick NEWS or WILDLIFE when it opens.");
+			if (!selected) setStatus("Get ready — hold NEWS or WILDLIFE when it opens.");
 			return;
 		}
 
 		if (phase === "vote") {
 			const eyebrow = document.createElement("p");
 			eyebrow.className = "pw-eyebrow";
-			eyebrow.textContent = "VOTE NOW — PICK A CHANNEL";
+			eyebrow.textContent = "VOTE NOW — HOLD A CHANNEL";
 			main.append(eyebrow, renderChoices());
 			if (voteError && !voting) {
 				/* status already explains the retry */
 			} else if (!selected && !voting) {
-				setStatus("One tap. Then look back up at the performer.");
+				setStatus("Press, hold, release. Then look back up at the performer.");
 			}
 			return;
 		}
@@ -238,7 +420,7 @@ export function mountRemote(root, show) {
 			stay.textContent = "Stay put — the next round starts here. No need to rescan.";
 
 			main.append(card, stay);
-			setStatus(winner ? "Now do your part." : "Watch the projector.", "good");
+			setStatus("Now do your part.", "good");
 			return;
 		}
 
@@ -291,6 +473,12 @@ export function mountRemote(root, show) {
 		} catch {
 			/* unsubscribe is best-effort */
 		}
+		try {
+			wakeLock?.release?.();
+		} catch {
+			/* best-effort */
+		}
+		document.removeEventListener("visibilitychange", onVisible);
 		root.innerHTML = "";
 	};
 }

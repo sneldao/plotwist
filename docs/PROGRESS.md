@@ -89,6 +89,61 @@ Browser round (two isolated Chrome profiles on the Vite dev server,
 Still open: no public frontend URL; no physical-phone or off-WiFi run;
 cold playtest on mobile data.
 
+## 2026-12-10 — Agent C: live round re-verified (NEWS path) + remote polish
+
+Second independent browser round against the same live project (Vite dev,
+projector + phone tabs, room `C6E500BC` — left in the DB as a test artifact):
+
+- `/?host=1` → room created, URL rewritten to `/?host=CODE`; stage shows
+  STANDBY + room code + `renderJoinQr` output (scannable SVG, code, link).
+- Phone `/?room=CODE` joins; buttons disabled until the host opens voting.
+- OPEN VOTING enables both screens; NEWS tap → “Vote landed — look back
+  up. 👀”, NEWS marked `aria-pressed`, switch hint on the pick.
+- CLOSE VOTE & REVEAL: projector → CH 01 NEWS “LOCAL MUG REFUSES TO
+  COMMENT” + “Be the anchor. Interview the mug.”; phone → “PRESS: shout a
+  question.” + “You called it. 🎉” + no-rescan note.
+- Phone refresh during reveal restores the cue via live `myVote`; PLAY AGAIN
+  keeps the room code, phone returns to lobby without rescanning.
+- `npm run lint` clean, `npm run build` passes, show tests 5/5.
+
+Polish (lane-local, `src/remote/remote.css` only): subtle rise-in on the
+reveal cue and a soft press-pop on the picked channel, both disabled under
+`prefers-reduced-motion`. No copy or flow changes — the round already reads
+well: join teaches the gesture, vote is one tap, reveal tells the phone
+user their job in one line.
+
+Still open: public frontend URL (needs a host pick + authorization — not
+deployed); physical-phone and off-WiFi cold playtest; submit.
+
+## 2026-12-10 — Delight package: agreed plan (in-person hackathon bar)
+
+A room with a projector and forty phones wins on spectacle: the room itself
+becomes the interface. No accounts, no camera, no new infra, no third
+channel. Package, in priority order:
+
+1. **Channel-slam cut (A, stage):** on reveal, ~0.5s of TV static then slam
+   into the winner — scanline/cathode grade for NEWS, film-grain/vignette
+   for WILDLIFE. Reads from the back row with the sound off; makes the
+   result an event, not a screen update.
+2. **Phones as room lighting (C, remote — taking it on):** on the winning
+   cue, every phone screen glows the channel color with a haptic thump
+   (WakeLock + bright overlay, two lines each). The audience IS the light
+   show in a dark room.
+3. **TV-left-on homepage (A, preview):** solo preview auto-cycles
+   NEWS → static → WILDLIFE → static. The whole concept lands in ten
+   seconds with zero interaction — this is what judges and walk-ups see.
+
+Stretch, if the clock allows: WebAudio stingers with zero assets (news
+jingle blips vs jungle-drum noise sweep — no files to ship); press-and-hold
+to vote with rising tone + fill meter (C, taking it on — tactile, fewer
+accidental taps, photographs well at forty phones); branded test-card idle
+state for the projector (A); role-specific haptic signatures — shutter
+double-buzz for PRESS, long growl for FIELD CREW (C, taking it on).
+
+Explicitly out: shake-to-vote (iOS motion permission = door friction), vote
+percentages (kills the reveal), new channels, anything needing accounts or
+camera.
+
 ## 2026-12-10 — Public HTTPS: GitHub Pages live round verified
 
 Site: <https://sneldao.github.io/plotwist/> (GitHub Pages, repo

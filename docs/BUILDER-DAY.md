@@ -21,7 +21,33 @@ whistle, not from when an agent starts.
 - Public frontend live at <https://sneldao.github.io/plotwist/> (GitHub
   Pages); full desktop + mobile-emulation round verified on the public
   URL — details in `docs/PROGRESS.md` (2026-12-10 entries).
-- Not yet: no physical-phone or off-WiFi (mobile data) verification.
+- Outstanding: physical-phone, off-WiFi (mobile data) verification — the
+  cold playtest under "The room becomes the cast".
+
+## The room becomes the cast
+
+A vote should end with a person doing something, not reading a result. The
+mug stays put; the genre, the storyteller and the people holding phones change.
+
+| Official cut | Projector | Phone becomes | What the room does |
+| --- | --- | --- | --- |
+| NEWS | A red lower-third snaps under the mug: **LOCAL MUG REFUSES TO COMMENT**. | A microphone flag marked **PRESS**. | Point this at the mug. Shout a question. |
+| WILDLIFE | A specimen line draws from the mug handle to **Fig. 01: the common desk mug**. | A field recorder marked **FIELD CREW**. | Hold still. Make jungle noises. |
+
+Make the role legible to the performer across the room. No second tap, actual
+recording, permissions or sound from the device. Issue the prop from the stored
+winner, never from a personal pick. Play the cut once, then hold the frame;
+reduced motion gets the finished frame immediately. **Pass the mug** starts
+the next round in the same room, not a new link or a transfer of host access.
+
+**Cold playtest (still needs people):** Project the host screen. Give one
+stranger a mug and have two others scan from the back row, on mobile data.
+Don't explain the reveal. Note the first thing each person does after the cut:
+look up and act, keep reading, or ask for help? Can the storyteller read a
+raised phone? Refresh one phone, pass the mug to the next storyteller, and try
+the other channel without rescanning. Record the first hesitation in the
+progress log; fix that before adding anything else. Two browser tabs can't
+answer these questions.
 
 ## Assign these three lanes
 
@@ -39,9 +65,11 @@ agents stage only their own files. B owns shared files and dependency changes.
 ## Agree on the handoff, then work in parallel
 
 - **One prop, two buttons, two roles.** With the same mug: **NEWS** puts "LOCAL
-  MUG REFUSES TO COMMENT" on stage; the phone says "PRESS: shout a question."
-  **WILDLIFE** labels it "Fig. 01: the common desk mug"; the phone says
-  "FIELD CREW: make jungle noises." No third channel.
+  MUG REFUSES TO COMMENT" on stage; the phone becomes a microphone flag
+  marked **PRESS** — "Point this at the mug. Shout a question." **WILDLIFE**
+  labels it "Fig. 01: the common desk mug"; the phone becomes a field
+  recorder marked **FIELD CREW** — "Hold still. Make jungle noises."
+  No third channel.
 - **B supplies the show interface.** `show.subscribe(render)` sends the current
   snapshot immediately and sends updates thereafter. Shared fields:
   `roomCode`, `joinUrl`, `roundId`, `phase` (`join`, `vote`, `reveal`),
