@@ -115,6 +115,7 @@
 }
 
 .pt-sales__dial {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
@@ -307,6 +308,14 @@
 	display: none;
 }
 
+.pt-sales__cue {
+	margin: 0;
+	font-size: clamp(15px, 1.7vw, 22px);
+	font-weight: 700;
+	line-height: 1.3;
+	max-width: 46ch;
+}
+
 .pt-sales__error {
 	margin: 0;
 	font-weight: 700;
@@ -340,5 +349,88 @@
 	}
 	.pt-sales__dial-num {
 		font-size: clamp(34px, 11vw, 56px);
+	}
+}
+
+/* ---------- first-sale transmission glitch ----------
+   Adapted from codrops/CSSGlitchEffect: one-shot 350ms burst on the SOLD
+   dial when the first sale lands (class pt-sales--firstsale is already
+   toggled by sales.js). Clip-path slices + a color ghost, no JS. */
+
+.pt-sales--firstsale .pt-sales__sold::before,
+.pt-sales--firstsale .pt-sales__sold::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--orange);
+	opacity: 0;
+	pointer-events: none;
+	mix-blend-mode: screen;
+}
+
+.pt-sales--firstsale .pt-sales__sold::before {
+	animation: pt-glitch-a 350ms steps(2, end) 1;
+}
+
+.pt-sales--firstsale .pt-sales__sold::after {
+	animation: pt-glitch-b 350ms steps(3, end) 1;
+	background: var(--cobalt);
+}
+
+@keyframes pt-glitch-a {
+	0% {
+		opacity: 0.7;
+		clip-path: polygon(0 8%, 100% 8%, 100% 16%, 0 16%);
+		transform: translateX(-6px);
+	}
+	25% {
+		opacity: 0.6;
+		clip-path: polygon(0 52%, 100% 52%, 100% 60%, 0 60%);
+		transform: translateX(5px);
+	}
+	50% {
+		opacity: 0.5;
+		clip-path: polygon(0 78%, 100% 78%, 100% 84%, 0 84%);
+		transform: translateX(-3px);
+	}
+	75% {
+		opacity: 0.4;
+		clip-path: polygon(0 30%, 100% 30%, 100% 38%, 0 38%);
+		transform: translateX(4px);
+	}
+	100% {
+		opacity: 0;
+		clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+		transform: none;
+	}
+}
+
+@keyframes pt-glitch-b {
+	0% {
+		opacity: 0.5;
+		clip-path: polygon(0 22%, 100% 22%, 100% 28%, 0 28%);
+		transform: translateX(6px);
+	}
+	33% {
+		opacity: 0.4;
+		clip-path: polygon(0 64%, 100% 64%, 100% 70%, 0 70%);
+		transform: translateX(-5px);
+	}
+	66% {
+		opacity: 0.3;
+		clip-path: polygon(0 88%, 100% 88%, 100% 94%, 0 94%);
+		transform: translateX(3px);
+	}
+	100% {
+		opacity: 0;
+		clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pt-sales--firstsale .pt-sales__sold::before,
+	.pt-sales--firstsale .pt-sales__sold::after {
+		animation: none;
 	}
 }

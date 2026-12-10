@@ -168,7 +168,16 @@ export function mountBuyerRemote(root, show) {
 		btn.append(tag, label, hint);
 		btn.addEventListener("click", () => void buy());
 		btn.addEventListener("pointerdown", () => {
-			if (!btn.disabled) buzz(8);
+			if (!btn.disabled) {
+				buzz(8);
+				/* Codrops ClickEffects bloom: restartable one-shot. */
+				btn.classList.remove("pb-buy--pulse");
+				void btn.offsetWidth;
+				btn.classList.add("pb-buy--pulse");
+			}
+		});
+		btn.addEventListener("animationend", (e) => {
+			if (e.animationName === "pb-bloom") btn.classList.remove("pb-buy--pulse");
 		});
 		return btn;
 	}
@@ -209,12 +218,14 @@ export function mountBuyerRemote(root, show) {
 			eyebrow.textContent = "YOU'RE A BUYER";
 			const title = document.createElement("p");
 			title.className = "pb-title";
-			title.textContent = "Look up until the pitch starts.";
+			title.textContent =
+				"Watch the seller. Tap “I'd buy it” when you're convinced.";
 			const product = document.createElement("p");
 			product.className = "pb-product";
 			product.textContent = `For sale: ${productTitle()}`;
 			main.append(eyebrow, title, product);
-			if (!bought) setStatus("The host will start the 30-second clock. No payment.");
+			if (!bought)
+				setStatus("One tap per seller. No money changes hands.");
 			return;
 		}
 

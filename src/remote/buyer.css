@@ -97,6 +97,8 @@
 
 /* The one big button. Thumb-sized, unmissable, keyboard-operable. */
 .pb-buy {
+	position: relative;
+	overflow: hidden;
 	appearance: none;
 	touch-action: manipulation;
 	user-select: none;
@@ -152,6 +154,37 @@
 
 .pb-buy:active:not(:disabled) {
 	transform: scale(0.97);
+}
+
+/* Codrops ClickEffects "boris": a bloom from the tap point. The class is
+   toggled on pointerdown in buyer.js and removed on animationend. */
+.pb-buy::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 12rem;
+	height: 12rem;
+	margin: -6rem 0 0 -6rem;
+	border-radius: 50%;
+	background: rgba(255, 248, 232, 0.55);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.pb-buy--pulse::after {
+	animation: pb-bloom 320ms ease-out forwards;
+}
+
+@keyframes pb-bloom {
+	0% {
+		opacity: 0.9;
+		transform: scale3d(0.3, 0.3, 1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale3d(1.6, 1.6, 1);
+	}
 }
 
 .pb-buy-error {
