@@ -4,8 +4,6 @@ import { renderJoinQr, renderQr } from "./qr.js";
 
 export { renderJoinQr, renderQr };
 
-const HOLD_MS = 550;
-
 const CHANNELS = {
 	news: {
 		kicker: "● LIVE",
@@ -61,7 +59,17 @@ function buzz(pattern) {
 
 /* Tiny WebAudio bleeps — no assets. Everything is guarded; silence on failure. */
 let actx = null;
+let soundOn = true;
+
+function readSoundPref() {
+	try {
+		return localStorage.getItem("plotwist.sound") !== "0";
+	} catch {
+		return true;
+	}
+}
 function tone(freq, dur = 0.09, type = "sine", gain = 0.05, when = 0, slideTo = null) {
+	if (!soundOn) return;
 	try {
 		const AC = window.AudioContext || window.webkitAudioContext;
 		if (!AC) return;
@@ -114,10 +122,11 @@ export function mountRemote(root, show) {
 	let restored = false;
 	let issuedRound = null;
 	let lastRevealRound = null;
-	let ignoreClickUntil = 0;
 	let wakeLock = null;
 	let unsub = null;
 	let dead = false;
+	let lastPhase = null;
+	let lastCelebrateRound = null;
 
 	root.innerHTML = "";
 	root.classList.add("plotwist-remote");
@@ -133,12 +142,8 @@ export function mountRemote(root, show) {
 	status.setAttribute("role", "status");
 	status.setAttribute("aria-live", "polite");
 
-	const holdHelp = document.createElement("p");
-	holdHelp.className = "pw-sr-only";
-	holdHelp.textContent =
-		"To vote, press and hold a channel button for half a second, then release.";
-
-	root.append(roomBar, status, main, holdHelp);
+	root.append(roomBar, status, main);
+	soundOn = readSoundPref();
 
 	async function keepAwake() {
 		try {
@@ -178,6 +183,89 @@ export function mountRemote(root, show) {
 		else delete status.dataset.tone;
 	}
 
+	function motionOK() {
+		try {
+			return !matchMedia("(prefers-reduced-motion: reduce)").matches;
+		} catch {
+			return false;
+		}
+	}
+
+	/* Half-second TV-static burst on phase changes. Canvas, no assets. */
+	function staticBurst() {
+		if (!motionOK()) return;
+		try {
+			const c = document.createElement("canvas");
+			c.className = "pw-static";
+			c.setAttribute("aria-hidden", "true");
+			c.width = 160;
+			c.height = 90;
+			root.append(c);
+			const ctx = c.getContext("2d");
+			if (!ctx) {
+				c.remove();
+				return;
+			}
+			const t0 = performance.now();
+			const draw = () => {
+				if (dead || !c.isConnected) return;
+				const img = ctx.createImageData(160, 90);
+				for (let i = 0; i < img.data.length; i += 4) {
+					const v = (Math.random() * 255) | 0;
+					img.data[i] = v;
+				img.data[i + 1] = v;
+				img.data[i + 2] = v;
+					img.data[i + 3] = 255;
+				}
+				ctx.putImageData(img, 0, 0);
+				if (performance.now() - t0 < 450) requestAnimationFrame(draw);
+				else c.remove();
+			};
+			requestAnimationFrame(draw);
+		} catch {
+			/* static is decoration */
+		}
+	}
+
+	/* Glyph burst when your pick wins. */
+	function celebrate(card, channel) {
+		if (!motionOK()) return;
+		try {
+			const glyphs =
+				channel === "news" ? ["📰", "✨", "📣", "⚡"] : ["🌿", "✨", "🐾", "🍃"];
+			for (let i = 0; i < 24; i++) {
+				const s = document.createElement("span");
+				s.className = "pw-pop";
+				s.textContent = glyphs[i % glyphs.length];
+				s.style.left = `${8 + Math.random() * 84}%`;
+				s.style.animationDelay = `${Math.random() * 0.35}s`;
+				s.setAttribute("aria-hidden", "true");
+				card.append(s);
+			}
+			setTimeout(
+				() => card.querySelectorAll(".pw-pop").forEach((n) => {
+					n.remove();
+				}),
+				2400,
+			);
+		} catch {
+			/* confetti is decoration */
+		}
+	}
+
+	/* Shareable invite link — hidden for localhost (phones can't reach it).
+	   NOTE (online-readiness gap, B lane): live joinUrl is a bare path
+	   ("/?room=CODE"); QR + invite need the absolute public URL once deployed. */
+	function inviteUrl() {
+		try {
+			const u = new URL(snapshot?.joinUrl, location.origin);
+			if (/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u.hostname)) return null;
+			return u.href;
+		} catch {
+			return null;
+		}
+	}
+
 	function renderRoomBar() {
 		roomBar.innerHTML = "";
 		const label = document.createElement("span");
@@ -185,7 +273,25 @@ export function mountRemote(root, show) {
 		const code = document.createElement("span");
 		code.className = "pw-room-code";
 		code.textContent = snapshot?.roomCode ?? "····";
-		roomBar.append(label, code);
+		const snd = document.createElement("button");
+		snd.type = "button";
+		snd.className = "pw-sound";
+			snd.setAttribute("aria-pressed", String(soundOn));
+			snd.setAttribute("aria-label", soundOn ? "Mute sounds" : "Unmute sounds");
+			snd.textContent = soundOn ? "🔊" : "🔇";
+		snd.addEventListener("click", () => {
+			soundOn = !soundOn;
+			try {
+				localStorage.setItem("plotwist.sound", soundOn ? "1" : "0");
+			} catch {
+				/* pref is best-effort */
+			}
+			snd.textContent = soundOn ? "🔊" : "🔇";
+			snd.setAttribute("aria-pressed", String(soundOn));
+			snd.setAttribute("aria-label", soundOn ? "Mute sounds" : "Unmute sounds");
+			if (soundOn) tone(660, 0.07, "sine", 0.04);
+		});
+		roomBar.append(label, code, snd);
 	}
 
 	function renderGlow(phase, winner) {
@@ -219,6 +325,7 @@ export function mountRemote(root, show) {
 			const btn = document.createElement("button");
 			btn.type = "button";
 			btn.className = `pw-choice pw-choice-${channel === "news" ? "news" : "wild"}`;
+			if (voteError === channel) btn.classList.add("pw-choice-error");
 			btn.dataset.channel = channel;
 			btn.setAttribute("aria-pressed", selected === channel ? "true" : "false");
 			btn.disabled = !interactive;
@@ -235,91 +342,22 @@ export function mountRemote(root, show) {
 			hint.className = "pw-choice-hint";
 			hint.textContent =
 				voting?.channel === channel
-					? "Locking in…"
+					? "Sending vote…"
 					: selected === channel
-						? "✓ Your pick — hold the other to switch"
-						: "Press and hold to lock in";
+						? "Your pick · Tap the other to switch"
+						: "Tap to vote";
 
-			const meter = document.createElement("span");
-			meter.className = "pw-meter";
-			meter.setAttribute("aria-hidden", "true");
-			meter.style.setProperty("--pw-hold", `${HOLD_MS}ms`);
-
-			btn.append(kicker, name, hint, meter);
-			wireHold(btn, channel, () => interactive);
-			btn.addEventListener("click", () => {
-				/* All activation flows through the hold gesture; the native
-				   click that follows pointerup/keyup is swallowed here. */
-				if (Date.now() < ignoreClickUntil) return;
+			btn.append(kicker, name, hint);
+			btn.addEventListener("click", () => void castVote(channel));
+			/* Press feedback lands on touch-down, not after the round-trip. */
+			btn.addEventListener("pointerdown", () => {
+				if (!btn.disabled) {
+					buzz(8);
+				}
 			});
-			btn.addEventListener("contextmenu", (e) => e.preventDefault());
 			wrap.append(btn);
 		}
 		return wrap;
-	}
-
-	function wireHold(btn, channel, isLive) {
-		let holdTimer = null;
-		let charging = false;
-		let armed = false;
-
-		const start = () => {
-			if (!isLive() || voting || charging) return;
-			charging = true;
-			armed = false;
-			btn.classList.add("is-charging");
-			tone(220, HOLD_MS / 1000, "sine", 0.035, 0, 440);
-			holdTimer = setTimeout(() => {
-				armed = true;
-				tone(880, 0.06, "sine", 0.04);
-			}, HOLD_MS);
-		};
-
-		const cancel = () => {
-			if (!charging) return;
-			clearTimeout(holdTimer);
-			charging = false;
-			armed = false;
-			btn.classList.remove("is-charging");
-		};
-
-		const finish = () => {
-			if (!charging) return;
-			clearTimeout(holdTimer);
-			charging = false;
-			btn.classList.remove("is-charging");
-			if (armed && isLive() && !voting) {
-				armed = false;
-				ignoreClickUntil = Date.now() + 800;
-				void castVote(channel);
-			}
-			armed = false;
-		};
-
-		btn.addEventListener("pointerdown", (e) => {
-			if (e.pointerType === "mouse" && e.button !== 0) return;
-			try {
-				btn.setPointerCapture?.(e.pointerId);
-			} catch {
-				/* capture is best-effort */
-			}
-			start();
-		});
-		btn.addEventListener("pointerup", finish);
-		btn.addEventListener("pointercancel", cancel);
-		btn.addEventListener("keydown", (e) => {
-			if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-				e.preventDefault();
-				start();
-			}
-		});
-		btn.addEventListener("keyup", (e) => {
-			if (e.key === " " || e.key === "Enter") {
-				e.preventDefault();
-				finish();
-			}
-		});
-		btn.addEventListener("blur", cancel);
 	}
 
 	async function castVote(channel) {
@@ -338,13 +376,16 @@ export function mountRemote(root, show) {
 				buzz(15);
 				tone(660, 0.08, "sine", 0.05);
 				tone(880, 0.1, "sine", 0.05, 0.08);
-				setStatus("Vote locked in — look back up. 👀", "good");
+				setStatus(
+					`${CHANNELS[channel].name.charAt(0)}${CHANNELS[channel].name.slice(1).toLowerCase()} vote saved. Look up.`,
+					"good",
+				);
 			}
 		} catch {
 			if (dead) return;
 			if (snapshot?.phase === "vote" && snapshot.roundId === roundId) {
 				voteError = channel;
-				setStatus("Couldn’t reach the room — hold again to retry.", "bad");
+				setStatus("Vote not saved. Tap to retry.", "bad");
 				buzz([30, 40, 30]);
 			}
 		} finally {
@@ -396,6 +437,7 @@ export function mountRemote(root, show) {
 	function paint() {
 		if (dead) return;
 
+		const phase = snapshot?.phase ?? "lobby";
 		const winner =
 			snapshot?.phase === "reveal" && Object.hasOwn(CHANNELS, snapshot.winner)
 				? snapshot.winner
@@ -410,7 +452,21 @@ export function mountRemote(root, show) {
 		}
 
 		renderRoomBar();
+		/* Remember the focused channel before wiping, so a redraw can put
+		   focus back on the same button instead of dropping it. */
+		const focusedChannel =
+			main.contains(document.activeElement) && document.activeElement !== main
+				? document.activeElement.dataset?.channel
+				: null;
 		main.innerHTML = "";
+
+		root.dataset.phase = phase;
+		if (snapshot?.winner) root.dataset.winner = snapshot.winner;
+		else delete root.dataset.winner;
+		if (lastPhase && lastPhase !== phase && (phase === "vote" || phase === "reveal")) {
+			staticBurst();
+		}
+		lastPhase = phase;
 
 		if (!snapshot) {
 			setStatus("Connecting to the room…");
@@ -422,30 +478,51 @@ export function mountRemote(root, show) {
 			return;
 		}
 
-		const phase = snapshot.phase ?? "join";
 		renderGlow(phase, winner);
 
 		if (phase === "join") {
 			const eyebrow = document.createElement("p");
 			eyebrow.className = "pw-eyebrow";
-			eyebrow.textContent = "YOU’RE IN — FIRST VOTE OPENS SOON";
+			eyebrow.textContent = "YOU’RE IN — YOUR PHONE IS THE REMOTE";
 			const title = document.createElement("p");
 			title.className = "pw-title";
-			title.textContent = "Look up. When the host opens the vote, hold a channel.";
+			title.textContent = "Look up. The host will open voting.";
 			main.append(eyebrow, title, renderChoices());
-			if (!selected) setStatus("Get ready — hold NEWS or WILDLIFE when it opens.");
+			const invite = inviteUrl();
+			if (invite) {
+				const share = document.createElement("button");
+				share.type = "button";
+				share.className = "pw-invite";
+				share.textContent = "Copy invite link";
+				share.addEventListener("click", async () => {
+					try {
+						await navigator.clipboard.writeText(invite);
+						setStatus("Invite link copied — send it to a friend.", "good");
+					} catch {
+						setStatus(`Invite link: ${invite}`);
+					}
+					buzz(10);
+				});
+				main.append(share);
+			}
+			if (!selected) setStatus("Get ready — tap NEWS or WILDLIFE when it opens.");
 			return;
 		}
 
 		if (phase === "vote") {
 			const eyebrow = document.createElement("p");
 			eyebrow.className = "pw-eyebrow";
-			eyebrow.textContent = "VOTE NOW — HOLD A CHANNEL";
+			eyebrow.textContent = "TAP A CHANNEL TO CHANGE THE STORY";
 			main.append(eyebrow, renderChoices());
-			if (voteError && !voting) {
+			if (focusedChannel) {
+				main.querySelector(`[data-channel="${focusedChannel}"]`)?.focus({ preventScroll: true });
+			}
+			if (voting) {
+				setStatus("Sending vote…");
+			} else if (voteError) {
 				/* status already explains the retry */
-			} else if (!selected && !voting) {
-				setStatus("Press, hold, release. Then look back up at the performer.");
+			} else if (!selected) {
+				setStatus("Tap a channel to change the story.");
 			}
 			return;
 		}
@@ -464,6 +541,10 @@ export function mountRemote(root, show) {
 			}
 			const meta = CHANNELS[winner];
 			main.append(renderIssued(winner, meta));
+			if (selected === winner && lastCelebrateRound !== snapshot.roundId) {
+				lastCelebrateRound = snapshot.roundId;
+				celebrate(main, winner);
+			}
 			setStatus(`${meta.role}: ${meta.direction}`, "good");
 			return;
 		}
