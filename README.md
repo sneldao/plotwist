@@ -3,6 +3,8 @@
 **Sell me this lamp.** One seller has 30 seconds. Everyone else taps **I'd buy it**
 when they're convinced. Watch the first sale land while the seller is still talking.
 
+[**Official London Builder Day entry**](https://supabase.com/builderday/city/london/p/sell-me-this-lamp-by-plotwist)
+
 [Try the solo sample](https://sneldao.github.io/plotwist/) ·
 [Host on a big screen](https://sneldao.github.io/plotwist/?mode=sell&host=1) ·
 [Join as a buyer](https://sneldao.github.io/plotwist/?mode=sell&join=1)
@@ -11,6 +13,11 @@ when they're convinced. Watch the first sale land while the seller is still talk
 2. **Buyers:** Scan the projector QR, or enter its room code. One tap per seller; no money changes hands.
 3. **Seller:** Start talking when the host starts the clock. No phone or physical prop needed.
 4. **Next seller:** At zero, the host advances the pitch. Buyers stay on the same link.
+
+**What makes the counter live:** Supabase Anonymous Auth gives each buyer a
+browser identity. Postgres checks the deadline and records one receipt per
+buyer per pitch; Realtime delivers the change to the projector. A second tap
+doesn't make a second sale.
 
 ### Original channel game
 
