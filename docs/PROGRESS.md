@@ -291,3 +291,42 @@ The homepage is now a hands-on solo demo: **Cut to Wildlife** (and back to News)
 Evidence so far: the cast reveal was exercised with browser fixtures, including a voter whose pick lost, late vote completion, replay, and restored reveal. The mug's position and size held across cuts. Both phone roles and directions fit at 320 x 568 and 375 x 667 portrait and 667 x 320 landscape. These checks are not a physical-room playtest.
 
 **Next in the room:** hand a stranger the mug, have two people join from the back row on mobile data, and give no reveal instructions. Note whether they raise the phone and act, keep reading, or ask for help. Try the other channel after passing the mug and refreshing one phone.
+
+## 2026-12-10 — Agent C: reconcile, verify merged remote, fix celebration reseed
+
+The remote lane converged: tap-to-vote (with press-down haptic + error shake), issued prop cards, solo demo, `?join=1` room-code entry, mobile hardening — hold-to-vote from earlier entries is officially superseded, which is the right call for a mixed room. My differentiation pieces survived intact and verified live: phone-glow reveal, role haptics + WebAudio stingers, WakeLock, sound toggle, static-burst phase cuts, shareable invite link (hidden on localhost, live on Pages), winner-themed backdrop.
+
+Two fixes this pass, both in `src/remote/index.js` (only file touched):
+
+- Mid-gesture repaint guard sits before any DOM clearing, so a Realtime broadcast landing mid-vote can never wipe the live buttons (previously it could blank the vote screen). Keyboard focus is also restored to the same channel after rebuilds.
+- Celebration glyphs re-seed if a Realtime repaint wipes them inside the ~2.4s window, then stop. Verified: 24 glyphs at +1.2s, zero leftovers at +6.7s.
+
+Verified on the merged tree: tap vote lands, issued card + channel glow render, `lint` clean, `build` passes, show tests 5/5. `makeJoinUrl` already emits absolute URLs, so QR + invite are correct on the Pages site. Uncommitted: this entry + `src/remote/index.js`; stage changes in the tree belong to A; `.perch/` is another agent's scratch.
+
+## 2026-12-10 — Agent C: production verified, playtest runbook, precise gaps for A
+
+Ran the whole show against the live Pages site (room `94BAA4D1`): homepage solo preview loads, host creates a room, QR carries the absolute public URL, phone joins with invite button + sound toggle, tap vote saves, synchronized reveal (stage `Fig. 01`, phone `FIELD CREW` issued card + wildlife glow). The online path a stranger takes works end to end — no fixes needed from this lane.
+
+New: `docs/PLAYTEST.md` — a 15-minute stranger-proof room script (borrowed mug, back-row mobile-data joins, no instructions, forced refresh, volunteer host) with a ten-line report-back format. This is the highest-value item left and it needs a human body, not an agent.
+
+Precise gaps for A (verified absent in `src/stage/`): channel-slam cut (static burst into the winner), auto-cycling TV-left-on preview, branded test-card idle state. Suggested beat: slam ~0.5s so projector and room glow land together.
+
+Lane hygiene: three agents committing across lanes; my in-flight remote edits were swept into others' commits twice today — harmless both times, but worth a 30-second ownership check before the next push. Uncommitted now: `src/remote/index.js` (guard + reseed fixes), this entry, `docs/PLAYTEST.md`, A's stage work, `.perch/` scratch.
+
+## 2026-12-10 — Agent C: buyer remote built for "Sell me this X" (new brief)
+
+Handoff 95661f0 makes "Sell me this X" the active brief; the News/Wildlife game stays intact. C lane: new additive files only — `src/remote/buyer.js` (exports `mountBuyerRemote(root, show)`) + `src/remote/buyer.css`. Nothing else touched; B's and A's in-flight files (`src/show/sales*.js`, `src/stage/sales.*`, `src/main.js` sales routing) left alone.
+
+What the buyer does (handoff fixture, no local guesses): ready → "You're a buyer. Look up until the pitch starts." Live → one native large "I'd buy it" button (tap or keyboard free). Sending → "Sending…" with the button disabled. Receipt via server snapshot → "Bought! Look up." + soft glow. Failure → "Couldn't send. Tap to retry — you won't buy twice." — never a fake success; retries are safe because `buy()` is idempotent per pitch server-side. Closed → "SOLD n" + "Stay here for the next seller." New `pitchId` re-arms the button without rescanning; `boughtByMe` comes only from the authoritative snapshot, so refresh restores the receipt and never re-sends. Host opening the buyer URL gets a "run the pitch from the projector" hint, no host controls (A's stage owns those).
+
+Deliberate: buyer phones stay silent (haptics only — press buzz, success pattern, error shake); the seller is speaking. WakeLock keeps the screen on; safe-area insets, 16px+ inputs, focus-visible rings, `prefers-reduced-motion` disables flash/shake. Demo mode (`show` nullish) renders the live-phase fixture so A/C can play before the backend lands.
+
+Verified: `lint` clean for both new files (remaining warnings are A's stage files), `vite build` passes, and a 14-assertion fixture run in a real browser page passed: ready copy, live label, native BUTTON, double-tap = 1 `buy()` call, bought screen, next-seller re-arm, fail → retry copy → recovery, closed `SOLD 2`, refresh-restore showing Bought with 0 calls. Compatibility read (no edits): B's `createSalesShow` emits exactly the fixture fields and `bootSales` loads `../remote/buyer.js` → `mountBuyerRemote`, so C is plug-compatible with the live wiring; B also owns the first-checkpoint proof (one tap → `SOLD 0` becomes `SOLD 1` on the projector). Uncommitted: `buyer.js`, `buyer.css`, this entry (plus earlier `index.js` + `PLAYTEST.md`).
+
+## 2026-12-10 — Agent C: visitor-clarity pass (live site is stale + buyer names the prize)
+
+Looked at what a cold visitor actually sees on the public Pages site: the homepage is the old News/Wildlife demo with two unexplained buttons ("Host on a big screen", "Enter a room code"), nothing below the fold, and — worst — `?mode=sell&join=1` renders the OLD channel-game join form while `?mode=sell&room=…` hard-errors "Room not found". Anyone shared a sales link today lands in the wrong game or a dead end: the deploy predates the brief.
+
+C-lane fix, verified: the buyer ready screen now names the prize — "For sale: A lamp for people who hate mornings" in the buy-gold style — so a scanned-in stranger knows what they're buying before the clock starts (lint clean, browser-asserted). Uncommitted: that one-line addition + this entry.
+
+Clarity recommendations, in leverage order: (1) B/human — deploy the current tree; every sales link is broken until then, nothing else matters. (2) A/human — give the homepage one job for cold visitors (what it is in one line, demo auto-plays, room actions labeled "In the room? …"), and decide which game is the front door — two unexplained games is the core confusion. (3) B — after deploy, single dead-end sweep: every shared/entry URL either works or says exactly what to do next. (4) Human — re-run the stranger test on the deployed site, not localhost.

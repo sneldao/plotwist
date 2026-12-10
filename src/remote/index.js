@@ -127,6 +127,7 @@ export function mountRemote(root, show) {
 	let dead = false;
 	let lastPhase = null;
 	let lastCelebrateRound = null;
+	let lastCelebrateAt = 0;
 
 	root.innerHTML = "";
 	root.classList.add("plotwist-remote");
@@ -541,9 +542,16 @@ export function mountRemote(root, show) {
 			}
 			const meta = CHANNELS[winner];
 			main.append(renderIssued(winner, meta));
-			if (selected === winner && lastCelebrateRound !== snapshot.roundId) {
-				lastCelebrateRound = snapshot.roundId;
-				celebrate(main, winner);
+			if (selected === winner) {
+				if (lastCelebrateRound !== snapshot.roundId) {
+					lastCelebrateRound = snapshot.roundId;
+					lastCelebrateAt = Date.now();
+				}
+				/* Re-seed after Realtime repaints wipe the burst, but only
+				   inside the celebration window. */
+				if (Date.now() - lastCelebrateAt < 2400 && !main.querySelector(".pw-pop")) {
+					celebrate(main, winner);
+				}
 			}
 			setStatus(`${meta.role}: ${meta.direction}`, "good");
 			return;
