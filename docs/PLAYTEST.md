@@ -1,5 +1,24 @@
 # plotwist — room playtest runbook
 
+## Sell me this lamp: the two-minute check
+
+Open the [sales projector](https://sneldao.github.io/plotwist/?mode=sell&host=1).
+Give one volunteer this entire brief: **"You have 30 seconds to sell us this lamp."**
+The lamp is on screen. The seller needs no phone.
+
+1. Ask two buyers at the back to scan the QR, one on mobile data. If scanning fails,
+   use [room-code entry](https://sneldao.github.io/plotwist/?mode=sell&join=1).
+2. Start the clock. When the first buyer taps **I'd buy it**, look for **Bought! Look up.**
+   on the phone and **SOLD 1** on the projector while the seller is speaking.
+   Refresh that phone: it must not sell twice. The other buyer's tap should make it **2**.
+3. Let the pitch finish. Choose **Next seller** without rescanning. Run a silent
+   round with no taps: the final count should be **0**.
+
+Record the one thing somebody needed explained, or that nobody needed help.
+If the counter doesn't move, record which screen failed; don't stage a fake sale.
+
+## Original News/Wildlife playtest
+
 One human, one projector, one borrowed mug, two or more audience phones on
 mobile data. No explaining the app — the test is whether strangers get it
 without help. Budget 15 minutes.

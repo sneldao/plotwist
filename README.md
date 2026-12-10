@@ -1,12 +1,20 @@
 # plotwist
 
-Tell a story. The audience changes the channel.
+**Sell me this lamp.** One seller has 30 seconds. Everyone else taps **I'd buy it**
+when they're convinced. Watch the first sale land while the seller is still talking.
 
-plotwist is an interactive story game for a room: one storyteller, and an
-audience that changes the channel from their phones.
+[Host on the projector](https://sneldao.github.io/plotwist/?mode=sell&host=1) ·
+[Join as a buyer](https://sneldao.github.io/plotwist/?mode=sell&join=1)
 
-[Play plotwist](https://sneldao.github.io/plotwist/) ·
-[Host a room](https://sneldao.github.io/plotwist/?host=1)
+1. **Host:** Open the projector link. Invite a volunteer to pitch the pictured lamp.
+2. **Buyers:** Scan the projector QR, or enter its room code. One tap per seller; no money changes hands.
+3. **Seller:** Start talking when the host starts the clock. No phone or physical prop needed.
+4. **Next seller:** At zero, the host advances the pitch. Buyers stay on the same link.
+
+### Original channel game
+
+[Try the channel demo](https://sneldao.github.io/plotwist/) ·
+[Host a News/Wildlife room](https://sneldao.github.io/plotwist/?host=1)
 
 - `/` — solo demo: cut the channel yourself, or enter the 8-character
   room code from the host screen to join (`?join=1` opens the code form).
