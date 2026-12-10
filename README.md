@@ -3,7 +3,8 @@
 **Sell me this lamp.** One seller has 30 seconds. Everyone else taps **I'd buy it**
 when they're convinced. Watch the first sale land while the seller is still talking.
 
-[Host on the projector](https://sneldao.github.io/plotwist/?mode=sell&host=1) ·
+[Try the solo sample](https://sneldao.github.io/plotwist/) ·
+[Host on a big screen](https://sneldao.github.io/plotwist/?mode=sell&host=1) ·
 [Join as a buyer](https://sneldao.github.io/plotwist/?mode=sell&join=1)
 
 1. **Host:** Open the projector link. Invite a volunteer to pitch the pictured lamp.
@@ -13,13 +14,10 @@ when they're convinced. Watch the first sale land while the seller is still talk
 
 ### Original channel game
 
-[Try the channel demo](https://sneldao.github.io/plotwist/) ·
-[Host a News/Wildlife room](https://sneldao.github.io/plotwist/?host=1)
-
-- `/` — solo demo: cut the channel yourself, or enter the 8-character
-  room code from the host screen to join (`?join=1` opens the code form).
-- `/?host=1` — create a live room as host (URL becomes `/?host=CODE`).
-- `/?room=CODE` — join a room as audience and vote (lowercase works too).
+[Try the channel demo](https://sneldao.github.io/plotwist/?mode=channels) ·
+[Host a News/Wildlife room](https://sneldao.github.io/plotwist/?mode=channels&host=1).
+Old `?host=CODE` and `?room=CODE` links still restore and join their original
+channel rooms. Sales rooms always share buyer links containing `mode=sell`.
 
 See the [build handoff](docs/BUILDER-DAY.md), [live verification log](docs/PROGRESS.md)
 and [Supabase setup](docs/supabase.md). At Builder Day the room votes decide the
@@ -45,5 +43,6 @@ npm run lint   # biome lint over src/
 npm run build  # vite production build
 ```
 
-The solo preview needs no keys. Live rooms need a Supabase URL and publishable
+The homepage sample runs locally; its counter never includes real buyers.
+It needs no keys. Live rooms need a Supabase URL and publishable
 key at build time; players join anonymously.

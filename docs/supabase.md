@@ -83,11 +83,12 @@ Snapshot fields: `roomCode`, `joinUrl` (`<current path>?room=CODE`), `roundId`,
 `propUrl` (signed URL, refreshed before expiry), `myVote`, `isHost`, `mode`
 (`demo` | `live`), `error`.
 
-## Opt-in sales rooms (`?mode=sell`)
+## Sales rooms (`?mode=sell`)
 
-The channel game above remains the default. For the shopping game, put
-`?mode=sell&host=1` on the projector and use its QR to join as a buyer.
-`?mode=sell&join=1` is the manual code entry. Only share the **buyer** link.
+Sales is the public entry experience. Put `?mode=sell&host=1` on the
+projector and use its QR to join as a buyer. `?mode=sell&join=1` is the
+manual code entry. Only share the **buyer** link. Unqualified room and
+restore links with existing channel-game codes retain their original meaning.
 
 Migration `20261210200300_sales.sql` is additive. On a fresh project apply
 both migrations in filename order. Sales uses three RPCs:

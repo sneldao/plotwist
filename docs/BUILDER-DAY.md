@@ -6,10 +6,12 @@
 else taps "I'd buy it" the moment they're convinced.** The first sale lights
 up the projector *while the seller is still speaking*. That is the demo.
 
-This is the next build, not a description of what is already live. The
-[London entry](https://supabase.com/builderday/city/london/p/plotwist) is
-already submitted. Keep the working News/Wildlife game and its rooms intact
-until the sales flow passes the playtest below. No resubmission.
+**Lead the public demo with this game.** [Host on the big screen](https://sneldao.github.io/plotwist/?mode=sell&host=1)
+and let buyers scan its single QR. Visitors on the homepage can try a local
+sample or enter a room code. News/Wildlife remains available for existing
+rooms; it is not another decision a first-time player needs to make.
+The [London entry](https://supabase.com/builderday/city/london/p/plotwist) is
+already submitted; its captured preview is separate from the live app.
 
 ### Run the show
 
@@ -28,7 +30,7 @@ until the sales flow passes the playtest below. No resubmission.
    the final count, including zero. **Next seller** resets the clock and count
    in the *same room*. Buyers don't rescan and can buy once in the new pitch.
 
-### Assign these three lanes now
+### Ownership and acceptance checks
 
 | Owner | Build | Done when |
 | --- | --- | --- |
