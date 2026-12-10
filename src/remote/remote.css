@@ -1,0 +1,226 @@
+/* plotwist — Agent C: audience remote. Mobile-first, dark-room friendly. */
+
+.plotwist-remote {
+	--pw-bg: #131318;
+	--pw-ink: #f5f2ea;
+	--pw-muted: #b9b3a6;
+	--pw-line: #2c2c36;
+	--pw-news: #e2483d;
+	--pw-wild: #3fa35a;
+	--pw-card: #1c1c24;
+	--pw-focus: #ffd23f;
+	box-sizing: border-box;
+	min-height: 100dvh;
+	margin: 0 auto;
+	max-width: 30rem;
+	padding: 1.25rem 1.25rem 2.5rem;
+	background: var(--pw-bg);
+	color: var(--pw-ink);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.plotwist-remote * {
+	box-sizing: inherit;
+}
+
+.pw-room {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+	font-size: 0.875rem;
+	color: var(--pw-muted);
+}
+
+.pw-room-code {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.18em;
+	font-weight: 700;
+	color: var(--pw-ink);
+	border: 1px solid var(--pw-line);
+	border-radius: 0.5rem;
+	padding: 0.35rem 0.6rem;
+}
+
+.pw-eyebrow {
+	margin: 0 0 0.35rem;
+	font-size: 0.75rem;
+	letter-spacing: 0.22em;
+	color: var(--pw-muted);
+}
+
+.pw-title {
+	margin: 0 0 1rem;
+	font-size: 1.6rem;
+	line-height: 1.15;
+}
+
+.pw-status {
+	min-height: 1.75rem;
+	margin: 0 0 1rem;
+	font-size: 1rem;
+	color: var(--pw-muted);
+}
+
+.pw-status[data-tone="good"] {
+	color: #8fe3a8;
+}
+
+.pw-status[data-tone="bad"] {
+	color: #ff9d94;
+}
+
+.pw-choices {
+	display: grid;
+	gap: 0.9rem;
+}
+
+.pw-choice {
+	appearance: none;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	min-height: 6.5rem;
+	border-radius: 1rem;
+	border: 3px solid transparent;
+	padding: 1rem 1.1rem;
+	text-align: left;
+	color: #141318;
+	cursor: pointer;
+	transition: transform 80ms ease-out;
+}
+
+.pw-choice-news {
+	background: var(--pw-news);
+	color: #fff8f5;
+	border-style: solid;
+}
+
+.pw-choice-wild {
+	background: var(--pw-wild);
+	color: #f2fbf4;
+	border-style: double;
+	border-color: #f2fbf4;
+}
+
+.pw-choice:disabled {
+	cursor: default;
+	opacity: 0.75;
+}
+
+.pw-choice:focus-visible {
+	outline: 3px solid var(--pw-focus);
+	outline-offset: 3px;
+}
+
+.pw-choice[aria-pressed="true"] {
+	border-color: #fff;
+	box-shadow: 0 0 0 3px var(--pw-bg), 0 0 0 6px currentColor;
+}
+
+.pw-choice:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+.pw-choices[data-voted="true"] .pw-choice:not([aria-pressed="true"]) {
+	opacity: 0.55;
+}
+
+.pw-choice-kicker {
+	display: block;
+	font-size: 0.75rem;
+	letter-spacing: 0.2em;
+	opacity: 0.85;
+}
+
+.pw-choice-name {
+	display: block;
+	font-size: 1.5rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+
+.pw-choice-hint {
+	display: block;
+	font-size: 0.85rem;
+	opacity: 0.85;
+}
+
+.pw-cue {
+	background: var(--pw-card);
+	border: 1px solid var(--pw-line);
+	border-radius: 1rem;
+	padding: 1.25rem;
+}
+
+.pw-cue-role {
+	margin: 0.25rem 0 0.5rem;
+	font-size: 1.9rem;
+	line-height: 1.2;
+}
+
+.pw-cue-stage {
+	margin: 0 0 0.75rem;
+	color: var(--pw-muted);
+	font-style: italic;
+}
+
+.pw-cue-me {
+	margin: 0.75rem 0 0;
+	font-size: 0.9rem;
+	color: var(--pw-muted);
+}
+
+.pw-stay {
+	margin: 1rem 0 0;
+	font-size: 0.85rem;
+	color: var(--pw-muted);
+}
+
+.pw-join {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.pw-join a {
+	color: var(--pw-focus);
+}
+
+/* Stage-placed QR (projector): light card so phones can scan it. */
+.plotwist-joinqr {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: center;
+}
+
+.plotwist-joinqr-code {
+	background: #fff;
+	border-radius: 0.75rem;
+	padding: 0.75rem;
+	width: min(100%, 17rem);
+}
+
+.plotwist-joinqr-room {
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+}
+
+.plotwist-joinqr-link {
+	font-size: 1rem;
+}
+
+.plotwist-joinqr-placeholder {
+	border: 2px dashed var(--pw-line, #444);
+	border-radius: 0.75rem;
+	padding: 1.5rem;
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pw-choice {
+		transition: none;
+	}
+}
