@@ -118,3 +118,15 @@ node --env-file=.env.local tests/sales-live.mjs --project-ref <project-ref>
 The hosted check creates three anonymous identities, a new sales room and a
 separate legacy room. It uses only the publishable key, waits through two
 real pitch deadlines, and does not alter an existing room.
+
+### Sales verification | 10 December
+
+- London hosted project: a duplicate purchase from the first buyer held at
+  one; the host received `SOLD 1` on the Postgres stream without polling. An
+  independent buyer raised it to two. Another buyer could not read the first
+  buyer's receipt. The second pitch timed out at zero. A separate legacy
+  room still revealed News on an empty vote.
+- Integrated **local production build**, hosted database, isolated browser
+  sessions: lowercase code entry, buy, projector `SOLD 1`, buyer reload with
+  receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
+  passed. This wasn't a physical phone or a mobile-data test.
