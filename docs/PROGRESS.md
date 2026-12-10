@@ -281,3 +281,13 @@ every keyword to match a post, so keep queries to one or two words.
 Tool notes: Monid CLI already installed and authenticated
 (`monid run -p sft -e /free/tiktok/search -i '{...}'`). Tavily key shared
 in chat earlier should be rotated; keep keys out of the repo.
+
+## 2026-12-10 — Audience props, solo demo and room-code entry
+
+The cast reveal (`a8af614`) is on the public [GitHub Pages site](https://sneldao.github.io/plotwist/). NEWS turns the phone into a PRESS microphone flag; WILDLIFE issues a FIELD CREW recorder. Both follow the stored room winner, not the player's pick. On the projector the mug stays in place while the lower-third or specimen label changes. **Pass the mug** starts a fresh round without rescanning.
+
+The homepage is now a hands-on solo demo: **Cut to Wildlife** (and back to News) shows one line for the storyteller and one for the audience without creating a room. A visitor who cannot scan can enter the eight-character room code instead; `?join=1` opens the form, lowercase is accepted, and a bad room link offers another try. The audience gesture is a tap, not the hold described in earlier entries (`4623862`).
+
+Evidence so far: the cast reveal was exercised with browser fixtures, including a voter whose pick lost, late vote completion, replay, and restored reveal. The mug's position and size held across cuts. Both phone roles and directions fit at 320 x 568 and 375 x 667 portrait and 667 x 320 landscape. These checks are not a physical-room playtest.
+
+**Next in the room:** hand a stranger the mug, have two people join from the back row on mobile data, and give no reveal instructions. Note whether they raise the phone and act, keep reading, or ask for help. Try the other channel after passing the mug and refreshing one phone.
