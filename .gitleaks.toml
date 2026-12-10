@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tavily-api-key"
+description = "Tavily API key prefix"
+regex = '''\btvly-[A-Za-z0-9_-]{20,}\b'''
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key prefix"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{16,}\b'''

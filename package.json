@@ -1,0 +1,16 @@
+{
+  "name": "plotwist",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "biome lint --error-on-warnings src",
+    "hooks:install": "git config --local core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "vite": "8.4.2"
+  }
+}

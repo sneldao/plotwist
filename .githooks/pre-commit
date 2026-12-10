@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+command -v gitleaks >/dev/null || { echo 'Install gitleaks before committing (brew install gitleaks).' >&2; exit 1; }
+gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+lint=node_modules/.bin/biome
+[[ -x "$lint" ]] || { echo 'Run npm ci before committing.' >&2; exit 1; }
+# Lint the index, not the working copy, so partial staging is respected.
+# (biome lint cannot read stdin without --write, so staged blobs go to temp files.)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git diff --cached --name-only --diff-filter=ACMRT -z -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.css' | while IFS= read -r -d '' path; do
+  f="$tmp/$path"
+  mkdir -p "$(dirname "$f")"
+  git show ":$path" >"$f"
+  "$lint" lint --error-on-warnings "$f"
+done
