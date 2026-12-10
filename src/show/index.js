@@ -14,6 +14,14 @@ const PROP_TYPES = new Map([
 ]);
 const POLL_MS = 5000;
 
+// crypto.randomUUID is secure-context only; getRandomValues works on plain
+// HTTP venue IPs, so fall back to a random 128-bit hex id there.
+const randomId = () =>
+	globalThis.crypto.randomUUID?.() ??
+	Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+		byte.toString(16).padStart(2, "0"),
+	).join("");
+
 function tally(ballots) {
 	const counts = { news: 0, wildlife: 0 };
 	for (const choice of ballots.values()) counts[choice] += 1;
@@ -29,7 +37,7 @@ export function createDemoShow() {
 		mode: "demo",
 		roomCode: null,
 		joinUrl: "",
-		roundId: crypto.randomUUID(),
+		roundId: randomId(),
 		phase: "join",
 		winner: null,
 		propUrl: null,
@@ -70,7 +78,7 @@ export function createDemoShow() {
 			state.phase = "join";
 			state.winner = null;
 			state.myVote = null;
-			state.roundId = crypto.randomUUID();
+			state.roundId = randomId();
 			ballots.clear();
 			emit();
 		},
@@ -232,6 +240,13 @@ export async function createLiveShow({ code = null, host = false } = {}) {
 			{ event: "UPDATE", schema: "public", table: "pt_rooms", filter: `code=eq.${roomCode}` },
 			() => void refresh(),
 		)
+		.on("system", {}, (payload) => {
+			// Postgres stream is live: pull the authoritative row so we never
+			// miss an UPDATE that landed between SUBSCRIBED and stream-ready.
+			if (payload.status === "ok" && /postgres/i.test(payload.message ?? "")) {
+				void refresh();
+			}
+		})
 		.subscribe((status) => {
 			if (status === "SUBSCRIBED") void refresh();
 		});
@@ -284,7 +299,7 @@ export async function createLiveShow({ code = null, host = false } = {}) {
 		async uploadProp(file) {
 			if (!file || !PROP_TYPES.has(file.type)) return fail("Bad prop type");
 			if (file.size > PROP_MAX_BYTES) return fail("Prop too large");
-			const path = `${roomCode}/${state.roundId}/${crypto.randomUUID()}.${PROP_TYPES.get(file.type)}`;
+			const path = `${roomCode}/${state.roundId}/${randomId()}.${PROP_TYPES.get(file.type)}`;
 			const { error } = await supabase.storage.from("pt-props").upload(path, file);
 			if (error) throw new Error(error.message);
 			await act("prop", path);

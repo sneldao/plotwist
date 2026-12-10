@@ -57,39 +57,6 @@ function mountFallback(root, show) {
 	});
 }
 
-// B-owned host prop picker: stage has no upload control of its own. Shown
-// only while the room is in the join phase, next to the stage surface.
-function mountPropInput(root, show) {
-	const box = document.createElement("section");
-	const label = document.createElement("label");
-	label.textContent = "Prop photo (optional): ";
-	const input = document.createElement("input");
-	input.type = "file";
-	input.accept = "image/jpeg,image/png,image/webp";
-	const status = document.createElement("p");
-	label.append(input);
-	box.append(label, status);
-	root.append(box);
-	const unsub = show.subscribe((s) => {
-		box.hidden = !(s?.isHost && s.phase === "join");
-	});
-	input.addEventListener("change", async () => {
-		const file = input.files?.[0];
-		if (!file) return;
-		status.textContent = "Uploading…";
-		try {
-			await show.uploadProp(file);
-			status.textContent = "Prop photo set.";
-		} catch (err) {
-			status.textContent = `Error: ${err instanceof Error ? err.message : String(err)}`;
-		}
-	});
-	return () => {
-		unsub();
-		box.remove();
-	};
-}
-
 async function boot() {
 	app.textContent = "";
 	const roomParam = params.get("room");
@@ -133,7 +100,6 @@ async function boot() {
 			} else {
 				mountFallback(app, liveShow);
 			}
-			mountPropInput(app, liveShow);
 		} catch (err) {
 			showError(app, err);
 		}
