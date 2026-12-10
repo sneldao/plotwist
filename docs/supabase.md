@@ -82,3 +82,39 @@ Snapshot fields: `roomCode`, `joinUrl` (`<current path>?room=CODE`), `roundId`,
 `phase` (`join` | `vote` | `reveal`), `winner` (`null` | `news` | `wildlife`),
 `propUrl` (signed URL, refreshed before expiry), `myVote`, `isHost`, `mode`
 (`demo` | `live`), `error`.
+
+## Opt-in sales rooms (`?mode=sell`)
+
+The channel game above remains the default. For the shopping game, put
+`?mode=sell&host=1` on the projector and use its QR to join as a buyer.
+`?mode=sell&join=1` is the manual code entry. Only share the **buyer** link.
+
+Migration `20261210200300_sales.sql` is additive. On a fresh project apply
+both migrations in filename order. Sales uses three RPCs:
+
+- `pt_sales_enter(p_code)` creates a room if the code is null; otherwise it
+  adds the signed-in browser as a member. Existing host ownership is unchanged.
+- `pt_sales_state(p_code)` reads the latest pitch, server time, official
+  expiry, room total, host flag and **only the caller's** receipt status.
+- `pt_sales_act(p_code, p_pitch, p_op)` accepts `start`/`next` from the
+  host and `buy` from a member who is not the host. Each action locks the
+  room, checks the pitch ID, and evaluates the database clock. One receipt
+  and its increment commit together. A retry of the same purchase does not
+  increment again. An empty pitch ends at zero, without a host close call.
+
+Only `pt_sales_pitches` is added to Realtime, not the receipts table. Clients
+subscribe for pitch changes and re-read their room-scoped state. `next` adds
+a pitch; it never resets an old tally or changes the QR. The 30-second timer
+requires no cron job or per-second database writes. A "buyer" is one anonymous
+browser identity, not proof of a unique human; these are play sales, not money.
+
+`tests/localdb/run.sh` uses a throwaway Postgres instance. For an explicit
+hosted smoke test after migrations have propagated to the API:
+
+```sh
+node --env-file=.env.local tests/sales-live.mjs --project-ref <project-ref>
+```
+
+The hosted check creates three anonymous identities, a new sales room and a
+separate legacy room. It uses only the publishable key, waits through two
+real pitch deadlines, and does not alter an existing room.
