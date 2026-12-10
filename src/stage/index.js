@@ -109,8 +109,15 @@ function buildMonitor(root, modeLabel) {
 				<figure class="pt-stage__art">
 					<span class="pt-stage__tick" aria-hidden="true"></span>
 					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--tr" ')}
-					<img class="pt-stage__mug" alt="The house mug: a woodcut ceramic mug in ochre glaze">
-					<span class="pt-stage__prop" hidden><img alt="Host-submitted prop photo"></span>
+					<div class="pt-stage__subject">
+						<img class="pt-stage__mug" alt="The house mug: a woodcut ceramic mug in ochre glaze">
+						<span class="pt-stage__prop" hidden><img alt="Host-submitted prop photo"></span>
+						<svg class="pt-stage__anno" viewBox="-8 55 398 330" preserveAspectRatio="none" aria-hidden="true">
+							<path class="pt-stage__anno-line" d="M345 207 L376 232 V353 L232 382" pathLength="1" fill="none"/>
+							<circle class="pt-stage__anno-dot" cx="345" cy="207" r="7"/>
+						</svg>
+					</div>
+					<div class="pt-stage__ident" hidden></div>
 					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--bl" ')}
 					<figcaption class="pt-stage__fig"></figcaption>
 				</figure>
@@ -144,14 +151,18 @@ function buildMonitor(root, modeLabel) {
 
 	return {
 		el,
+		screen: el.querySelector(".pt-stage__screen"),
 		mode: el.querySelector(".pt-stage__mode"),
 		ch: el.querySelector(".pt-stage__ch"),
 		channel: el.querySelector(".pt-stage__channel"),
 		note: el.querySelector(".pt-stage__strap-note"),
 		headline: el.querySelector(".pt-stage__headline"),
+		cueWrap: el.querySelector(".pt-stage__cue"),
 		cue: el.querySelector(".pt-stage__cue-text"),
 		cueLabel: el.querySelector(".pt-stage__cue-label"),
 		fig: el.querySelector(".pt-stage__fig"),
+		ident: el.querySelector(".pt-stage__ident"),
+		copy: el.querySelector(".pt-stage__copy"),
 		mug: el.querySelector(".pt-stage__mug"),
 		prop: el.querySelector(".pt-stage__prop"),
 		propImg: el.querySelector(".pt-stage__prop img"),
@@ -181,6 +192,25 @@ function applyScene(ui, scene) {
 	ui.cue.textContent = scene.cue;
 	ui.cueLabel.textContent = scene.cueLabel;
 	ui.fig.textContent = scene.fig;
+	if (scene.theme) {
+		/* Official cut: headline becomes the lower-third / specimen tag under
+		   the anchored subject; the performer cue joins the copy column. */
+		ui.ident.append(ui.headline);
+		ui.ident.hidden = false;
+		ui.copy.append(ui.cueWrap);
+	} else {
+		ui.copy.prepend(ui.headline);
+		ui.ident.hidden = true;
+		ui.screen.append(ui.cueWrap);
+	}
+}
+
+/* Replay the cut animation only when the class is (re)added; CSS keeps it
+   to one finite pass and honours prefers-reduced-motion. */
+function animateCut(ui) {
+	ui.el.classList.remove("pt-stage--animate");
+	void ui.el.offsetWidth;
+	ui.el.classList.add("pt-stage--animate");
 }
 
 function makeButton(label, onPress, className = "") {
@@ -211,6 +241,7 @@ export function mountStage(root, show) {
 	let lastScene = null;
 	let lastQrKey = "";
 	let lastProp = "";
+	let lastRevealKey = "";
 	let syncError = false;
 	let actionFailed = false;
 	let actionKey = "";
@@ -252,7 +283,7 @@ export function mountStage(root, show) {
 	const CONTROLS = {
 		join: { label: "Open voting", run: () => show.openVote() },
 		vote: { label: "Close vote & reveal", run: () => show.reveal() },
-		reveal: { label: "Play again", run: () => show.replay() },
+		reveal: { label: "Pass the mug", run: () => show.replay() },
 	};
 
 	function rebuildControls(phase) {
@@ -322,12 +353,18 @@ export function mountStage(root, show) {
 		if (disposed || !snap) return;
 		const phase = snap.phase || "join";
 		const roundId = snap.roundId ? String(snap.roundId) : "";
-		const scene =
-			phase === "reveal" ? (CHANNELS[snap.winner] || STANDBY.waiting) : STANDBY[phase] || STANDBY.join;
+		const channel =
+			phase === "reveal" && Object.hasOwn(CHANNELS, snap.winner) ? CHANNELS[snap.winner] : null;
+		const scene = phase === "reveal" ? (channel ?? STANDBY.waiting) : (STANDBY[phase] ?? STANDBY.join);
+		const isOfficial = channel !== null;
+		const revealKey = isOfficial ? `${roundId}|${snap.winner}` : "";
+		const firstCut = isOfficial && lastPhase !== "" && revealKey !== lastRevealKey;
+		if (isOfficial) lastRevealKey = revealKey;
 		if (scene !== lastScene) {
 			lastScene = scene;
 			applyScene(ui, scene);
 		}
+		if (firstCut) animateCut(ui);
 		if (roundId !== lastRoundId || phase !== lastPhase) actionFailed = false;
 		lastRoundId = roundId;
 		lastPhase = phase;
@@ -378,6 +415,7 @@ export function mountPreview(root, { onHost } = {}) {
 		if (disposed || channel === current) return;
 		current = channel;
 		applyScene(ui, CHANNELS[channel]);
+		animateCut(ui);
 		newsBtn.setAttribute("aria-pressed", String(channel === "news"));
 		wildBtn.setAttribute("aria-pressed", String(channel === "wildlife"));
 	};

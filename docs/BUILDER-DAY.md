@@ -34,8 +34,9 @@ mug stays put; the genre, the storyteller and the people holding phones change.
 | NEWS | A red lower-third snaps under the mug: **LOCAL MUG REFUSES TO COMMENT**. | A microphone flag marked **PRESS**. | Point this at the mug. Shout a question. |
 | WILDLIFE | A specimen line draws from the mug handle to **Fig. 01: the common desk mug**. | A field recorder marked **FIELD CREW**. | Hold still. Make jungle noises. |
 
-Make the role legible to the performer across the room. No second tap, actual
-recording, permissions or sound from the device. Issue the prop from the stored
+Make the role legible to the performer across the room. No second tap,
+recording or permissions. The instructions must work in silence; the people,
+not a recording, make the jungle noises. Issue the prop from the stored
 winner, never from a personal pick. Play the cut once, then hold the frame;
 reduced motion gets the finished frame immediately. **Pass the mug** starts
 the next round in the same room, not a new link or a transfer of host access.

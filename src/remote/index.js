@@ -1,4 +1,5 @@
 import "./remote.css";
+import "./issued.css";
 import { renderJoinQr, renderQr } from "./qr.js";
 
 export { renderJoinQr, renderQr };
@@ -11,8 +12,10 @@ const CHANNELS = {
 		name: "NEWS",
 		icon: "📰",
 		buttonHint: "Breaking the mug story",
-		stageLine: "“LOCAL MUG REFUSES TO COMMENT”",
-		role: "PRESS: shout a question.",
+		role: "PRESS",
+		direction: "Point this at the mug. Shout a question.",
+		instrument: "Microphone flag",
+		dial: "CH 01",
 		revealBuzz: [30, 50, 30],
 	},
 	wildlife: {
@@ -20,8 +23,10 @@ const CHANNELS = {
 		name: "WILDLIFE",
 		icon: "🌿",
 		buttonHint: "Nature documentary",
-		stageLine: "“Fig. 01: the common desk mug”",
-		role: "FIELD CREW: make jungle noises.",
+		role: "FIELD CREW",
+		direction: "Hold still. Make jungle noises.",
+		instrument: "Field recorder",
+		dial: "CH 02",
 		revealBuzz: [280],
 	},
 };
@@ -107,6 +112,7 @@ export function mountRemote(root, show) {
 	let voting = null;
 	let voteError = null;
 	let restored = false;
+	let issuedRound = null;
 	let lastRevealRound = null;
 	let ignoreClickUntil = 0;
 	let wakeLock = null;
@@ -228,7 +234,7 @@ export function mountRemote(root, show) {
 			const hint = document.createElement("span");
 			hint.className = "pw-choice-hint";
 			hint.textContent =
-				voting === channel
+				voting?.channel === channel
 					? "Locking in…"
 					: selected === channel
 						? "✓ Your pick — hold the other to switch"
@@ -318,31 +324,91 @@ export function mountRemote(root, show) {
 
 	async function castVote(channel) {
 		if (snapshot?.phase !== "vote" || voting) return;
-		voting = channel;
+		const roundId = snapshot.roundId;
+		const request = { channel, roundId };
+		voting = request;
 		voteError = null;
 		paint();
 		try {
 			await show?.vote?.(channel);
 			if (dead) return;
-			selected = channel;
-			storeVote(snapshot?.roundId, channel);
-			buzz(15);
-			tone(660, 0.08, "sine", 0.05);
-			tone(880, 0.1, "sine", 0.05, 0.08);
-			setStatus("Vote locked in — look back up. 👀", "good");
+			if (snapshot?.phase === "vote" && snapshot.roundId === roundId) {
+				selected = channel;
+				storeVote(roundId, channel);
+				buzz(15);
+				tone(660, 0.08, "sine", 0.05);
+				tone(880, 0.1, "sine", 0.05, 0.08);
+				setStatus("Vote locked in — look back up. 👀", "good");
+			}
 		} catch {
 			if (dead) return;
-			voteError = channel;
-			setStatus("Couldn’t reach the room — hold again to retry.", "bad");
-			buzz([30, 40, 30]);
+			if (snapshot?.phase === "vote" && snapshot.roundId === roundId) {
+				voteError = channel;
+				setStatus("Couldn’t reach the room — hold again to retry.", "bad");
+				buzz([30, 40, 30]);
+			}
 		} finally {
-			voting = null;
+			if (voting === request) voting = null;
 			if (!dead) paint();
 		}
 	}
 
+	function renderIssued(channel, meta) {
+		const face = document.createElement("div");
+		face.className = "pw-issued";
+
+		const prop = document.createElement("div");
+		prop.className = "pw-prop";
+		prop.setAttribute("aria-hidden", "true");
+		prop.innerHTML =
+			channel === "news"
+				? '<span class="pw-prop__grille"></span><span class="pw-prop__dial"></span>'
+				: '<span class="pw-prop__reel pw-prop__reel--l"></span><span class="pw-prop__reel pw-prop__reel--r"></span><span class="pw-prop__level"></span>';
+
+		const role = document.createElement("h1");
+		role.className = "pw-issued-role";
+		role.textContent = meta.role;
+
+		const dir = document.createElement("p");
+		dir.className = "pw-issued-dir";
+		dir.textContent = meta.direction;
+
+		const sub = document.createElement("p");
+		sub.className = "pw-issued-meta";
+		sub.textContent = `${meta.instrument} - ${meta.dial}`;
+
+		const note = document.createElement("p");
+		note.className = "pw-issued-note";
+		note.textContent = "Keep this open for the next storyteller.";
+
+		const hardware = document.createElement("div");
+		hardware.className = "pw-issued-propface";
+		hardware.append(prop, role);
+
+		const copy = document.createElement("div");
+		copy.className = "pw-issued-copy";
+		copy.append(dir, sub, note);
+
+		face.append(hardware, copy);
+		return face;
+	}
+
 	function paint() {
 		if (dead) return;
+
+		const winner =
+			snapshot?.phase === "reveal" && Object.hasOwn(CHANNELS, snapshot.winner)
+				? snapshot.winner
+				: null;
+		if (winner && root.dataset.issued === winner && issuedRound === snapshot.roundId) return;
+		if (winner) {
+			root.dataset.issued = winner;
+			issuedRound = snapshot.roundId;
+		} else {
+			delete root.dataset.issued;
+			issuedRound = null;
+		}
+
 		renderRoomBar();
 		main.innerHTML = "";
 
@@ -357,7 +423,7 @@ export function mountRemote(root, show) {
 		}
 
 		const phase = snapshot.phase ?? "join";
-		renderGlow(phase, snapshot.winner);
+		renderGlow(phase, winner);
 
 		if (phase === "join") {
 			const eyebrow = document.createElement("p");
@@ -385,42 +451,20 @@ export function mountRemote(root, show) {
 		}
 
 		if (phase === "reveal") {
-			const winner = snapshot.winner;
-			const meta = winner ? CHANNELS[winner] : null;
-			const card = document.createElement("div");
-			card.className = "pw-cue";
-
-			const eyebrow = document.createElement("p");
-			eyebrow.className = "pw-eyebrow";
-			eyebrow.textContent = winner ? "THE ROOM CHOSE" : "LOOK UP";
-
-			const role = document.createElement("p");
-			role.className = "pw-cue-role";
-			role.textContent = meta ? `${meta.icon} ${meta.role}` : "The reveal is on the projector.";
-
-			card.append(eyebrow, role);
-
-			if (meta?.stageLine) {
-				const stage = document.createElement("p");
-				stage.className = "pw-cue-stage";
-				stage.textContent = `On stage: ${meta.stageLine}`;
-				card.append(stage);
+			if (!winner) {
+				const eyebrow = document.createElement("p");
+				eyebrow.className = "pw-eyebrow";
+				eyebrow.textContent = "LOOK UP";
+				const title = document.createElement("p");
+				title.className = "pw-title";
+				title.textContent = "The reveal is on the projector.";
+				main.append(eyebrow, title);
+				setStatus("Watch the projector.");
+				return;
 			}
-
-			if (winner && selected) {
-				const me = document.createElement("p");
-				me.className = "pw-cue-me";
-				me.textContent =
-					selected === winner ? "You called it. 🎉" : "The room overruled you — play along. 🎭";
-				card.append(me);
-			}
-
-			const stay = document.createElement("p");
-			stay.className = "pw-stay";
-			stay.textContent = "Stay put — the next round starts here. No need to rescan.";
-
-			main.append(card, stay);
-			setStatus("Now do your part.", "good");
+			const meta = CHANNELS[winner];
+			main.append(renderIssued(winner, meta));
+			setStatus(`${meta.role}: ${meta.direction}`, "good");
 			return;
 		}
 
@@ -439,6 +483,7 @@ export function mountRemote(root, show) {
 		paint();
 		return () => {
 			dead = true;
+			delete root.dataset.issued;
 			root.innerHTML = "";
 		};
 	}
@@ -446,16 +491,17 @@ export function mountRemote(root, show) {
 	unsub = show.subscribe((next) => {
 		if (dead) return;
 		const roundChanged = snapshot?.roundId !== next?.roundId;
+		const phaseChanged = snapshot?.phase !== next?.phase;
 		snapshot = next;
 		if (roundChanged || selected == null) {
 			selected = next?.myVote ?? readStoredVote(next?.roundId);
 			restored = false;
-			if (selected && next?.phase !== "join") {
+			if (selected && next?.phase === "vote") {
 				setStatus("Welcome back — your pick is still in. 👀", "good");
 				restored = true;
 			}
 		}
-		if (next?.phase === "reveal") {
+		if (roundChanged || phaseChanged) {
 			voting = null;
 			voteError = null;
 		}
@@ -479,6 +525,7 @@ export function mountRemote(root, show) {
 			/* best-effort */
 		}
 		document.removeEventListener("visibilitychange", onVisible);
+		delete root.dataset.issued;
 		root.innerHTML = "";
 	};
 }

@@ -115,8 +115,9 @@
 
 .pt-stage__strap {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 14px;
+	min-height: clamp(46px, 5.4vw, 74px);
 	padding: 8px 14px;
 	border-bottom: 3px solid var(--ink);
 	background: var(--ink);
@@ -164,8 +165,9 @@
 	border: 2px solid var(--ink);
 	background: var(--paper);
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	padding: 18px 18px 44px;
 	min-height: 240px;
 }
@@ -188,25 +190,56 @@
 .pt-stage__art .pt-stage__tick::before { bottom: 5px; left: 5px; border-bottom-width: 2px; border-left-width: 2px; }
 .pt-stage__art .pt-stage__tick::after { bottom: 5px; right: 5px; border-bottom-width: 2px; border-right-width: 2px; }
 
-.pt-stage__art img {
+/* The camera plate: one anchored subject frame for house mug or host photo,
+   identical geometry in every scene so the prop never moves on a cut. */
+.pt-stage__subject {
+	position: relative;
+	flex: none;
+	width: min(100%, 300px);
+	aspect-ratio: 398 / 330;
+	margin-inline: auto;
+}
+
+.pt-stage__subject img {
 	display: block;
-	width: min(100%, 280px);
-	height: auto;
+	width: 100%;
+	height: 100%;
 }
 
 .pt-stage__prop {
 	position: absolute;
 	inset: 0;
 	background: var(--paper);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 12px;
 }
 
 .pt-stage__prop img {
-	max-height: 100%;
 	object-fit: contain;
+}
+
+.pt-stage__anno {
+	display: none;
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.pt-stage--wildlife .pt-stage__anno {
+	display: block;
+}
+
+.pt-stage__anno-line {
+	stroke: #264432;
+	stroke-width: 5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 0;
+}
+
+.pt-stage__anno-dot {
+	fill: #264432;
 }
 
 .pt-stage__fig {
@@ -238,6 +271,35 @@
 	line-height: 1.02;
 	letter-spacing: -0.015em;
 	text-wrap: balance;
+}
+
+/* The channel's nameplate, seated directly under the subject. */
+.pt-stage__ident {
+	width: min(100%, 300px);
+	margin: 10px auto 0;
+	flex: none;
+}
+
+.pt-stage__ident .pt-stage__headline {
+	font-size: clamp(22px, 2.6vw, 40px);
+	line-height: 1.05;
+}
+
+.pt-stage--news .pt-stage__ident {
+	background: #b3271e;
+	color: #f7eeda;
+	padding: 10px 16px 12px;
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%, 0 68%);
+	box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pt-stage--wildlife .pt-stage__ident {
+	background:
+		repeating-linear-gradient(0deg, transparent 0 13px, rgba(38, 68, 50, 0.18) 13px 14px),
+		#f2ecd6;
+	border: 2px solid #264432;
+	padding: 10px 16px;
+	box-shadow: 4px 4px 0 rgba(38, 68, 50, 0.4);
 }
 
 .pt-stage__meta {
@@ -463,6 +525,40 @@
 .pt-stage__sprig--tr { top: 10px; right: 14px; }
 .pt-stage__sprig--bl { bottom: 12px; left: 16px; transform: rotate(170deg); }
 
+/* On an official cut the housekeeping line leaves the screen. */
+.pt-stage--news .pt-stage__meta,
+.pt-stage--wildlife .pt-stage__meta {
+	display: none;
+}
+
+/* On an official cut the cue band becomes a centred ink-rule block in the
+   copy column: headline-grade type, no stranded strip at the bottom. */
+.pt-stage .pt-stage__copy .pt-stage__cue {
+	align-self: stretch;
+	flex: 1;
+	justify-content: center;
+	margin: 0;
+	border: 0;
+	border-top: 4px solid var(--accent);
+	padding: clamp(12px, 2vw, 30px) 0;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	background: transparent;
+	color: var(--ink);
+}
+
+.pt-stage .pt-stage__copy .pt-stage__cue-label {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+.pt-stage .pt-stage__copy .pt-stage__cue-text {
+	font-size: clamp(36px, 5.4vw, 86px);
+	line-height: 1.03;
+	max-width: 15ch;
+}
+
 /* ---------- file input ---------- */
 
 .pt-stage__file {
@@ -486,6 +582,49 @@
 	outline-offset: 2px;
 }
 
+/* ---------- cut animation: one finite pass, finished frame by default ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	.pt-stage--animate.pt-stage--news .pt-stage__ident {
+		animation: pt-snap-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+	}
+	.pt-stage--animate.pt-stage--wildlife .pt-stage__anno-line {
+		animation: pt-draw-line 300ms ease-out both;
+	}
+	.pt-stage--animate.pt-stage--wildlife .pt-stage__anno-dot {
+		animation: pt-dot-in 300ms ease-out both;
+	}
+	.pt-stage--animate.pt-stage--wildlife .pt-stage__ident {
+		animation: pt-tag-in 300ms ease-out both;
+	}
+}
+
+@keyframes pt-snap-in {
+	from {
+		transform: translateX(-18px);
+		opacity: 0.2;
+	}
+}
+
+@keyframes pt-draw-line {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
+@keyframes pt-dot-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes pt-tag-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
 /* ---------- narrow ---------- */
 
 @media (max-width: 720px) {
@@ -494,8 +633,11 @@
 	.pt-stage__service-label { display: none; }
 	.pt-stage__field { grid-template-columns: 1fr; }
 	.pt-stage__art { min-height: 200px; }
-	.pt-stage__art img, .pt-stage__art svg { width: min(64vw, 240px); }
+	.pt-stage__subject, .pt-stage__ident { width: min(68vw, 260px); }
+	.pt-stage__cue { flex-direction: column; align-items: flex-start; gap: 6px; }
 	.pt-stage__cue-text { font-size: clamp(26px, 7.6vw, 36px); }
+	.pt-stage .pt-stage__copy .pt-stage__cue-text { font-size: clamp(30px, 9vw, 44px); }
+	.pt-stage .pt-stage__copy .pt-stage__cue { border-top: 3px solid var(--accent); }
 	.pt-stage__join { flex-direction: column; align-items: stretch; }
 	.pt-stage__qr { width: 200px; max-width: none; margin: 0 auto; }
 }

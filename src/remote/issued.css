@@ -1,0 +1,303 @@
+/* plotwist — issued instruments: on reveal the phone IS the prop.
+   Keyed off [data-issued] on .plotwist-remote; remote.css untouched. */
+
+.plotwist-remote[data-issued] {
+	max-width: none;
+	padding: 0;
+}
+
+.plotwist-remote[data-issued] .pw-room {
+	display: none;
+}
+
+/* The pulsing channel glow is a background flourish, not part of the prop. */
+.plotwist-remote[data-issued] > .pw-glow {
+	display: none;
+}
+
+/* Status stays in the a11y tree but leaves the stage to the prop. */
+.plotwist-remote[data-issued] .pw-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.pw-issued {
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(10px, 3vh, 26px);
+	padding: clamp(14px, 4vw, 40px);
+	text-align: center;
+	overflow-x: hidden;
+}
+
+/* The physical shell the role lettering is printed on. */
+.pw-issued-propface {
+	position: relative;
+	width: 100%;
+	max-width: 34rem;
+}
+
+.pw-issued-role {
+	margin: 0;
+	line-height: 1;
+}
+
+.pw-issued-dir {
+	margin: 0;
+	font-size: clamp(24px, 6.4vw, 40px);
+	font-weight: 800;
+	line-height: 1.12;
+}
+
+.pw-issued-meta {
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 0.85rem;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+
+.pw-issued-note {
+	margin: 0;
+	font-size: 0.85rem;
+	opacity: 0.6;
+}
+
+.pw-issued-copy {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: clamp(8px, 2vh, 16px);
+}
+
+/* ---------- NEWS: microphone flag ---------- */
+
+.plotwist-remote[data-issued="news"] .pw-issued {
+	background: #f3ead4;
+	color: #171310;
+}
+
+/* mic head: perforated dark grille spanning the device width */
+.pw-prop__grille {
+	display: block;
+	height: 46px;
+	border: 5px solid #171310;
+	background-color: #3d3d3d;
+	background-image: radial-gradient(#171310 2.2px, transparent 2.6px);
+	background-size: 12px 12px;
+	background-position: 5px 5px;
+}
+
+/* small fixed station dial at the grille's upper left */
+.pw-prop__dial {
+	position: absolute;
+	top: -12px;
+	left: 10px;
+	padding: 2px 8px;
+	background: #171310;
+	color: #f3ead4;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+}
+
+.pw-prop__dial::after {
+	content: "CH 01";
+}
+
+/* The h1 is the vermilion station flag itself. */
+.plotwist-remote[data-issued="news"] .pw-issued-role {
+	position: relative;
+	background: #b3271e;
+	color: #f7eeda;
+	border: 5px solid #171310;
+	border-top: none;
+	box-shadow: 6px 6px 0 #171310;
+	padding: clamp(4px, 1.5vw, 12px) 12px;
+	font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+	font-stretch: condensed;
+	font-weight: 900;
+	font-size: clamp(56px, 19vw, 132px);
+	letter-spacing: 0.03em;
+}
+
+/* ruled ink station marks along the flag foot */
+.plotwist-remote[data-issued="news"] .pw-issued-role::after {
+	content: "";
+	position: absolute;
+	left: 12%;
+	right: 12%;
+	bottom: 6px;
+	height: 5px;
+	background-image: repeating-linear-gradient(
+		90deg,
+		#f7eeda 0 8px,
+		transparent 8px 16px
+	);
+	opacity: 0.5;
+}
+
+.plotwist-remote[data-issued="news"] .pw-issued-dir {
+	max-width: 22ch;
+}
+
+/* ---------- WILDLIFE: field recorder chassis ---------- */
+
+.plotwist-remote[data-issued="wildlife"] .pw-issued {
+	background: #2e3d2a;
+	color: #f0e9d2;
+}
+
+.plotwist-remote[data-issued="wildlife"] .pw-issued-propface {
+	background-color: #222d1f;
+	/* four contrasting corner screws */
+	background-image:
+		radial-gradient(circle at 12px 12px, #d8d2b8 4px, transparent 5px),
+		radial-gradient(circle at calc(100% - 12px) 12px, #d8d2b8 4px, transparent 5px),
+		radial-gradient(circle at 12px calc(100% - 12px), #d8d2b8 4px, transparent 5px),
+		radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #d8d2b8 4px, transparent 5px);
+	background-repeat: no-repeat;
+	border: 3px solid #141a10;
+	border-radius: 12px;
+	padding: 18px 16px 16px;
+	box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* small stamped channel mark on the chassis */
+.plotwist-remote[data-issued="wildlife"] .pw-issued-propface::after {
+	content: "CH 02";
+	position: absolute;
+	top: 8px;
+	right: 14px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	color: #d8d2b8;
+}
+
+.plotwist-remote[data-issued="wildlife"] .pw-prop {
+	position: relative;
+	height: 86px;
+	margin-bottom: 12px;
+}
+
+/* tape reels */
+.pw-prop__reel {
+	position: absolute;
+	top: 8px;
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	border: 3px solid #d8d2b8;
+	background:
+		linear-gradient(0deg, transparent 46%, #d8d2b8 46% 54%, transparent 54%),
+		linear-gradient(60deg, transparent 46%, #d8d2b8 46% 54%, transparent 54%),
+		linear-gradient(120deg, transparent 46%, #d8d2b8 46% 54%, transparent 54%),
+		#2e3d2a;
+}
+
+.pw-prop__reel::after {
+	content: "";
+	position: absolute;
+	inset: 17px;
+	border-radius: 50%;
+	background: #141a10;
+}
+
+.pw-prop__reel--l { left: 18px; }
+.pw-prop__reel--r { right: 18px; }
+
+/* stamped channel mark between the reels */
+.pw-prop__level {
+	position: absolute;
+	left: 16px;
+	right: 16px;
+	bottom: 2px;
+	height: 13px;
+	border-top: 2px solid #d8d2b8;
+	background-image: repeating-linear-gradient(
+		90deg,
+		#d8d2b8 0 2px,
+		transparent 2px 14px
+	);
+	background-size: 100% 8px;
+	background-repeat: no-repeat;
+}
+
+/* The h1 is the warm-ivory LCD nameplate on the chassis. */
+.plotwist-remote[data-issued="wildlife"] .pw-issued-role {
+	background: #efe8cd;
+	color: #264432;
+	border: 3px solid #141a10;
+	padding: clamp(6px, 1.8vw, 12px) 14px;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-weight: 700;
+	font-size: clamp(38px, 11vw, 72px);
+	letter-spacing: 0.07em;
+}
+
+.plotwist-remote[data-issued="wildlife"] .pw-issued-dir {
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-weight: 400;
+	font-style: italic;
+	max-width: 24ch;
+}
+
+/* ---------- single finite entrance ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	.pw-issued {
+		animation: pw-issue 180ms ease-out both;
+	}
+}
+
+@keyframes pw-issue {
+	from {
+		opacity: 0;
+		transform: scale(0.985);
+	}
+}
+
+/* ---------- short landscape: two-column composition ---------- */
+
+@media (orientation: landscape) and (max-height: 500px) {
+	.pw-issued {
+		flex-direction: row;
+		gap: 4vw;
+		text-align: left;
+		padding: 10px 16px;
+	}
+	.pw-issued-propface {
+		max-width: 46%;
+		flex: none;
+	}
+	.pw-issued-copy {
+		align-items: flex-start;
+		max-width: 46%;
+	}
+	.pw-issued-note,
+	.pw-issued-meta {
+		display: none;
+	}
+	.pw-prop__grille { height: 32px; }
+	.plotwist-remote[data-issued="news"] .pw-issued-role { font-size: clamp(48px, 16vw, 84px); }
+	.plotwist-remote[data-issued="wildlife"] .pw-prop { height: 60px; margin-bottom: 8px; }
+	.plotwist-remote[data-issued="wildlife"] .pw-prop__reel { width: 38px; height: 38px; top: 4px; }
+	.plotwist-remote[data-issued="wildlife"] .pw-prop__reel::after { inset: 11px; }
+	.plotwist-remote[data-issued="wildlife"] .pw-issued-role { font-size: clamp(30px, 9vw, 48px); }
+	.pw-issued-dir { font-size: clamp(22px, 5vw, 30px); }
+}
