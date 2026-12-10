@@ -4,7 +4,7 @@ import { createLiveShow } from "./show/index.js";
 // runs if they are not committed yet.
 const surfaces = import.meta.glob(["./stage/index.js", "./remote/index.js"]);
 
-const CODE_RE = /^[A-Z0-9]{4,32}$/;
+const CODE_RE = /^[A-Z0-9]{8}$/;
 const params = new URLSearchParams(location.search);
 const app = document.querySelector("#app") ?? document.body;
 
@@ -20,10 +20,37 @@ function normalizeCode(raw) {
 	return CODE_RE.test(code) ? code : null;
 }
 
-function showError(root, err) {
+function joinByCode(raw) {
+	const code = normalizeCode(raw);
+	if (!code) return false;
+	location.assign(`?room=${encodeURIComponent(code)}`);
+	return true;
+}
+
+function setStatus(root, text) {
 	const p = document.createElement("p");
-	p.textContent = `Error: ${err instanceof Error ? err.message : String(err)}`;
+	p.className = "pt-boot-status";
+	p.textContent = text;
 	root.append(p);
+	return p;
+}
+
+function showError(root, err) {
+	const message = err instanceof Error ? err.message : String(err);
+	const p = document.createElement("p");
+	// Room-not-found gets friendly wording; config/network errors keep theirs.
+	p.textContent =
+		message === "No such room"
+			? "Room not found. Check the code on the big screen."
+			: `Error: ${message}`;
+	root.append(p);
+}
+
+function retryLink(root, label, href) {
+	const a = document.createElement("a");
+	a.href = href;
+	a.textContent = label;
+	root.append(a);
 }
 
 async function loadSurface(name) {
@@ -66,10 +93,13 @@ async function boot() {
 		const code = normalizeCode(roomParam);
 		if (!code) {
 			showError(app, "Bad room code");
+			retryLink(app, "Enter another room code", "?join=1");
 			return;
 		}
+		const status = setStatus(app, "Connecting your remote…");
 		try {
 			liveShow = await createLiveShow({ code });
+			status.remove();
 			const remote = await loadSurface("./remote/index.js");
 			if (typeof remote?.mountRemote === "function") {
 				remote.mountRemote(app, liveShow);
@@ -77,7 +107,9 @@ async function boot() {
 				mountFallback(app, liveShow);
 			}
 		} catch (err) {
+			status.remove();
 			showError(app, err);
+			retryLink(app, "Enter another room code", "?join=1");
 		}
 		return;
 	}
@@ -89,8 +121,10 @@ async function boot() {
 			showError(app, "Bad host link (expected ?host=1 or ?host=CODE)");
 			return;
 		}
+		const status = setStatus(app, "Opening the studio…");
 		try {
 			liveShow = await createLiveShow(code ? { code, host: true } : { host: true });
+			status.remove();
 			if (!code) {
 				history.replaceState(null, "", `?host=${liveShow.snapshot.roomCode}`);
 			}
@@ -101,16 +135,21 @@ async function boot() {
 				mountFallback(app, liveShow);
 			}
 		} catch (err) {
+			status.remove();
 			showError(app, err);
 		}
 		return;
 	}
 
-	// Homepage: solo animated preview when stage is present; the preview owns
-	// its host call to action, so no extra link is added alongside it.
+	// Homepage: solo animated preview when stage is present. ?join=1 reopens
+	// the same preview with the room-code form expanded (no new server path).
 	const stage = await loadSurface("./stage/index.js");
 	if (typeof stage?.mountPreview === "function") {
-		stage.mountPreview(app, { onHost: () => location.assign("?host=1") });
+		stage.mountPreview(app, {
+			onHost: () => location.assign("?host=1"),
+			onJoin: joinByCode,
+			joinOpen: params.has("join"),
+		});
 	} else {
 		const a = document.createElement("a");
 		a.href = "?host=1";

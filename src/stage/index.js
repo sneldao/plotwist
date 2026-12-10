@@ -34,17 +34,17 @@ const STANDBY = {
 		ch: "CH 00",
 		name: "STANDBY",
 		headline: "THE AUDIENCE PICKS THE CHANNEL",
-		cue: "Tell a story about this mug.",
+		cue: "Give someone the mug. Ask them to sell it. Then open voting.",
 		note: "ROOM OPEN",
 		fig: "The house mug - awaiting judgement",
-		cueLabel: CUE_PERFORMER,
+		cueLabel: "Host cue",
 	},
 	vote: {
 		theme: "",
 		ch: "CH 00",
 		name: "STANDBY",
 		headline: "VOTE OPEN - CHANNEL UNDECIDED",
-		cue: "Audience: change the channel.",
+		cue: "On your phone, tap the channel you want.",
 		note: "POLL RUNNING",
 		fig: "The house mug - awaiting judgement",
 		cueLabel: CUE_AUDIENCE,
@@ -62,13 +62,9 @@ const STANDBY = {
 };
 
 const QR_SIZE = 208;
-const PREVIEW_CUT_MS = 4000;
 const SYNC_ERROR = "Room sync interrupted; waiting to reconnect.";
 const ACTION_ERROR = "That did not take - press again to retry.";
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
-
-const reducedMotion = () =>
-	typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function safeUrl(raw) {
 	if (!raw || typeof raw !== "string") return null;
@@ -131,8 +127,8 @@ function buildMonitor(root, modeLabel) {
 					<div class="pt-stage__join" hidden>
 						<div class="pt-stage__qr"></div>
 						<div class="pt-stage__join-copy">
-							<div class="pt-stage__join-title">Scan a phone to join</div>
-							<div class="pt-stage__join-hint">One tap changes the channel.</div>
+							<div class="pt-stage__join-title">Scan to use your phone as a remote</div>
+							<div class="pt-stage__join-hint">Or enter the room code on the homepage.</div>
 						</div>
 					</div>
 				</div>
@@ -395,59 +391,142 @@ export function mountStage(root, show) {
 /* Solo preview                                                        */
 /* ------------------------------------------------------------------ */
 
-export function mountPreview(root, { onHost } = {}) {
-	const ui = buildMonitor(root, "Solo preview");
+/* Paired "who does what" lines shown next to the cut button after each
+   manual cut — the solo visitor is both roles here. */
+const PREVIEW_RESULT = {
+	news: {
+		onair: "News is on air.",
+		teller: "Storyteller: “We go live to the mug.”",
+		crowd: "Audience: Shout a question.",
+	},
+	wildlife: {
+		onair: "Wildlife is on air.",
+		teller: "Storyteller: “Here we see the common desk mug…”",
+		crowd: "Audience: Make jungle noises.",
+	},
+};
+
+export function mountPreview(root, { onHost, onJoin, joinOpen = false } = {}) {
+	const ui = buildMonitor(root, "Solo demo");
 	ui.init();
+	ui.el.classList.add("pt-stage--preview");
 	ui.meta.hidden = true;
-	ui.premise.textContent = "Tell a story. The audience changes the channel.";
+	ui.controls.hidden = true;
+	ui.cueWrap.hidden = true;
 
 	let disposed = false;
-	let interacted = reducedMotion();
-	let cutTimer = null;
 	let current = "news";
 
-	applyScene(ui, CHANNELS.news);
+	applyScene(ui, CHANNELS[current]);
 
-	const newsBtn = makeButton("News", () => manual("news"));
-	const wildBtn = makeButton("Wildlife", () => manual("wildlife"));
+	/* Station card between the masthead and the screen: the remote you hold
+	   plus the way into a real room. */
+	const deck = document.createElement("section");
+	deck.className = "pt-deck";
 
-	const choose = (channel) => {
-		if (disposed || channel === current) return;
-		current = channel;
-		applyScene(ui, CHANNELS[channel]);
-		animateCut(ui);
-		newsBtn.setAttribute("aria-pressed", String(channel === "news"));
-		wildBtn.setAttribute("aria-pressed", String(channel === "wildlife"));
-	};
+	const kicker = document.createElement("p");
+	kicker.className = "pt-deck__kicker";
+	kicker.textContent = "SOLO DEMO · NO ROOM NEEDED";
 
-	function manual(channel) {
-		interacted = true;
-		if (cutTimer) {
-			clearTimeout(cutTimer);
-			cutTimer = null;
-		}
-		choose(channel);
-	}
+	const title = document.createElement("h2");
+	title.className = "pt-deck__title";
+	title.textContent = "You have the remote.";
 
-	newsBtn.setAttribute("aria-pressed", "true");
-	wildBtn.setAttribute("aria-pressed", "false");
-	ui.controls.append(newsBtn, wildBtn);
+	const intro = document.createElement("p");
+	intro.className = "pt-deck__intro";
+	intro.textContent =
+		"Someone is trying to sell you this mug. Turn their pitch into a wildlife documentary.";
+
+	const cutBtn = makeButton(
+		"Cut to Wildlife",
+		() => {
+			if (disposed) return;
+			current = current === "news" ? "wildlife" : "news";
+			applyScene(ui, CHANNELS[current]);
+			animateCut(ui);
+			cutBtn.textContent = `Cut to ${current === "news" ? "Wildlife" : "News"}`;
+			const res = PREVIEW_RESULT[current];
+			onair.textContent = res.onair;
+			teller.textContent = res.teller;
+			crowd.textContent = res.crowd;
+			result.hidden = false;
+		},
+		"pt-stage__btn--primary pt-deck__cut",
+	);
+
+	const result = document.createElement("div");
+	result.className = "pt-deck__result";
+	result.setAttribute("role", "status");
+	result.setAttribute("aria-live", "polite");
+	result.hidden = true;
+	const onair = document.createElement("p");
+	onair.className = "pt-deck__onair";
+	const teller = document.createElement("p");
+	teller.className = "pt-deck__line pt-deck__line--teller";
+	const crowd = document.createElement("p");
+	crowd.className = "pt-deck__line pt-deck__line--crowd";
+	result.append(onair, teller, crowd);
+
+	const links = document.createElement("div");
+	links.className = "pt-deck__links";
 
 	if (typeof onHost === "function") {
-		ui.controls.append(makeButton("Host a room", () => onHost()));
+		const hostBtn = makeButton("Host on a big screen", () => onHost(), "pt-deck__link");
+		links.append(hostBtn);
 	}
 
-	if (!interacted) {
-		cutTimer = setTimeout(() => {
-			cutTimer = null;
-			choose("wildlife");
-		}, PREVIEW_CUT_MS);
+	if (typeof onJoin === "function") {
+		const details = document.createElement("details");
+		details.className = "pt-deck__join";
+		details.open = joinOpen;
+		const summary = document.createElement("summary");
+		summary.textContent = "Enter a room code";
+		const form = document.createElement("form");
+		form.noValidate = true;
+		const label = document.createElement("label");
+		label.htmlFor = "pt-join-code";
+		label.textContent = "Room code";
+		const input = document.createElement("input");
+		input.id = "pt-join-code";
+		input.name = "code";
+		input.type = "text";
+		input.autocomplete = "off";
+		input.autocapitalize = "characters";
+		input.maxLength = 8;
+		input.setAttribute("aria-describedby", "pt-join-hint");
+		const hint = document.createElement("p");
+		hint.id = "pt-join-hint";
+		hint.className = "pt-deck__hint";
+		hint.textContent = "8 letters or numbers";
+		const error = document.createElement("p");
+		error.className = "pt-deck__error";
+		error.setAttribute("role", "alert");
+		error.textContent = "Enter the 8 letters or numbers shown on the host screen.";
+		error.hidden = true;
+		const submit = document.createElement("button");
+		submit.type = "submit";
+		submit.className = "pt-stage__btn pt-stage__btn--primary";
+		submit.textContent = "Join room";
+		form.append(label, input, hint, submit, error);
+		form.addEventListener("submit", (e) => {
+			e.preventDefault();
+			if (onJoin(input.value)) {
+				error.hidden = true;
+			} else {
+				error.hidden = false;
+			}
+		});
+		details.append(summary, form);
+		links.append(details);
 	}
+
+	deck.append(kicker, title, intro, cutBtn, result, links);
+	ui.screen.before(deck);
+	if (joinOpen) deck.querySelector("#pt-join-code")?.focus();
 
 	return () => {
 		if (disposed) return;
 		disposed = true;
-		if (cutTimer) clearTimeout(cutTimer);
 		ui.el.remove();
 	};
 }
