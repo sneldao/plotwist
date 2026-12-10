@@ -104,6 +104,7 @@ function mountJoinForm(root) {
 		"Enter the code on the projector. When the pitch starts, tap once if you'd buy it. No payment.";
 	root.append(heading, intro);
 	const form = document.createElement("form");
+	form.className = "sales-join";
 	form.noValidate = true;
 	const label = document.createElement("label");
 	label.htmlFor = "sales-room-code";
@@ -119,7 +120,7 @@ function mountJoinForm(root) {
 	input.setAttribute("aria-describedby", "sales-room-code-hint");
 	const hint = document.createElement("small");
 	hint.id = "sales-room-code-hint";
-	hint.textContent = "8 letters or numbers, shown on the host screen.";
+	hint.textContent = "Use the 8-character code on the big screen.";
 	const err = document.createElement("p");
 	err.hidden = true;
 	err.setAttribute("role", "alert");
@@ -138,6 +139,12 @@ function mountJoinForm(root) {
 		}
 		location.assign(`?mode=sell&room=${encodeURIComponent(code)}`);
 	});
+	root.append(form);
+	const back = document.createElement("a");
+	back.className = "sales-join__back";
+	back.href = "./";
+	back.textContent = "Back to plotwist";
+	root.append(back);
 	input.focus();
 }
 
@@ -200,11 +207,22 @@ export async function bootSales(root, params) {
 			status.remove();
 			showError(root, err);
 			retryLink(root);
+			const legacy = document.createElement("a");
+			legacy.className = "sales-join__back";
+			legacy.href = "?mode=channels&join=1";
+			legacy.textContent = "Playing the original channel game?";
+			root.append(legacy);
 			return null;
 		}
 	}
 
-	// ?mode=sell&join=1 (or bare ?mode=sell): manual room-code entry.
-	mountJoinForm(root);
+	// ?mode=sell&join=1: manual room-code entry. Bare homepage mounts the
+	// sales home card instead — no server traffic until a real route.
+	if (params.has("join")) {
+		mountJoinForm(root);
+		return null;
+	}
+	const { mountSalesHome } = await import("../stage/sales-home.js");
+	mountSalesHome(root);
 	return null;
 }

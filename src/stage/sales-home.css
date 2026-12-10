@@ -1,0 +1,348 @@
+/* plotwist — sales home catalogue card + join form. Scoped under
+   .sales-home / .sales-join only. Shares the sales palette. */
+
+.sales-home,
+.sales-home *,
+.sales-home *::before,
+.sales-home *::after,
+.sales-join,
+.sales-join *,
+.sales-join__title,
+.sales-join__back {
+	box-sizing: border-box;
+}
+
+body:has(.sales-home),
+body:has(.sales-join) {
+	margin: 0;
+	background: #f6ead0;
+}
+
+.sales-home {
+	--paper: #f6ead0;
+	--ink: #1d1812;
+	--cobalt: #2446b8;
+	--orange: #e0641f;
+	--cream: #fff8e8;
+
+	min-height: 100svh;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: "Helvetica Neue", Arial, sans-serif;
+	padding: clamp(14px, 3vw, 40px);
+	display: flex;
+	flex-direction: column;
+	gap: clamp(14px, 3vh, 30px);
+	overflow-x: hidden;
+}
+
+/* ---------- mast ---------- */
+
+.sales-home__mast {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	border-bottom: 3px solid var(--ink);
+	padding-bottom: 10px;
+}
+
+.sales-home__brand {
+	font-family: Georgia, "Times New Roman", serif;
+	font-weight: 700;
+	font-size: clamp(22px, 3vw, 32px);
+	letter-spacing: -0.02em;
+}
+
+.sales-home__net {
+	font-size: clamp(11px, 1.4vw, 14px);
+	font-weight: 700;
+	letter-spacing: 0.22em;
+	color: var(--orange);
+}
+
+/* ---------- hero ---------- */
+
+.sales-home__hero {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+	gap: clamp(18px, 4vw, 56px);
+	align-items: center;
+	max-width: 1100px;
+	margin-inline: auto;
+	width: 100%;
+}
+
+.sales-home__title {
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: clamp(38px, 6vw, 84px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+	margin: 0 0 0.35em;
+}
+
+.sales-home__lede {
+	font-size: clamp(15px, 1.8vw, 20px);
+	line-height: 1.5;
+	max-width: 42ch;
+	margin: 0 0 1.4em;
+}
+
+.sales-home__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 22px;
+	margin-bottom: 1em;
+}
+
+.sales-home__primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 26px;
+	background: var(--cobalt);
+	color: var(--cream);
+	font-weight: 700;
+	font-size: 17px;
+	text-decoration: none;
+	border: 3px solid var(--ink);
+	box-shadow: 5px 5px 0 var(--ink);
+}
+
+.sales-home__primary:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: 6px 6px 0 var(--ink);
+}
+
+.sales-home__primary:active {
+	transform: translate(2px, 2px);
+	box-shadow: 3px 3px 0 var(--ink);
+}
+
+.sales-home__secondary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--cobalt);
+	font-weight: 700;
+	font-size: 16px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.sales-home__note {
+	font-size: 13px;
+	opacity: 0.75;
+	margin: 0;
+}
+
+/* ---------- product ticket ---------- */
+
+.sales-home__ticket {
+	margin: 0;
+	background: var(--cream);
+	border: 3px solid var(--ink);
+	box-shadow: 7px 7px 0 var(--ink);
+	padding: clamp(14px, 2.4vw, 28px);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.sales-home__lot {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	color: var(--orange);
+	margin: 0;
+	border-bottom: 2px solid var(--ink);
+	padding-bottom: 8px;
+}
+
+.sales-home__img {
+	width: min(72%, 260px);
+	align-self: center;
+	display: block;
+}
+
+.sales-home__pitch {
+	font-family: Georgia, "Times New Roman", serif;
+	font-style: italic;
+	font-size: clamp(15px, 1.8vw, 19px);
+	text-align: center;
+}
+
+.sales-home__sample-label {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	text-align: center;
+	opacity: 0.65;
+	margin: 0;
+}
+
+.sales-home__sample {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+}
+
+.sales-home__sold {
+	font-size: 15px;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	border: 2px solid var(--ink);
+	padding: 6px 10px;
+	background: var(--paper);
+}
+
+.sales-home__buy {
+	min-height: 44px;
+	padding: 0 20px;
+	font: inherit;
+	font-weight: 700;
+	font-size: 15px;
+	color: var(--cream);
+	background: var(--orange);
+	border: 3px solid var(--ink);
+	box-shadow: 4px 4px 0 var(--ink);
+	cursor: pointer;
+}
+
+.sales-home__buy:disabled {
+	background: var(--ink);
+	cursor: default;
+}
+
+.sales-home__buy:hover:not(:disabled) {
+	transform: translate(-1px, -1px);
+	box-shadow: 5px 5px 0 var(--ink);
+}
+
+.sales-home__demo-msg {
+	font-size: 13px;
+	text-align: center;
+	min-height: 1.2em;
+	margin: 0;
+}
+
+/* ---------- join form (sales-join, mounted by sales-route) ---------- */
+
+.sales-join__title {
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: clamp(28px, 4vw, 44px);
+	margin: 0.4em 0 0.2em;
+	color: #1d1812;
+}
+
+.sales-join {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 12px;
+	max-width: 420px;
+	margin-top: 8px;
+}
+
+.sales-join label {
+	font-weight: 700;
+	font-size: 14px;
+	flex-basis: 100%;
+	color: #1d1812;
+}
+
+.sales-join input {
+	font: inherit;
+	font-size: 18px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	width: 12ch;
+	min-width: 140px;
+	max-width: 100%;
+	padding: 10px 12px;
+	border: 3px solid #1d1812;
+	background: #fff8e8;
+	color: #1d1812;
+}
+
+.sales-join small {
+	flex-basis: 100%;
+	font-size: 13px;
+	opacity: 0.75;
+	color: #1d1812;
+}
+
+.sales-join__submit,
+.sales-join button[type="submit"] {
+	min-height: 44px;
+	padding: 0 22px;
+	font: inherit;
+	font-weight: 700;
+	color: #fff8e8;
+	background: #2446b8;
+	border: 3px solid #1d1812;
+	box-shadow: 4px 4px 0 #1d1812;
+	cursor: pointer;
+}
+
+.sales-join [role="alert"] {
+	flex-basis: 100%;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #962b1e;
+}
+
+.sales-join__back {
+	display: inline-block;
+	margin-top: 14px;
+	min-height: 44px;
+	line-height: 44px;
+	color: #2446b8;
+	font-size: 15px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* ---------- focus / motion / small screens ---------- */
+
+.sales-home a:focus-visible,
+.sales-home button:focus-visible,
+.sales-join input:focus-visible,
+.sales-join button:focus-visible,
+.sales-join__back:focus-visible {
+	outline: 3px solid var(--cobalt, #2446b8);
+	outline-offset: 2px;
+}
+
+@media (max-width: 719px) {
+	.sales-home__hero {
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: 18px;
+	}
+
+	.sales-home__img {
+		width: min(56%, 200px);
+	}
+
+	.sales-home__ticket {
+		padding: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sales-home__primary,
+	.sales-home__buy {
+		transition: none;
+	}
+	.sales-home__primary:hover,
+	.sales-home__buy:hover:not(:disabled) {
+		transform: none;
+	}
+}

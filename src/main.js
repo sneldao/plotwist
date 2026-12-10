@@ -1,5 +1,4 @@
 import { createLiveShow } from "./show/index.js";
-import "./entry.css";
 
 // Optional Agent A/C surfaces, loaded lazily so this file still builds and
 // runs if they are not committed yet.
@@ -155,19 +154,6 @@ async function boot() {
 			showError(app, err);
 		}
 		return;
-	}
-
-	// Homepage: sales-game banner above the legacy solo preview. Only shown
-	// on the bare homepage so ?join=1 keeps opening straight to the code form.
-	if (!params.has("join")) {
-		const banner = document.createElement("section");
-		banner.className = "pt-pitch-entry";
-		banner.innerHTML = `
-			<p class="pt-pitch-entry__kicker">LIVE ROOM GAME</p>
-			<h2 class="pt-pitch-entry__title">Sell me this lamp</h2>
-			<p class="pt-pitch-entry__copy">One seller has 30 seconds. Tap "I'd buy it" from your phone when you're convinced. No money changes hands.</p>
-			<p class="pt-pitch-entry__links"><a class="pt-pitch-entry__cta" href="?mode=sell&host=1">Host on the projector</a> <a class="pt-pitch-entry__link" href="?mode=sell&join=1">Join as a buyer</a></p>`;
-		app.append(banner);
 	}
 
 	// Homepage: solo animated preview when stage is present. ?join=1 reopens
