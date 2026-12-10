@@ -49,3 +49,42 @@ close, same result everywhere), cold playtest on mobile data.
   snapshots per stack, volumes for caches, secrets in Daytona Secrets).
   No plotwist checkout exists in `mise-remote2`; if we need remote muscle,
   spin a fresh `node-22` sandbox rather than borrowing the occupied one.
+
+## 2026-12-10 — Agent B: live backend + browser round verified
+
+Hosted project: org `snel`, project `plotwist`, region eu-west-2 —
+<https://supabase.com/dashboard/project/tuuovvoleibwwmlpownk>. Billing
+dashboard shows Free Plan (no upgrade made).
+
+Verified against the live project (SDK + real browsers):
+
+- Two independent anonymous auth identities (host + audience).
+- Private Storage upload works; an outside-room read is denied and a room
+  member downloads identical bytes.
+- Vote change News → Wildlife recorded as one ballot (upsert rule).
+- Audience calling the `reveal` Edge Function gets 403; the host reveal
+  succeeds — `pt_act` does the real authorization.
+- Authenticated audience received the exact winning row over Postgres
+  Realtime without polling.
+- Replay keeps the same room code and starts a fresh round.
+- Realtime nuance found: an SDK-only check can miss a websocket event that
+  lands between `SUBSCRIBED` and the database stream being ready — the show
+  client now also refreshes on the Realtime `system` "postgres … ok"
+  message, with the existing poll as fallback.
+
+Browser round (two isolated Chrome profiles on the Vite dev server,
+`localhost` host vs `127.0.0.1` audience — no physical phone):
+
+- `/?host=1` created a room and rewrote the URL to `/?host=CODE`; one
+  stage-provided photo picker visible in the lobby.
+- `/?room=CODE` joined; channel buttons disabled until the host opened
+  voting, then enabled on both screens.
+- Audience WILDLIFE tap acknowledged ("Your pick — tap the other to
+  switch"); host "CLOSE VOTE & REVEAL" flipped both screens: stage showed
+  "Fig. 01: the common desk mug", phone showed "FIELD CREW: make jungle
+  noises." + "You called it." Reloading the phone kept the cue and pick.
+- "PLAY AGAIN" kept the same room code; the phone returned to the lobby
+  without rescanning.
+
+Still open: no public frontend URL; no physical-phone or off-WiFi run;
+cold playtest on mobile data.

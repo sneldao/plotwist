@@ -1,5 +1,16 @@
 # Supabase setup
 
+## Progress | 10 December (VERIFIED)
+
+- Org `snel`, project `plotwist`, region eu-west-2:
+  <https://supabase.com/dashboard/project/tuuovvoleibwwmlpownk>
+- Anonymous auth enabled.
+- Migration `20261210190000` applied; `reveal` Edge Function deployed.
+- Frontend envs live in gitignored `.env.local` for local runs
+  (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`).
+- Backend + browser verification results:
+  `docs/PROGRESS.md` (2026-12-10, Agent B entry).
+
 plotwist uses one Supabase project for anonymous auth, Postgres rooms/ballots,
 Realtime reveal delivery, Storage prop photos and one Edge Function.
 
@@ -10,8 +21,7 @@ Realtime reveal delivery, Storage prop photos and one Edge Function.
 3. Apply the migration:
 
    ```sh
-   supabase link --project-ref <ref>
-   supabase db push
+   supabase db push --remote=<project-ref>
    ```
 
    or paste `supabase/migrations/20261210190000_plotwist.sql` into the SQL
@@ -23,7 +33,7 @@ Realtime reveal delivery, Storage prop photos and one Edge Function.
 4. Deploy the Edge Function:
 
    ```sh
-   supabase functions deploy reveal
+   supabase functions deploy reveal --use-api --remote=<project-ref>
    ```
 
    `verify_jwt = false` is intentional: the function forwards the caller's

@@ -9,6 +9,20 @@ required, no explanation from the builder.
 minute 45; stop adding features at minute 60.** Times run from the event
 whistle, not from when an agent starts.
 
+## Progress | 10 December
+
+- Supabase project live: org `snel`, project `plotwist`, region eu-west-2 —
+  <https://supabase.com/dashboard/project/tuuovvoleibwwmlpownk>
+- Anonymous auth enabled; migration `20261210190000` applied; `reveal`
+  Edge Function deployed.
+- All three surfaces in the working tree: `src/show/` + `src/main.js`
+  (integration), `src/stage/` (projector/preview), `src/remote/` (audience).
+- Frontend envs in gitignored `.env.local` for local runs.
+- Full two-browser round verified end to end on the live backend —
+  details in `docs/PROGRESS.md` (2026-12-10, Agent B entry).
+- Not yet: no public frontend URL; no physical-phone or off-WiFi
+  verification.
+
 ## Assign these three lanes
 
 | Owner | Owns | Acceptance test |

@@ -2,11 +2,16 @@
 
 Tell a story. The audience changes the channel.
 
-plotwist is a local-first skeleton for an interactive story game. Right now it
-is only a fresh scaffold — no gameplay, styles, or schemas yet.
+plotwist is an interactive story game for a room: one storyteller, and an
+audience that changes the channel from their phones.
 
-Builder Day format: the room votes decide the top three, who pitch to the
-judges for the city winner.
+- `/` — solo animated preview of the show.
+- `/?host=1` — create a live room as host (URL becomes `/?host=CODE`).
+- `/?room=CODE` — join a room as audience and vote.
+
+See the [build handoff](docs/BUILDER-DAY.md), [live verification log](docs/PROGRESS.md)
+and [Supabase setup](docs/supabase.md). At Builder Day the room votes decide the
+top three, who pitch to the judges for the city winner.
 
 ## Prerequisites
 
@@ -28,4 +33,5 @@ npm run lint   # biome lint over src/
 npm run build  # vite production build
 ```
 
-No login, cloud account, or API keys are required to run.
+The solo preview needs no keys. Live rooms need a Supabase URL and publishable
+key at build time; players join anonymously.
