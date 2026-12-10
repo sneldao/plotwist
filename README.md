@@ -5,6 +5,9 @@ Tell a story. The audience changes the channel.
 plotwist is an interactive story game for a room: one storyteller, and an
 audience that changes the channel from their phones.
 
+[Play plotwist](https://sneldao.github.io/plotwist/) ·
+[Host a room](https://sneldao.github.io/plotwist/?host=1)
+
 - `/` — solo animated preview of the show.
 - `/?host=1` — create a live room as host (URL becomes `/?host=CODE`).
 - `/?room=CODE` — join a room as audience and vote.

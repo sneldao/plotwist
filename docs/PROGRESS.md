@@ -88,3 +88,30 @@ Browser round (two isolated Chrome profiles on the Vite dev server,
 
 Still open: no public frontend URL; no physical-phone or off-WiFi run;
 cold playtest on mobile data.
+
+## 2026-12-10 — Public HTTPS: GitHub Pages live round verified
+
+Site: <https://sneldao.github.io/plotwist/> (GitHub Pages, repo
+`sneldao/plotwist`, static Vite build with `--base=./`).
+
+Verified on the public origin with two isolated Chrome profiles — desktop
+host + mobile-emulated (iPhone 14) audience, one new live room:
+
+- Homepage loads anonymously; preview renders and the manual
+  Wildlife → News cut works.
+- "HOST A ROOM" created a room; URL stayed `/plotwist/?host=CODE`; the
+  join anchor read `https://sneldao.github.io/plotwist/?room=CODE` and a
+  QR SVG was present on stage.
+- Audience joined via that link; buttons stayed disabled until the host
+  opened voting, then enabled on both screens (Realtime).
+- WILDLIFE vote saved and acknowledged ("Your pick — tap the other to
+  switch").
+- Host "CLOSE VOTE & REVEAL" flipped both screens: stage showed
+  "Fig. 01: the common desk mug", the phone showed "FIELD CREW: make
+  jungle noises." Reloading the phone kept the cue and pick.
+- "PLAY AGAIN" kept the same room code; the audience returned to the
+  lobby without rescanning.
+- `favicon.svg` serves on the public path; all assets load under
+  `/plotwist/`.
+
+Limits: browser emulation only — no physical phone, no mobile-data run.

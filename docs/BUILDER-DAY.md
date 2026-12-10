@@ -18,10 +18,10 @@ whistle, not from when an agent starts.
 - All three surfaces in the working tree: `src/show/` + `src/main.js`
   (integration), `src/stage/` (projector/preview), `src/remote/` (audience).
 - Frontend envs in gitignored `.env.local` for local runs.
-- Full two-browser round verified end to end on the live backend —
-  details in `docs/PROGRESS.md` (2026-12-10, Agent B entry).
-- Not yet: no public frontend URL; no physical-phone or off-WiFi
-  verification.
+- Public frontend live at <https://sneldao.github.io/plotwist/> (GitHub
+  Pages); full desktop + mobile-emulation round verified on the public
+  URL — details in `docs/PROGRESS.md` (2026-12-10 entries).
+- Not yet: no physical-phone or off-WiFi (mobile data) verification.
 
 ## Assign these three lanes
 
