@@ -1,5 +1,95 @@
 # plotwist | Builder Day handoff
 
+## Active brief: Sell me this X
+
+**One screen shows a product. One person has 30 seconds to sell it. Everyone
+else taps "I'd buy it" the moment they're convinced.** The first sale lights
+up the projector *while the seller is still speaking*. That is the demo.
+
+This is the next build, not a description of what is already live. The
+[London entry](https://supabase.com/builderday/city/london/p/plotwist) is
+already submitted. Keep the working News/Wildlife game and its rooms intact
+until the sales flow passes the playtest below. No resubmission.
+
+### Run the show
+
+1. **Host:** project a picture of **a lamp for people who hate mornings**.
+   Show one public QR labelled **Scan to be a buyer**, plus a join link/code.
+   Use the same lamp for three sellers so the room can compare their pitches.
+   Nobody needs a physical prop.
+2. **Seller:** step up and pitch the lamp. No phone, login, recording or
+   controls. The human host manages the queue and can privately show the next
+   seller a line on their own phone: *"Your lamp is afraid of the dark. Work
+   that into the sale."* No second QR on the projector.
+3. **Buyers:** scan once. The host presses **Start 30-second pitch**. A buyer
+   taps **I'd buy it** once per seller; doing nothing means pass. No payment,
+   balance or checkout. After the server confirms: **Bought! Look up.**
+4. **Projector:** show `SOLD 0`, then the actual running count. At time, hold
+   the final count, including zero. **Next seller** resets the clock and count
+   in the *same room*. Buyers don't rescan and can buy once in the new pitch.
+
+### Assign these three lanes now
+
+| Owner | Build | Done when |
+| --- | --- | --- |
+| **A — Sales broadcast** | Own `src/stage/sales.js`, its scoped CSS and product artwork. Export `mountSalesStage(root, show)`. One big product card, clock, **SOLD** counter, buyer QR (reuse C's renderer), and one host action per phase. Give the first real sale a visible, silent on-air flash; respect reduced motion. | From the back row someone can identify the product, seconds left and number sold. A sale changes the board during the pitch, not just at reveal. Seller two starts at zero with the same QR. |
+| **B — Room, clock and sales ledger** | Own `src/show/`, `src/main.js`, a **new additive** Supabase migration and backend tests. Wire A/C to the sales routes; reuse anonymous Auth and Realtime. Store a distinct purchase intent per `(pitch_id, buyer_id)` and advance the public aggregate atomically. Enforce membership, host authority and the deadline in the database; expose the total and the viewer's own receipt, not a list of buyers. | Two distinct buyers yield 2; repeat taps/retries by one buyer still yield 1. Early, late and stale-pitch buys cannot change the total. Zero buyers yields 0. Refresh restores the clock, count and own receipt; legacy rooms still work. B owns integration and deployment. |
+| **C — Buyer remote** | Own `src/remote/buyer.js` and its scoped CSS. Export `mountBuyerRemote(root, show)`. QR goes straight to the remote. Ready: **You're a buyer. Look up until the pitch starts.** Live: one large **I'd buy it** button. Pending: **Sending…** Success: **Bought! Look up.** Closed: final count and **Stay here for the next seller.** | A stranger joins without choosing a role, buys with an ordinary tap or keyboard, sees no fake success on network failure, and can retry safely. Refresh doesn't sell twice. Next pitch re-arms the button without rescanning. |
+
+**Human host:** line up three volunteers, give optional private briefs, start
+the clock and call up the next seller. No software queue or seller account.
+
+### Shared interface (A and C can start with this fixture)
+
+```js
+{
+  roomCode: "12AB34CD", joinUrl: "https://sneldao.github.io/plotwist/?mode=sell&room=12AB34CD",
+  pitchId: "example-pitch-1", pitchNumber: 1, phase: "ready", // ready | live | closed
+  product: { title: "A lamp for people who hate mornings", imageUrl: "..." },
+  endsAt: null, // UTC ISO timestamp when started; server sets it to now + 30 seconds
+  soldCount: 0, boughtByMe: false, isHost: false
+}
+```
+
+- `show.subscribe(render)` immediately supplies the current snapshot.
+  `show.startPitch()` and `show.nextSeller()` are host-only;
+  `show.buy()` resolves after the server accepts or recognizes the buyer's
+  receipt for **that pitch**. A and C render snapshots, not local guesses.
+- Clock ticks are local display updates from `endsAt`, not a database write
+  every second. At expiry disable buying and show the result even if the
+  host's tab was asleep. Refresh/reconnect reads the authoritative count.
+- B wires `?mode=sell&host=1` for the projector and
+  `?mode=sell&room=CODE` for buyers, preserving the Pages `/plotwist/` path.
+  For manual entry, `?mode=sell&join=1` must preserve sales mode when the
+  buyer submits the code. A uses `snapshot.joinUrl` for the QR; never share
+  a host restore link.
+  Don't repurpose channel ballots: the old game deliberately picks **News**
+  on an empty vote; this game must record **zero sales**.
+
+### Order of work and cut line
+
+1. **First checkpoint:** A and C use the fixture; B wires one real room.
+   Prove **one tap on a phone makes `SOLD 0` become `SOLD 1` on the projector**
+   before spending time on graphics, more products or pitch history.
+2. **Release gate:** one host, two independent buyers, one on mobile data.
+   Start at zero; buy twice from one phone (still 1); buy from the other (2);
+   wait for expiry; refresh; advance to seller two without rescanning.
+   Let that pitch expire with no buyers (0). Check a legacy channel room, too.
+3. **Use the remaining room time:** run three sellers with no explanation
+   beyond the one-sentence premise. Watch whether the seller notices the
+   first sale and whether the next volunteer knows what to do. If the new
+   backend isn't ready, playtest with raised hands; **don't simulate real
+   buyers or replace the working public game**.
+
+**Not for today:** earphones, seller QR/queue management, recording, accounts,
+wallets, real or scarce play money, auctions, a second channel vote, or a
+product catalogue. News/Wildlife can inspire a private seller brief later.
+
+---
+
+<details>
+<summary>Previous handoff: the shipped News/Wildlife game (reference only, not current assignments)</summary>
+
 One person tells a story about an ordinary object. The audience uses their
 phones to change the channel. The projector gives the storyteller a new role;
 the phones give the audience one too. No accounts to create, no camera
@@ -103,3 +193,5 @@ agents stage only their own files. B owns shared files and dependency changes.
 able to play immediately. **Judges second:** the top three pitch. Rehearse one
 live round, not a slide deck: borrow a mug, let the room make the cut, then
 explain how one committed result reached every screen. [Official rules](https://supabase.com/builderday/rules).
+
+</details>
