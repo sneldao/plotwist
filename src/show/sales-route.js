@@ -96,11 +96,18 @@ function mountSalesFallback(root, show) {
 }
 
 function mountJoinForm(root) {
+	const heading = document.createElement("h1");
+	heading.className = "pt-pitch-entry__title";
+	heading.textContent = "Join as a buyer";
+	const intro = document.createElement("p");
+	intro.textContent =
+		"Enter the code on the projector. When the pitch starts, tap once if you'd buy it. No payment.";
+	root.append(heading, intro);
 	const form = document.createElement("form");
 	form.noValidate = true;
 	const label = document.createElement("label");
 	label.htmlFor = "sales-room-code";
-	label.textContent = "8-character room code";
+	label.textContent = "Room code";
 	const input = document.createElement("input");
 	input.id = "sales-room-code";
 	input.name = "room";
@@ -131,7 +138,6 @@ function mountJoinForm(root) {
 		}
 		location.assign(`?mode=sell&room=${encodeURIComponent(code)}`);
 	});
-	root.append(form);
 	input.focus();
 }
 

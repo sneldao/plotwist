@@ -1,4 +1,5 @@
 import { createLiveShow } from "./show/index.js";
+import "./entry.css";
 
 // Optional Agent A/C surfaces, loaded lazily so this file still builds and
 // runs if they are not committed yet.
@@ -87,22 +88,28 @@ function mountFallback(root, show) {
 async function boot() {
 	app.textContent = "";
 
-	// Sales-mode game is a separate namespace; dispatch before any legacy
-	// route so a sales URL never falls through to the channel game.
-	if (params.get("mode") === "sell") {
+	// Sales-first: the homepage, ?host=1 and ?join=1 all open the shopping
+	// game. The original channel game stays on explicit ?mode=channels and
+	// unqualified ?room=CODE / ?host=CODE links.
+	const mode = params.get("mode");
+	const roomParam = params.get("room");
+	const hostParam = params.get("host");
+	const sales =
+		mode === "sell" ||
+		(mode !== "channels" &&
+			roomParam === null &&
+			(hostParam === null || hostParam === "1"));
+	if (sales) {
 		const { bootSales } = await import("./show/sales-route.js");
 		liveShow = await bootSales(app, params);
 		return;
 	}
 
-	const roomParam = params.get("room");
-	const hostParam = params.get("host");
-
 	if (roomParam !== null) {
 		const code = normalizeCode(roomParam);
 		if (!code) {
 			showError(app, "Bad room code");
-			retryLink(app, "Enter another room code", "?join=1");
+			retryLink(app, "Enter another room code", "?mode=channels&join=1");
 			return;
 		}
 		const status = setStatus(app, "Connecting your remote…");
@@ -118,7 +125,7 @@ async function boot() {
 		} catch (err) {
 			status.remove();
 			showError(app, err);
-			retryLink(app, "Enter another room code", "?join=1");
+			retryLink(app, "Enter another room code", "?mode=channels&join=1");
 		}
 		return;
 	}
@@ -150,18 +157,31 @@ async function boot() {
 		return;
 	}
 
+	// Homepage: sales-game banner above the legacy solo preview. Only shown
+	// on the bare homepage so ?join=1 keeps opening straight to the code form.
+	if (!params.has("join")) {
+		const banner = document.createElement("section");
+		banner.className = "pt-pitch-entry";
+		banner.innerHTML = `
+			<p class="pt-pitch-entry__kicker">LIVE ROOM GAME</p>
+			<h2 class="pt-pitch-entry__title">Sell me this lamp</h2>
+			<p class="pt-pitch-entry__copy">One seller has 30 seconds. Tap "I'd buy it" from your phone when you're convinced. No money changes hands.</p>
+			<p class="pt-pitch-entry__links"><a class="pt-pitch-entry__cta" href="?mode=sell&host=1">Host on the projector</a> <a class="pt-pitch-entry__link" href="?mode=sell&join=1">Join as a buyer</a></p>`;
+		app.append(banner);
+	}
+
 	// Homepage: solo animated preview when stage is present. ?join=1 reopens
 	// the same preview with the room-code form expanded (no new server path).
 	const stage = await loadSurface("./stage/index.js");
 	if (typeof stage?.mountPreview === "function") {
 		stage.mountPreview(app, {
-			onHost: () => location.assign("?host=1"),
+			onHost: () => location.assign("?mode=channels&host=1"),
 			onJoin: joinByCode,
 			joinOpen: params.has("join"),
 		});
 	} else {
 		const a = document.createElement("a");
-		a.href = "?host=1";
+		a.href = "?mode=channels&host=1";
 		a.textContent = "Host a live room";
 		a.style.cssText = "display:block;font-size:1.4em;margin:1em 0";
 		app.append(a);

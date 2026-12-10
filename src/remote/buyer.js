@@ -22,13 +22,12 @@ function buzz(pattern) {
  *   recognizes the buyer's receipt for the current pitch. Snapshots carry
  *   { roomCode, joinUrl, pitchId, pitchNumber, phase, product, endsAt,
  *   soldCount, boughtByMe, isHost }. Phase is ready | live | closed.
- *   When `show` is nullish, the remote renders a static live-phase demo so
- *   the surface can be playtested before the backend lands.
+ *   Without a room, show the scan instruction and do not offer a buy button.
  * @returns {() => void} unmount function.
  */
 export function mountBuyerRemote(root, show) {
 	let snapshot = null;
-	let buying = false;
+	let buying = null;
 	let buyError = null;
 	/* Pitch the last tap was acknowledged for, receipt still pending. */
 	let ackedPitch = null;
@@ -92,11 +91,14 @@ export function mountBuyerRemote(root, show) {
 		if (snapshot?.phase !== "live" || buying) return;
 		if (snapshot.boughtByMe) return;
 		const pitchId = snapshot.pitchId;
-		buying = true;
+		if (ackedPitch === pitchId) return;
+		if (typeof show?.buy !== "function") return;
+		const request = { pitchId };
+		buying = request;
 		buyError = null;
 		paint();
 		try {
-			await show?.buy?.();
+			await show.buy();
 			if (dead) return;
 			/* Server receipt arrives via snapshot; only celebrate a tap that
 			   is still for the pitch it was made on. */
@@ -115,7 +117,7 @@ export function mountBuyerRemote(root, show) {
 				buzz([30, 40, 30]);
 			}
 		} finally {
-			buying = false;
+			if (buying === request) buying = null;
 			if (!dead) paint();
 		}
 	}
@@ -139,7 +141,8 @@ export function mountBuyerRemote(root, show) {
 		btn.type = "button";
 		btn.className = "pb-buy";
 		if (buyError) btn.classList.add("pb-buy-error");
-		btn.disabled = buying;
+		const awaiting = !buying && ackedPitch === snapshot?.pitchId;
+		btn.disabled = !!buying || awaiting;
 		btn.setAttribute("aria-live", "off");
 
 		const tag = document.createElement("span");
@@ -148,13 +151,19 @@ export function mountBuyerRemote(root, show) {
 
 		const label = document.createElement("span");
 		label.className = "pb-buy-label";
-		label.textContent = buying ? "Sending…" : buyError ? "Tap to retry" : "I'd buy it";
+		label.textContent = buying
+			? "Sending…"
+			: awaiting
+				? "Waiting for receipt…"
+				: buyError
+					? "Tap to retry"
+					: "I'd buy it";
 
 		const hint = document.createElement("span");
 		hint.className = "pb-buy-hint";
 		hint.textContent = buying
 			? "One tap is enough — hold tight."
-			: "One tap per seller. Doing nothing means pass.";
+			: "One tap per seller. Doing nothing means pass. No payment.";
 
 		btn.append(tag, label, hint);
 		btn.addEventListener("click", () => void buy());
@@ -205,7 +214,7 @@ export function mountBuyerRemote(root, show) {
 			product.className = "pb-product";
 			product.textContent = `For sale: ${productTitle()}`;
 			main.append(eyebrow, title, product);
-			if (!bought) setStatus("The host will start the 30-second clock.");
+			if (!bought) setStatus("The host will start the 30-second clock. No payment.");
 			return;
 		}
 
@@ -263,34 +272,18 @@ export function mountBuyerRemote(root, show) {
 	}
 
 	if (!show || typeof show.subscribe !== "function") {
-		snapshot = {
-			roomCode: "DEMO",
-			joinUrl: "",
-			pitchId: "demo-pitch-1",
-			pitchNumber: 1,
-			phase: "live",
-			product: { title: "A lamp for people who hate mornings", imageUrl: null },
-			endsAt: null,
-			soldCount: 0,
-			boughtByMe: false,
-			isHost: false,
-		};
 		paint();
-		return () => {
-			dead = true;
-			root.innerHTML = "";
-		};
-	}
-
-	unsub = show.subscribe((next) => {
-		if (dead) return;		const pitchChanged = snapshot?.pitchId !== next?.pitchId;
+		setStatus("No room connected. Scan the buyer QR on the projector.");
+	} else unsub = show.subscribe((next) => {
+		if (dead) return;
+		const pitchChanged = snapshot?.pitchId !== next?.pitchId;
 		const newlyBought = next?.boughtByMe && !snapshot?.boughtByMe;
 		snapshot = next;
 		if (pitchChanged) {
 			/* New seller: drop any in-flight buy state; the button re-arms.
 			   boughtByMe comes from the server, so a refresh restores the
 				   receipt without ever re-sending. */
-			buying = false;
+			buying = null;
 			buyError = null;
 			ackedPitch = null;
 		}
@@ -313,6 +306,8 @@ export function mountBuyerRemote(root, show) {
 			/* best-effort */
 		}
 		document.removeEventListener("visibilitychange", onVisible);
+		root.removeEventListener("pointerdown", firstGesture);
+		root.classList.remove("plotwist-buyer");
 		root.innerHTML = "";
 	};
 }

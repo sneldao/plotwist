@@ -426,7 +426,7 @@ export function mountPreview(root, { onHost, onJoin, joinOpen = false } = {}) {
 
 	const kicker = document.createElement("p");
 	kicker.className = "pt-deck__kicker";
-	kicker.textContent = "TRY IT · NO ROOM NEEDED";
+	kicker.textContent = "CHANNEL GAME · SOLO DEMO";
 
 	const title = document.createElement("h2");
 	title.className = "pt-deck__title";
