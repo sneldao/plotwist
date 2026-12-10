@@ -1,0 +1,335 @@
+import { renderJoinQr } from "../remote/qr.js";
+import lampUrl from "./morning-lamp.svg";
+import "./sales.css";
+
+const DEFAULT_TITLE = "A lamp for people who hate mornings";
+const LIVE_SECONDS = 30;
+const TICK_MS = 250;
+
+function safeJoinUrl(raw, roomCode) {
+	if (typeof raw !== "string" || !raw) return null;
+	try {
+		const url = new URL(raw, document.baseURI);
+		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+		if (url.searchParams.get("mode") !== "sell") return null;
+		const room = url.searchParams.get("room");
+		if (!room || String(roomCode ?? "").toUpperCase() !== room.toUpperCase()) return null;
+		if (url.searchParams.has("host")) return null;
+		return url.href;
+	} catch {
+		return null;
+	}
+}
+
+function safeImage(raw) {
+	if (typeof raw !== "string" || !raw) return null;
+	try {
+		const url = new URL(raw, document.baseURI);
+		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+		return url.href;
+	} catch {
+		return null;
+	}
+}
+
+function validCount(n) {
+	return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+function pad(n) {
+	const v = validCount(n);
+	return v === null ? "--" : String(v).padStart(2, "0");
+}
+
+export function mountSalesStage(root, show) {
+	const el = document.createElement("section");
+	el.className = "pt-sales";
+	el.dataset.phase = "ready";
+	el.innerHTML = `
+		<header class="pt-sales__mast">
+			<span class="pt-sales__brand">plotwist</span>
+			<span class="pt-sales__net">SHOPPING NETWORK</span>
+			<span class="pt-sales__seller">SELLER <b class="pt-sales__pitch">--</b></span>
+		</header>
+		<div class="pt-sales__board">
+			<figure class="pt-sales__art">
+				<img class="pt-sales__img" alt="" />
+				<figcaption class="pt-sales__title"></figcaption>
+			</figure>
+			<div class="pt-sales__panel">
+				<div class="pt-sales__dial">
+					<span class="pt-sales__dial-label">STATUS</span>
+					<b class="pt-sales__dial-num pt-sales__phase">Ready to pitch</b>
+				</div>
+				<div class="pt-sales__dial pt-sales__sold" aria-live="polite" aria-atomic="true">
+					<span class="pt-sales__dial-label">SOLD</span>
+					<b class="pt-sales__dial-num pt-sales__soldnum">--</b>
+				</div>
+				<div class="pt-sales__dial">
+					<span class="pt-sales__dial-label">SECONDS LEFT</span>
+					<b class="pt-sales__dial-num pt-sales__clock" role="timer">--</b>
+				</div>
+				<span class="pt-sales__stamp" hidden>FIRST SALE</span>
+			</div>
+			<aside class="pt-sales__buy">
+				<h2 class="pt-sales__buy-title">Scan to be a buyer</h2>
+				<div class="pt-sales__qr"></div>
+			</aside>
+		</div>
+		<div class="pt-sales__controls">
+			<button type="button" class="pt-sales__action" hidden></button>
+			<p class="pt-sales__error" role="status" hidden></p>
+		</div>`;
+
+	const ui = {
+		pitch: el.querySelector(".pt-sales__pitch"),
+		img: el.querySelector(".pt-sales__img"),
+		title: el.querySelector(".pt-sales__title"),
+		phase: el.querySelector(".pt-sales__phase"),
+		sold: el.querySelector(".pt-sales__sold"),
+		soldnum: el.querySelector(".pt-sales__soldnum"),
+		clock: el.querySelector(".pt-sales__clock"),
+		stamp: el.querySelector(".pt-sales__stamp"),
+		qr: el.querySelector(".pt-sales__qr"),
+		action: el.querySelector(".pt-sales__action"),
+		error: el.querySelector(".pt-sales__error"),
+	};
+
+	root.appendChild(el);
+
+	let disposed = false;
+	let lastQrKey = "";
+	let qrCleanup = null;
+	let lastImg = "";
+	let imgBroken = "";
+	let lastPitchId = "";
+	let soldBaseline = null; // null = unobserved; 0 = seen zero (a sale may celebrate); 1 = joined mid-pitch
+	let celebrated = false;
+	let lastSold = null;
+	let timer = null;
+	let lastSnap = null;
+	let lastEff = "waiting";
+	let context = "";
+	let pending = null;
+	let errorContext = null;
+
+	function stopClock() {
+		if (timer !== null) {
+			clearInterval(timer);
+			timer = null;
+		}
+	}
+
+	function pitchKey(snap) {
+		return snap?.pitchId != null ? String(snap.pitchId) : "";
+	}
+
+	function nowFor(snap) {
+		const off = snap?.clockOffsetMs;
+		return Date.now() + (Number.isFinite(off) ? off : 0);
+	}
+
+	function endsAtMs(snap) {
+		const t = Date.parse(snap?.endsAt ?? "");
+		return Number.isFinite(t) ? t : NaN;
+	}
+
+	// Local display only: valid expiry counts as closed even while snap.phase
+	// still says live; anything else unrecognised waits rather than offering a start.
+	function effectivePhase(snap) {
+		const p = snap?.phase;
+		if (p === "closed") return "closed";
+		if (p === "live") {
+			const t = endsAtMs(snap);
+			if (Number.isFinite(t) && Math.ceil((t - nowFor(snap)) / 1000) <= 0) return "closed";
+			return "live";
+		}
+		if (p === "ready") return "ready";
+		return "waiting";
+	}
+
+	function remainingFor(snap, eff) {
+		if (eff === "closed") return 0;
+		if (eff === "ready") return LIVE_SECONDS;
+		if (eff !== "live") return null;
+		const t = endsAtMs(snap);
+		if (!Number.isFinite(t)) return null; // still syncing
+		return Math.max(0, Math.min(LIVE_SECONDS, Math.ceil((t - nowFor(snap)) / 1000)));
+	}
+
+	function phaseLabel(eff, remaining) {
+		if (eff === "ready") return "Ready to pitch";
+		if (eff === "live") return remaining === null ? "Syncing clock" : "On air";
+		if (eff === "closed") return "Final count";
+		return "Standing by";
+	}
+
+	function maybeCelebrate(sold, eff) {
+		if (soldBaseline === null) {
+			soldBaseline = sold === null ? null : sold > 0 ? 1 : 0;
+			if (sold > 0) celebrated = true; // joined mid-pitch: never replay
+		}
+		if (sold === null || celebrated || soldBaseline !== 0 || sold <= 0) return;
+		if (eff !== "live") return;
+		celebrated = true;
+		el.classList.add("pt-sales--firstsale");
+		ui.stamp.hidden = false;
+		ui.sold.classList.remove("pt-sales__sold--settle");
+		void ui.sold.offsetWidth;
+		ui.sold.classList.add("pt-sales__sold--settle");
+	}
+
+	function renderQr(snap) {
+		const joinUrl = safeJoinUrl(snap?.joinUrl, snap?.roomCode);
+		const key = `${snap?.roomCode ?? ""}|${joinUrl ?? ""}`;
+		if (key === lastQrKey) return;
+		lastQrKey = key;
+		if (qrCleanup) qrCleanup();
+		qrCleanup = renderJoinQr(
+			ui.qr,
+			{ roomCode: snap?.roomCode ?? "", joinUrl: joinUrl ?? "" },
+			{ size: 216, caption: true },
+		);
+	}
+
+	function renderImage(snap) {
+		const safe = safeImage(snap?.product?.imageUrl);
+		if (safe === imgBroken) {
+			if (lastImg !== lampUrl) {
+				lastImg = lampUrl;
+				ui.img.src = lampUrl;
+			}
+			return;
+		}
+		const src = safe ?? lampUrl;
+		if (src === lastImg) return;
+		lastImg = src;
+		ui.img.src = src;
+	}
+
+	function actionFor(snap, eff) {
+		if (snap?.isHost !== true || !pitchKey(snap)) return null;
+		if (eff === "ready") return { method: "startPitch", label: "Start 30-second pitch" };
+		if (eff === "closed") return { method: "nextSeller", label: "Next seller" };
+		return null;
+	}
+
+	function paintControls() {
+		const action = actionFor(lastSnap, lastEff);
+		const ctx = action ? `${pitchKey(lastSnap)}|${action.method}` : "";
+		if (ctx !== context) {
+			context = ctx;
+			pending = null;
+			errorContext = null;
+		}
+		ui.action.hidden = !action;
+		ui.action.textContent = action?.label ?? "";
+		ui.action.disabled = !action || pending !== null;
+		const showError = errorContext !== null && errorContext === context;
+		ui.error.hidden = !showError;
+		if (showError) ui.error.textContent = "That did not take — press again to retry.";
+	}
+
+	ui.action.addEventListener("click", async () => {
+		if (disposed || pending !== null) return;
+		const action = actionFor(lastSnap, lastEff);
+		if (!action) return;
+		const request = { context };
+		pending = request;
+		errorContext = null;
+		ui.action.disabled = true;
+		ui.error.hidden = true;
+		try {
+			await show[action.method]();
+		} catch {
+			if (!disposed && pending === request && context === request.context) {
+				errorContext = context;
+			}
+		} finally {
+			if (!disposed && pending === request) {
+				pending = null;
+				paintControls();
+			}
+		}
+	});
+
+	function render(snap) {
+		if (disposed) return;
+		lastSnap = snap;
+		const pitch = pitchKey(snap);
+		if (pitch !== lastPitchId) {
+			lastPitchId = pitch;
+			soldBaseline = null;
+			celebrated = false;
+			el.classList.remove("pt-sales--firstsale");
+			ui.sold.classList.remove("pt-sales__sold--settle");
+			ui.stamp.hidden = true;
+			errorContext = null;
+		}
+
+		const eff = effectivePhase(snap);
+		const remaining = remainingFor(snap, eff);
+		lastEff = eff;
+
+		const sold = validCount(snap?.soldCount);
+		if (sold !== lastSold) {
+			lastSold = sold;
+			ui.soldnum.textContent = sold === null ? "--" : String(sold);
+		}
+		maybeCelebrate(sold, eff);
+
+		const pitchText = pad(snap?.pitchNumber ?? 1);
+		if (ui.pitch.textContent !== pitchText) ui.pitch.textContent = pitchText;
+		const title =
+			typeof snap?.product?.title === "string" && snap.product.title.trim()
+				? snap.product.title
+				: DEFAULT_TITLE;
+		if (ui.title.textContent !== title) ui.title.textContent = title;
+		renderImage(snap);
+		renderQr(snap);
+
+		const clockText = remaining === null ? "--" : String(remaining);
+		if (ui.clock.textContent !== clockText) ui.clock.textContent = clockText;
+		const label = phaseLabel(eff, remaining);
+		if (ui.phase.textContent !== label) ui.phase.textContent = label;
+		el.dataset.phase = eff;
+		paintControls();
+
+		// countdown is display-only: tick while live with a valid end time
+		const liveTick = eff === "live" && remaining !== null && remaining > 0;
+		if (liveTick && timer === null) {
+			timer = setInterval(() => {
+				if (disposed || !lastSnap) return;
+				render(lastSnap);
+			}, TICK_MS);
+		} else if (!liveTick) {
+			stopClock();
+		}
+	}
+
+	const resync = () => {
+		if (!disposed && lastSnap) render(lastSnap);
+	};
+	document.addEventListener("visibilitychange", resync);
+	window.addEventListener("pageshow", resync);
+
+	ui.img.addEventListener("error", () => {
+		if (!lastImg || lastImg === lampUrl) return;
+		imgBroken = lastImg;
+		lastImg = lampUrl;
+		ui.img.src = lampUrl;
+	});
+
+	const unsub = typeof show?.subscribe === "function" ? show.subscribe(render) : null;
+
+	return () => {
+		if (disposed) return;
+		disposed = true;
+		stopClock();
+		document.removeEventListener("visibilitychange", resync);
+		window.removeEventListener("pageshow", resync);
+		if (typeof unsub === "function") unsub();
+		if (qrCleanup) qrCleanup();
+		el.remove();
+	};
+}

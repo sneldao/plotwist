@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360">
+  <!-- pale dawn sky -->
+  <rect x="0" y="0" width="320" height="360" fill="#f7ecd2"/>
+  <!-- sunrise halo behind the shade -->
+  <circle cx="160" cy="128" r="86" fill="#f2b33d" opacity="0.55"/>
+  <circle cx="160" cy="128" r="62" fill="#f6c95e" opacity="0.6"/>
+  <!-- heavy foot -->
+  <ellipse cx="160" cy="330" rx="74" ry="12" fill="#8a6a3f"/>
+  <ellipse cx="160" cy="324" rx="58" ry="10" fill="#a8834e"/>
+  <rect x="136" y="300" width="48" height="26" rx="10" fill="#8a6a3f"/>
+  <!-- brass arched neck -->
+  <path d="M160 306 C160 236 132 224 128 168" fill="none" stroke="#a8834e" stroke-width="12" stroke-linecap="round"/>
+  <path d="M160 306 C160 236 132 224 128 168" fill="none" stroke="#c9a05f" stroke-width="5" stroke-linecap="round"/>
+  <!-- pleated domed shade -->
+  <path d="M92 168 Q96 96 160 88 Q224 96 228 168 L92 168 Z" fill="#e8883a"/>
+  <path d="M92 168 Q96 96 160 88 Q224 96 228 168 L92 168 Z" fill="none" stroke="#7a3d12" stroke-width="5"/>
+  <path d="M112 166 Q114 110 138 94 M136 166 Q137 104 152 90 M160 166 L160 88 M184 166 Q183 104 168 90 M208 166 Q206 110 182 94" fill="none" stroke="#a4541f" stroke-width="4"/>
+  <!-- shade base rim and warm bulb glow -->
+  <rect x="88" y="164" width="144" height="12" rx="6" fill="#7a3d12"/>
+  <ellipse cx="160" cy="182" rx="30" ry="9" fill="#f6c95e" opacity="0.85"/>
+  <!-- pull cord -->
+  <path d="M196 176 L196 216" stroke="#7a3d12" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="196" cy="222" r="7" fill="#7a3d12"/>
+</svg>
