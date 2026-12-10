@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 55 398 330" role="img" aria-label="Woodcut illustration of a ceramic mug">
+  <defs>
+    <clipPath id="bodyClip">
+      <path d="M82 96 C80 168 90 262 102 330 L248 330 C260 262 270 168 268 96 C240 110 110 110 82 96 Z"/>
+    </clipPath>
+    <clipPath id="rimClip">
+      <ellipse cx="175" cy="94" rx="96" ry="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- contact shadow, cast hard right -->
+  <path d="M118 356 L286 356 L318 368 L148 372 Z" fill="#171310"/>
+  <g fill="#171310">
+    <rect x="300" y="358" width="14" height="4"/>
+    <rect x="322" y="363" width="9" height="3"/>
+  </g>
+
+  <!-- handle: ink ring under-glaze -->
+  <path d="M262 138 C332 128 360 182 350 236 C340 292 298 310 256 300" fill="none" stroke="#171310" stroke-width="42" stroke-linecap="round"/>
+  <path d="M262 138 C332 128 360 182 350 236 C340 292 298 310 256 300" fill="none" stroke="#d9901f" stroke-width="24" stroke-linecap="round"/>
+  <path d="M292 160 C330 162 344 196 338 228" fill="none" stroke="#171310" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- foot -->
+  <path d="M104 328 L100 356 L250 356 L246 328 Z" fill="#b5760f" stroke="#171310" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M116 336 L112 350 M238 336 L242 350" stroke="#171310" stroke-width="4"/>
+
+  <!-- body glaze -->
+  <path d="M82 96 C80 168 90 262 102 330 L248 330 C260 262 270 168 268 96 C240 110 110 110 82 96 Z" fill="#d9901f" stroke="#171310" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- hard right shading: ink field + cut hatching -->
+  <g clip-path="url(#bodyClip)">
+    <path d="M196 92 L268 92 L268 330 L196 330 Z" fill="#8a5a10"/>
+    <g stroke="#171310" stroke-width="5" stroke-linecap="round">
+      <path d="M236 118 L206 170"/>
+      <path d="M252 120 L214 190"/>
+      <path d="M266 132 L222 214"/>
+      <path d="M268 152 L230 240"/>
+      <path d="M266 178 L238 252"/>
+      <path d="M262 204 L246 258"/>
+      <path d="M232 120 L212 158"/>
+      <path d="M258 236 L250 262"/>
+    </g>
+    <!-- glaze light cuts on left edge -->
+    <g stroke="#f2d88f" stroke-width="6" stroke-linecap="round">
+      <path d="M94 140 C92 190 96 250 104 300"/>
+      <path d="M106 128 C104 170 106 220 112 268"/>
+    </g>
+    <!-- thrown-ring grooves -->
+    <g stroke="#171310" stroke-width="3.5" fill="none" opacity="0.65">
+      <path d="M86 150 C140 164 230 164 266 150"/>
+      <path d="M90 208 C140 222 226 222 264 208"/>
+      <path d="M94 264 C142 278 222 278 260 264"/>
+    </g>
+  </g>
+
+  <!-- rim and coffee -->
+  <ellipse cx="175" cy="94" rx="96" ry="24" fill="#e8b23a" stroke="#171310" stroke-width="8"/>
+  <g clip-path="url(#rimClip)">
+    <ellipse cx="175" cy="94" rx="72" ry="15" fill="#241209"/>
+    <ellipse cx="196" cy="96" rx="34" ry="8" fill="#3a2011"/>
+    <path d="M112 92 C130 82 220 82 238 92" fill="none" stroke="#f6efdd" stroke-width="4"/>
+  </g>
+
+  <!-- maker's mark stamp -->
+  <g transform="rotate(-6 132 292)">
+    <rect x="118" y="278" width="30" height="30" rx="4" fill="none" stroke="#171310" stroke-width="4"/>
+    <path d="M133 284 L133 302 M124 293 L142 293 M127 287 L139 299 M139 287 L127 299" stroke="#171310" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,417 @@
+import "./stage.css";
+import houseMugUrl from "./house-mug.svg";
+import { renderJoinQr } from "../remote/qr.js";
+
+const CUE_PERFORMER = "Performer cue";
+const CUE_AUDIENCE = "Audience cue";
+
+const CHANNELS = {
+	news: {
+		theme: "pt-stage--news",
+		ch: "CH 01",
+		name: "NEWS",
+		headline: "LOCAL MUG REFUSES TO COMMENT",
+		cue: "Be the anchor. Interview the mug.",
+		note: "BREAKING DESK",
+		fig: "Exhibit A - the mug in question",
+		cueLabel: CUE_PERFORMER,
+	},
+	wildlife: {
+		theme: "pt-stage--wildlife",
+		ch: "CH 02",
+		name: "WILDLIFE",
+		headline: "Fig. 01: the common desk mug",
+		cue: "Be the naturalist. Narrate its movements.",
+		note: "FIELD OBSERVATION",
+		fig: "Fig. 01 - specimen, undisturbed",
+		cueLabel: CUE_PERFORMER,
+	},
+};
+
+const STANDBY = {
+	join: {
+		theme: "",
+		ch: "CH 00",
+		name: "STANDBY",
+		headline: "THE AUDIENCE PICKS THE CHANNEL",
+		cue: "Tell a story about this mug.",
+		note: "ROOM OPEN",
+		fig: "The house mug - awaiting judgement",
+		cueLabel: CUE_PERFORMER,
+	},
+	vote: {
+		theme: "",
+		ch: "CH 00",
+		name: "STANDBY",
+		headline: "VOTE OPEN - CHANNEL UNDECIDED",
+		cue: "Audience: change the channel.",
+		note: "POLL RUNNING",
+		fig: "The house mug - awaiting judgement",
+		cueLabel: CUE_AUDIENCE,
+	},
+	waiting: {
+		theme: "",
+		ch: "CH 00",
+		name: "RESULT",
+		headline: "AWAITING OFFICIAL RESULT",
+		cue: "Hold position - result incoming.",
+		note: "TALLY PENDING",
+		fig: "The house mug - awaiting judgement",
+		cueLabel: CUE_PERFORMER,
+	},
+};
+
+const QR_SIZE = 208;
+const PREVIEW_CUT_MS = 4000;
+const SYNC_ERROR = "Room sync interrupted; waiting to reconnect.";
+const ACTION_ERROR = "That did not take - press again to retry.";
+const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
+
+const reducedMotion = () =>
+	typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function safeUrl(raw) {
+	if (!raw || typeof raw !== "string") return null;
+	try {
+		const url = new URL(raw, window.location.href);
+		return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+	} catch {
+		return null;
+	}
+}
+
+const SPRIG =
+	'<svg width="70" height="70" viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 62 C20 44 34 30 58 14"/><path d="M18 50 C14 44 14 38 18 34 C22 40 22 46 18 50 Z"/><path d="M30 40 C26 34 27 28 31 24 C35 30 34 36 30 40 Z"/><path d="M44 30 C41 24 42 18 47 15 C50 21 48 27 44 30 Z"/></svg>';
+
+function buildMonitor(root, modeLabel) {
+	const el = document.createElement("section");
+	el.className = "pt-stage";
+	el.setAttribute("aria-label", "plotwist stage monitor");
+	el.innerHTML = `
+		<header class="pt-stage__mast">
+			<div class="pt-stage__brand">
+				<span class="pt-stage__word">plotwist</span>
+				<span class="pt-stage__bug" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+			</div>
+			<div class="pt-stage__service">
+				<span class="pt-stage__service-label">Broadcast service</span>
+				<span class="pt-stage__lamp" aria-hidden="true"></span>
+				<span class="pt-stage__mode"></span>
+			</div>
+		</header>
+		<div class="pt-stage__screen">
+			<div class="pt-stage__strap">
+				<span class="pt-stage__ch"></span>
+				<span class="pt-stage__channel"></span>
+				<span class="pt-stage__strap-note"></span>
+			</div>
+			<div class="pt-stage__field">
+				<figure class="pt-stage__art">
+					<span class="pt-stage__tick" aria-hidden="true"></span>
+					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--tr" ')}
+					<img class="pt-stage__mug" alt="The house mug: a woodcut ceramic mug in ochre glaze">
+					<span class="pt-stage__prop" aria-hidden="true" hidden><img alt="Host-submitted prop photo"></span>
+					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--bl" ')}
+					<figcaption class="pt-stage__fig"></figcaption>
+				</figure>
+				<div class="pt-stage__copy">
+					<h1 class="pt-stage__headline"></h1>
+					<dl class="pt-stage__meta">
+						<div><dt>Room</dt><dd class="pt-stage__meta-room">-</dd></div>
+						<div><dt>Round</dt><dd class="pt-stage__meta-round">-</dd></div>
+						<div><dt>Prop</dt><dd class="pt-stage__meta-prop">House mug</dd></div>
+					</dl>
+					<div class="pt-stage__join" hidden>
+						<div class="pt-stage__qr"></div>
+						<div class="pt-stage__join-copy">
+							<div class="pt-stage__join-title">Scan a phone to join</div>
+							<div class="pt-stage__join-hint">One tap changes the channel.</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="pt-stage__cue">
+				<span class="pt-stage__cue-label"></span>
+				<span class="pt-stage__cue-text"></span>
+			</div>
+		</div>
+		<footer class="pt-stage__controls">
+			<span class="pt-stage__premise"></span>
+			<span class="pt-stage__status" role="status" aria-live="polite"></span>
+		</footer>`;
+
+	root.append(el);
+
+	return {
+		el,
+		mode: el.querySelector(".pt-stage__mode"),
+		ch: el.querySelector(".pt-stage__ch"),
+		channel: el.querySelector(".pt-stage__channel"),
+		note: el.querySelector(".pt-stage__strap-note"),
+		headline: el.querySelector(".pt-stage__headline"),
+		cue: el.querySelector(".pt-stage__cue-text"),
+		cueLabel: el.querySelector(".pt-stage__cue-label"),
+		fig: el.querySelector(".pt-stage__fig"),
+		mug: el.querySelector(".pt-stage__mug"),
+		prop: el.querySelector(".pt-stage__prop"),
+		propImg: el.querySelector(".pt-stage__prop img"),
+		meta: el.querySelector(".pt-stage__meta"),
+		metaRoom: el.querySelector(".pt-stage__meta-room"),
+		metaRound: el.querySelector(".pt-stage__meta-round"),
+		metaProp: el.querySelector(".pt-stage__meta-prop"),
+		join: el.querySelector(".pt-stage__join"),
+		qr: el.querySelector(".pt-stage__qr"),
+		controls: el.querySelector(".pt-stage__controls"),
+		premise: el.querySelector(".pt-stage__premise"),
+		status: el.querySelector(".pt-stage__status"),
+		init() {
+			this.mug.src = houseMugUrl;
+			this.mode.textContent = modeLabel;
+		},
+	};
+}
+
+function applyScene(ui, scene) {
+	ui.el.classList.remove("pt-stage--news", "pt-stage--wildlife");
+	if (scene.theme) ui.el.classList.add(scene.theme);
+	ui.ch.textContent = scene.ch;
+	ui.channel.textContent = scene.name;
+	ui.note.textContent = scene.note;
+	ui.headline.textContent = scene.headline;
+	ui.cue.textContent = scene.cue;
+	ui.cueLabel.textContent = scene.cueLabel;
+	ui.fig.textContent = scene.fig;
+}
+
+function makeButton(label, onPress, className = "") {
+	const btn = document.createElement("button");
+	btn.type = "button";
+	btn.className = `pt-stage__btn ${className}`.trim();
+	btn.textContent = label;
+	btn.addEventListener("click", onPress);
+	return btn;
+}
+
+/* ------------------------------------------------------------------ */
+/* Host stage                                                          */
+/* ------------------------------------------------------------------ */
+
+export function mountStage(root, show) {
+	if (show.snapshot?.mode === "demo") return mountPreview(root);
+
+	const ui = buildMonitor(root, "On air");
+	ui.init();
+
+	let disposed = false;
+	let pending = false;
+	let unsubscribe = null;
+	let qrCleanup = null;
+	let lastPhase = "";
+	let lastRoundId = "";
+	let lastScene = null;
+	let lastQrKey = "";
+	let lastProp = "";
+	let syncError = false;
+	let actionFailed = false;
+	let actionKey = "";
+	let actionBtn = null;
+	let fileInput = null;
+
+	const syncStatus = () => {
+		ui.status.textContent = syncError ? SYNC_ERROR : actionFailed ? ACTION_ERROR : "";
+	};
+
+	const syncPending = () => {
+		if (actionBtn) actionBtn.disabled = pending;
+		if (fileInput) fileInput.disabled = pending;
+	};
+
+	const runAction = (action) => {
+		if (pending || disposed || typeof action !== "function") return;
+		pending = true;
+		actionKey = `${lastPhase}|${lastRoundId}`;
+		actionFailed = false;
+		syncPending();
+		Promise.resolve()
+			.then(action)
+			.then(() => {
+				actionFailed = false;
+			})
+			.catch(() => {
+				actionFailed = actionKey === `${lastPhase}|${lastRoundId}`;
+			})
+			.finally(() => {
+				pending = false;
+				if (!disposed) {
+					syncPending();
+					syncStatus();
+				}
+			});
+	};
+
+	const CONTROLS = {
+		join: { label: "Open voting", run: () => show.openVote() },
+		vote: { label: "Close vote & reveal", run: () => show.reveal() },
+		reveal: { label: "Play again", run: () => show.replay() },
+	};
+
+	function rebuildControls(phase) {
+		for (const node of ui.controls.querySelectorAll("button,label")) node.remove();
+		actionBtn = null;
+		fileInput = null;
+		const def = CONTROLS[phase];
+		if (def) {
+			actionBtn = makeButton(def.label, () => runAction(def.run), "pt-stage__btn--primary");
+			ui.controls.append(actionBtn);
+		}
+		if (phase === "join" && typeof show.uploadProp === "function") {
+			const label = document.createElement("label");
+			label.className = "pt-stage__btn pt-stage__file";
+			label.textContent = "Use a mug photo";
+			fileInput = document.createElement("input");
+			fileInput.type = "file";
+			fileInput.accept = IMAGE_TYPES;
+			fileInput.setAttribute("aria-label", "Use a mug photo");
+			fileInput.addEventListener("change", () => {
+				const file = fileInput.files?.[0];
+				fileInput.value = "";
+				if (file) runAction(() => show.uploadProp(file));
+			});
+			label.append(fileInput);
+			ui.controls.append(label);
+		}
+		syncPending();
+	}
+
+	function updateProp(snap) {
+		const url = safeUrl(snap.propUrl);
+		if (url === lastProp) return;
+		lastProp = url;
+		if (!url) {
+			ui.prop.hidden = true;
+			ui.mug.removeAttribute("aria-hidden");
+			ui.propImg.removeAttribute("src");
+			ui.metaProp.textContent = "House mug";
+			return;
+		}
+		ui.metaProp.textContent = "Host photo";
+		ui.mug.setAttribute("aria-hidden", "true");
+		ui.propImg.src = url;
+		ui.prop.hidden = false;
+	}
+
+	ui.propImg.addEventListener("error", () => {
+		ui.prop.hidden = true;
+		ui.mug.removeAttribute("aria-hidden");
+		ui.metaProp.textContent = "House mug";
+	});
+
+	function updateJoin(snap, showJoin) {
+		ui.join.hidden = !showJoin;
+		if (!showJoin) return;
+		const joinUrl = safeUrl(snap.joinUrl);
+		const key = `${joinUrl || ""}|${snap.roomCode || ""}`;
+		if (key !== lastQrKey) {
+			lastQrKey = key;
+			if (qrCleanup) qrCleanup();
+			qrCleanup = renderJoinQr(ui.qr, { ...snap, joinUrl }, { size: QR_SIZE, caption: true });
+		}
+	}
+
+	function render(snap) {
+		if (disposed || !snap) return;
+		const phase = snap.phase || "join";
+		const roundId = snap.roundId ? String(snap.roundId) : "";
+		const scene =
+			phase === "reveal" ? (CHANNELS[snap.winner] || STANDBY.waiting) : STANDBY[phase] || STANDBY.join;
+		if (scene !== lastScene) {
+			lastScene = scene;
+			applyScene(ui, scene);
+		}
+		if (roundId !== lastRoundId) {
+			lastRoundId = roundId;
+			actionFailed = false;
+		}
+		lastPhase = phase;
+		syncError = !!snap.error;
+		ui.metaRoom.textContent = snap.roomCode || "-";
+		ui.metaRound.textContent = roundId ? roundId.slice(0, 8) : "-";
+		updateProp(snap);
+		updateJoin(snap, phase === "join" || phase === "vote");
+		if (phase !== ui.controls.dataset.phase) {
+			ui.controls.dataset.phase = phase;
+			rebuildControls(phase);
+		}
+		syncStatus();
+	}
+
+	unsubscribe = show.subscribe(render) || null;
+
+	return () => {
+		if (disposed) return;
+		disposed = true;
+		if (typeof unsubscribe === "function") unsubscribe();
+		if (qrCleanup) qrCleanup();
+		ui.el.remove();
+	};
+}
+
+/* ------------------------------------------------------------------ */
+/* Solo preview                                                        */
+/* ------------------------------------------------------------------ */
+
+export function mountPreview(root, { onHost } = {}) {
+	const ui = buildMonitor(root, "Solo preview");
+	ui.init();
+	ui.meta.hidden = true;
+	ui.premise.textContent = "Solo preview - try a channel cut.";
+
+	let disposed = false;
+	let interacted = reducedMotion();
+	let cutTimer = null;
+	let current = "news";
+
+	applyScene(ui, CHANNELS.news);
+
+	const newsBtn = makeButton("News", () => manual("news"));
+	const wildBtn = makeButton("Wildlife", () => manual("wildlife"));
+
+	const choose = (channel) => {
+		if (disposed || channel === current) return;
+		current = channel;
+		applyScene(ui, CHANNELS[channel]);
+		newsBtn.setAttribute("aria-pressed", String(channel === "news"));
+		wildBtn.setAttribute("aria-pressed", String(channel === "wildlife"));
+	};
+
+	function manual(channel) {
+		interacted = true;
+		if (cutTimer) {
+			clearTimeout(cutTimer);
+			cutTimer = null;
+		}
+		choose(channel);
+	}
+
+	newsBtn.setAttribute("aria-pressed", "true");
+	wildBtn.setAttribute("aria-pressed", "false");
+	ui.controls.append(newsBtn, wildBtn);
+
+	if (typeof onHost === "function") {
+		ui.controls.append(makeButton("Host a room", () => onHost()));
+	}
+
+	if (!interacted) {
+		cutTimer = setTimeout(() => {
+			cutTimer = null;
+			choose("wildlife");
+		}, PREVIEW_CUT_MS);
+	}
+
+	return () => {
+		if (disposed) return;
+		disposed = true;
+		if (cutTimer) clearTimeout(cutTimer);
+		ui.el.remove();
+	};
+}
