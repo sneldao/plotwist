@@ -110,7 +110,7 @@ function buildMonitor(root, modeLabel) {
 					<span class="pt-stage__tick" aria-hidden="true"></span>
 					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--tr" ')}
 					<img class="pt-stage__mug" alt="The house mug: a woodcut ceramic mug in ochre glaze">
-					<span class="pt-stage__prop" aria-hidden="true" hidden><img alt="Host-submitted prop photo"></span>
+					<span class="pt-stage__prop" hidden><img alt="Host-submitted prop photo"></span>
 					${SPRIG.replace("<svg ", '<svg class="pt-stage__sprig pt-stage__sprig--bl" ')}
 					<figcaption class="pt-stage__fig"></figcaption>
 				</figure>
@@ -328,10 +328,8 @@ export function mountStage(root, show) {
 			lastScene = scene;
 			applyScene(ui, scene);
 		}
-		if (roundId !== lastRoundId) {
-			lastRoundId = roundId;
-			actionFailed = false;
-		}
+		if (roundId !== lastRoundId || phase !== lastPhase) actionFailed = false;
+		lastRoundId = roundId;
 		lastPhase = phase;
 		syncError = !!snap.error;
 		ui.metaRoom.textContent = snap.roomCode || "-";
@@ -364,7 +362,7 @@ export function mountPreview(root, { onHost } = {}) {
 	const ui = buildMonitor(root, "Solo preview");
 	ui.init();
 	ui.meta.hidden = true;
-	ui.premise.textContent = "Solo preview - try a channel cut.";
+	ui.premise.textContent = "Tell a story. The audience changes the channel.";
 
 	let disposed = false;
 	let interacted = reducedMotion();
