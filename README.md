@@ -13,13 +13,15 @@ plotwist remains playable without a camera.
 
 **Burn the Chat direction** is the in-progress OpenUI buildathon concept:
 plotwist becomes an AI showrunner whose single generated program drives the
-projector, seller cue, audience twist vote, buyer action and verdict. A local
-renderer spike is available at `?mode=showrunner`; deployed real generation
-is now proven through Nebius Token Factory plus OpenUI Lang, while Supabase
-room synchronization is still being built. When Livewire is
-armed, the consenting seller's voice and expression can animate that generated
-interface live. The prize strategy, architecture, implementation evidence,
-milestones and validation gates are in
+projector, seller cue, audience twist vote, buyer action and verdict. The
+synchronized room build is available at `?mode=showrunner`: the host generates
+a ShowScript, opens the projector/seller surfaces, and audience phones join by
+QR. Generated programs persist per pitch; twist votes, the deadline and the
+purchase ledger synchronize through Supabase. The older single-device renderer
+spike remains at `?mode=showrunner&spike=1`. Livewire camera telemetry is not
+yet wired into multiplayer rooms; the spike's telemetry is scripted reducer
+replay evidence only. The prize strategy, architecture, implementation
+evidence, milestones and validation gates are in
 [docs/BURN-THE-CHAT.md](docs/BURN-THE-CHAT.md). The camera remains optional:
 neither layer depends on the other.
 
@@ -27,7 +29,8 @@ neither layer depends on the other.
 
 [Try the solo sample](https://sneldao.github.io/plotwist/) ·
 [Host on a big screen](https://sneldao.github.io/plotwist/?mode=sell&host=1) ·
-[Join as a buyer](https://sneldao.github.io/plotwist/?mode=sell&join=1)
+[Join as a buyer](https://sneldao.github.io/plotwist/?mode=sell&join=1) ·
+[AI showrunner room](https://sneldao.github.io/plotwist/?mode=showrunner)
 
 1. **Host:** Open the projector link. Invite a volunteer to pitch the pictured lamp.
 2. **Buyers:** Scan the projector QR, or enter its room code. One tap per seller; no money changes hands.
@@ -38,6 +41,13 @@ neither layer depends on the other.
 browser identity. Postgres checks the deadline and records one receipt per
 buyer per pitch; Realtime delivers the change to the projector. A second tap
 doesn't make a second sale.
+
+### AI showrunner rooms
+
+1. **Host:** Open the [showrunner entry](https://sneldao.github.io/plotwist/?mode=showrunner), choose **Host a showrunner room**, then keep the host console private.
+2. **Projector:** Use the host console's **Open projector view** link on the big screen. Audience members never need that link.
+3. **Buyers/voters:** Scan the host console QR. Phones first choose a twist, then show the generated buy action after the twist reveal.
+4. **Each seller:** Generate a show while the pitch is ready, then start the clock. After advancing to the next seller, generate again; automatic pregeneration is not built yet.
 
 ### Original channel game
 

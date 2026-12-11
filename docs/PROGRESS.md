@@ -585,3 +585,65 @@ synchronized multiplayer evidence.
 Verification after the provider/contract work: `npm test` 39/39 passed,
 `npm run lint` passed, `npm run validate:showrunner` passed, `deno check
 supabase/functions/showrunner/index.ts` passed and `npm run build` passed.
+
+## 2026-12-11 — generated ShowScripts synchronized through sales rooms
+
+Room integration is now implemented and deployed. Migration
+`20261211122000_sales_showrunner.sql` extends `pt_sales_pitches` with the
+current pitch's `showscript` plus ordered `twist_ids`, and adds
+`pt_sales_twist_votes` as one changeable preference row per member per pitch.
+`pt_sales_set_showscript` is host-only, current-pitch-only, size/id-checked
+and blocked after the pitch starts. `pt_sales_vote_twist` validates the
+generated twist id and closes ten seconds into the thirty-second pitch.
+`pt_sales_state` remains member-only, now by explicit membership check in a
+security-definer function because it must aggregate twist preferences; it
+returns only the caller's own vote/receipt state. The first generated twist
+wins ties and is the no-vote fallback. Purchases still use the original
+receipt/atomic sold-count ledger.
+
+The frontend route changed shape: `?mode=showrunner` is now a multiplayer
+entry and `?mode=showrunner&spike=1` preserves the old single-device spike.
+The host console creates/restores a sales room, streams generation locally,
+strict-validates the completed program and only then persists it through RPC.
+Late joiners render the stored program rather than triggering inference.
+Projector, audience, seller and host surfaces render the same program through
+different role contexts. Host audience-preview buttons are disabled so the
+control room cannot accidentally vote or buy. The browser Supabase client is
+now shared between room state and generation auth, removing the multiple
+GoTrueClient warning seen during development.
+
+Local production-backend browser proof used isolated host, buyer and
+projector sessions. A generated program persisted; a late-joining buyer
+rendered it; the buyer's selected twist won the timed reveal; the generated
+buyer action locked in; the host reached `SOLD 1`; and the projector showed
+no seller cue, audience control or director control. After deployment, the
+same class of proof ran on the public GitHub Pages site in room `BBCEE24E`:
+the host generated **The Mug That Judges You**, the buyer chose **Now pitch
+it to open-plan office**, the timed reveal showed the selected twist, the
+generated buyer action locked in, host/projector state reached `SOLD 1`, and
+the projector final-verdict surface exposed no private or control UI.
+Browser probes found no page errors. The only console warning observed was an
+old localhost GoTrueClient warning recorded before the shared-client fix, not
+a public-deployment error.
+
+Database verification: `tests/localdb/run.sh` passes all checks, including
+ShowScript size/id guards, host-only arming, outsider/unknown/late vote
+refusals, per-member vote switching, majority winner selection, fresh-pitch
+reset and all pre-existing sales ledger guarantees. The hosted
+`tests/sales-live.mjs` smoke test also passed after the migration: independent
+buyers, private receipts, duplicate-tap protection, server deadlines,
+next-seller reset and the legacy channel game.
+
+Verification after the synchronization work: `npm test` 44/44 passed,
+`npm run lint` passed, `npm run validate:showrunner` passed, `npm run build`
+passed and the GitHub Pages deployment for commit `639ba87` succeeded.
+
+Important remaining limitations: the host must generate each seller's program
+while that pitch is ready (automatic next-round pregeneration is not built);
+if no generated program is armed, the fixture keeps the broad flow visible
+but twist voting is degraded because the database has no generated twist ids;
+seller cues are visually role-hidden rather than cheat-proof because the full
+ShowScript is delivered to every room member; Livewire telemetry in
+multiplayer rooms is still offline/optional display state rather than live
+SmartSpectra camera evidence; and there has been no five-person physical
+playtest, mobile-network test or audience-reaction recording yet.

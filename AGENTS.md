@@ -10,11 +10,11 @@
 
 ## Showrunner / OpenUI
 
-- Local spike route: `?mode=showrunner`.
+- Multiplayer showrunner entry: `?mode=showrunner`; local single-device spike: `?mode=showrunner&spike=1`.
 - After changing `src/showrunner/library.jsx`, run `npm run generate:showrunner` to regenerate `supabase/functions/showrunner/openui.spec.json` and `system-prompt.ts`.
 - `npm run evaluate:showrunner -- --count 20` is the real generation validity/latency gate; it requires a local `NEBIUS_API_KEY` or `THESYS_API_KEY` and must not print or commit either key. Nebius is preferred when both are present.
 - `NEBIUS_API_KEY` and `THESYS_API_KEY` are server-only. Never prefix them with `VITE_` or put them in the browser bundle.
-- Real deployed generation is proven through Nebius Token Factory, but Supabase room synchronization is not; keep docs precise about single-device generated proof versus multiplayer evidence.
+- Real deployed generation and Supabase room synchronization are proven through Nebius Token Factory plus the sales-room RPCs. Keep docs precise about remaining limitations: no automatic next-round pregeneration, no live camera telemetry in multiplayer rooms, no five-person physical playtest yet, and seller cues are visually role-hidden rather than cheat-proof because the full ShowScript is delivered to room members.
 
 ## Livewire / SmartSpectra
 

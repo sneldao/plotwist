@@ -1,12 +1,14 @@
 # Burn the Chat — AI showrunner direction
 
-**Status: deployed single-device generation proof achieved; synchronized
-room integration is not yet built.** This document is the design,
-architecture, prize strategy and evidence contract for adapting plotwist for
-the [Burn the Chat](https://www.burnthechat.com/) OpenUI buildathon. Real
-OpenUI Lang generation is now proven through the deployed backend, but the
-showrunner link must still be described as a four-panel single-device spike,
-not multiplayer, until the room persistence gates below have evidence.
+**Status: deployed generated multiplayer room proof achieved; polish,
+automatic pregeneration and real-room playtest remain.** This document is the
+design, architecture, prize strategy and evidence contract for adapting
+plotwist for the [Burn the Chat](https://www.burnthechat.com/) OpenUI
+buildathon. Real OpenUI Lang generation, per-pitch persistence and synchronized
+projector/phone state are now proven through the deployed backend. Do not
+overclaim the remaining evidence: there has not yet been a five-person
+physical playtest, Livewire camera telemetry is not wired into multiplayer
+rooms, and seller cues are visually role-hidden rather than cheat-proof.
 
 Entries close **20 December 2026 at 11:59 PM PT**. The primary target is the
 **Wildcard** track, with **Hottest Build** as a separate distribution effort.
@@ -339,32 +341,37 @@ Candidate post copy:
 
 Implemented and verified:
 
-- `?mode=showrunner` mounts the official `@openuidev/react-lang` renderer as
-  React islands inside the existing vanilla Vite app.
-- One `ShowScript` renders through custom OpenUI components as four
-  role-aware surfaces: projector, audience phone, seller cue and host console.
-  Audience phones do not render private seller cues; the host console can
-  inspect all sections.
+- `?mode=showrunner` is now the multiplayer room entry. `?mode=showrunner&spike=1`
+  preserves the older single-device four-panel renderer spike.
+- The official `@openuidev/react-lang` renderer is mounted as React islands
+  inside the existing vanilla Vite app. One stored `ShowScript` renders
+  role-aware projector, audience-phone, seller-cue and host-console surfaces.
+  Audience and projector surfaces do not render seller cues or director
+  controls; the host console can inspect all sections, with audience-preview
+  buttons disabled to avoid accidental host votes/buys.
+- The host generation flow streams OpenUI Lang locally while inference is in
+  progress, strict-validates the completed program, then persists it onto the
+  current sales pitch through `pt_sales_set_showscript`. Late joiners render
+  the same stored program rather than triggering fresh inference.
+- Migration `20261211122000_sales_showrunner.sql` is pushed to the hosted
+  project. It stores the ShowScript and ordered twist ids on the current pitch
+  and adds one changeable twist-preference row per member per pitch. Votes are
+  locked ten seconds after the thirty-second pitch starts; the server computes
+  the majority winner, with the first generated twist winning ties and serving
+  as the no-vote fallback.
 - Generated `@VoteTwist`, `@StartPitch`, `@BuyIn` and `@NextSeller` actions
-  mutate one shared spike store. Browser verification covered twist choice,
-  pitch start, timed twist reveal, one generated buy action, `SOLD 1`, final
-  count and next-seller reset.
-- Twist ids are schema-driven rather than hard-coded, so generated programs
-  can use their own lowercase hyphenated ids.
-- `PerformanceTelemetry` is wired to the deterministic Livewire reducer
-  through the scripted replay source. Browser verification showed replay input
-  changing voice state, lamp charge and dead-air display. This is reducer and
-  replay evidence, not camera evidence.
+  call the real sales-room RPCs. The existing server-owned deadline,
+  host-authority, one-receipt-per-buyer and atomic sold-count guarantees remain
+  authoritative.
+- `src/showrunner/validate.js` applies the real OpenUI parser plus the game
+  contract: required action wiring, matching twist ids, distinct twist ids,
+  palette choices and interface length limits. `npm run validate:showrunner`
+  uses the same inspection path as the browser and evaluation harness.
 - `npm run generate:showrunner` serializes the custom library into
   `supabase/functions/showrunner/openui.spec.json` and writes two prompts:
   the compact OpenUI Cloud configuration and a full direct-model OpenUI Lang
   prompt. The direct prompt is needed because generic OpenAI-compatible
   models do not know OpenUI Lang merely from the Cloud config marker.
-- `src/showrunner/validate.js` now applies the real OpenUI parser plus the
-  game contract: required action wiring, matching twist ids, distinct twist
-  ids, palette choices and interface length limits. `npm run
-  validate:showrunner` uses the same inspection path as the browser and
-  evaluation harness.
 - `supabase/functions/showrunner` is deployed. It verifies the caller's
   Supabase session, validates brief/chaos, applies the rate-limit RPC and
   keeps inference keys server-side. If `NEBIUS_API_KEY` exists it calls
@@ -373,9 +380,6 @@ Implemented and verified:
 - OpenUI Cloud BYOK was evaluated and rejected for this key path: it accepts
   native OpenAI/Anthropic/Google Vertex credentials only and has no custom
   base URL. Nebius is therefore direct inference, not Gateway BYOK.
-- The browser generation client parses Responses API SSE events, including
-  split event chunks, accumulates `response.output_text.delta`, requires a
-  terminal event and extracts generated twist ids.
 
 Real generation evidence:
 
@@ -384,27 +388,55 @@ Real generation evidence:
   `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast` with reasoning disabled.
 - Latency: first delta median 255 ms / mean 397 ms / max 2345 ms; total
   median 1148 ms / mean 1300 ms / max 3162 ms.
-- A real generation on the public GitHub Pages deployment produced **The
-  Hugging Toaster**. The generated twist vote, host start action, timed
-  twist reveal, generated buyer action, `SOLD 1`, final count and next-seller
-  reset all worked with no browser parse/runtime errors.
-- The deployed Edge Function still returns 401 for an unauthenticated POST
-  and 200 for OPTIONS with the expected CORS headers.
+- The deployed Edge Function returns 401 for an unauthenticated POST and 200
+  for OPTIONS with the expected CORS headers.
 
-Not yet proven:
+Multiplayer room evidence:
 
-- generated scripts are not yet persisted to rounds;
-- projector/phones are not yet synchronized through Supabase room state;
-- action wiring is proven only against the local spike store, not the real
-  sales ledger;
-- telemetry is scripted Livewire replay evidence, not live SmartSpectra
-  camera evidence;
-- the public showrunner link remains a single-device four-panel proof, not a
-  multiplayer room test.
+- Local production-backend verification used isolated host, buyer and
+  projector browser sessions. A generated second-round program persisted,
+  the buyer rendered it after joining, the buyer's selected twist won the
+  timed reveal, the generated buyer action locked in, the host reached
+  `SOLD 1`, and the projector exposed no seller cue, audience control or
+  director control.
+- Public GitHub Pages verification used isolated host, buyer and projector
+  sessions in room `BBCEE24E`. The host generated **The Mug That Judges You**;
+  the late-joining buyer rendered the same generated twists; the buyer chose
+  **Now pitch it to open-plan office**; the host started the pitch; the timed
+  reveal showed the selected twist; the generated buyer action locked in; the
+  host/projector reached `SOLD 1`; and the projector surface showed the final
+  verdict with no private/control surfaces. Browser probes found no page
+  errors.
+- `tests/localdb/run.sh` passes all migration checks, including ShowScript
+  size/id guards, host-only arming, per-member vote switching, majority
+  winner selection, late-vote refusal, fresh-pitch reset and the original
+  sales guarantees.
+- `tests/sales-live.mjs` passed against the hosted project after the
+  migration: independent buyers, private receipts, duplicate-tap protection,
+  server deadlines, next-seller reset and the legacy channel game.
+- Verification after the synchronization work: `npm test` 44/44 passed;
+  `npm run lint` passed; `npm run validate:showrunner` passed; `npm run
+  build` passed.
+
+Remaining limitations and non-claims:
+
+- The host must generate each seller's program while that pitch is ready.
+  Automatic next-round pregeneration is not built yet.
+- If no generated program is armed, the fixture keeps the broad flow visible
+  but twist voting is degraded because the database has no generated twist
+  ids to validate.
+- Seller cues are visually hidden by role surface, not cheat-proof: the full
+  ShowScript is room state so every member can render the same program, and a
+  technically inclined audience member could inspect it.
+- Livewire telemetry in multiplayer rooms is still offline/optional display
+  state. Scripted reducer replay is evidence for the component bridge only;
+  it is not live SmartSpectra camera evidence.
+- There has been no five-person physical playtest, mobile-network test or
+  audience-reaction recording yet.
 
 ## Validation gates
 
-Proceed with the full multi-surface implementation only if these tests pass:
+Use these gates to judge submission readiness:
 
 | Gate | Pass target |
 | --- | --- |
@@ -418,9 +450,10 @@ Proceed with the full multi-surface implementation only if these tests pass:
 | Camera optionality | the full showrunner remains playable with no camera, no Electron host and no SmartSpectra key |
 | Livewire honesty | talking/expression telemetry passes the Livewire validation matrix before appearing in the submission demo |
 
-The technical spike should answer the first four gates before visual polish.
-Livewire instrumentation may enhance that spike, but must not become a
-blocking dependency for the core entry.
+The first four technical gates now have browser/database evidence. The
+remaining go/no-go evidence is real-room clarity, showmanship, mobile-network
+behaviour and Livewire honesty. Livewire instrumentation may enhance the room,
+but must not become a blocking dependency for the core entry.
 
 ## Milestones
 
@@ -432,10 +465,13 @@ blocking dependency for the core entry.
    Edge Function proxy are deployed, Nebius direct inference is configured,
    20/20 evaluated generations are strict-valid, and one real public browser
    generation completed the local spike loop.
-3. **Room integration — not started:** persist scripts per round, wire
-   generated actions to real state, and preserve deadline/purchase guarantees.
-4. **Complete loop:** ready → twist vote → pitch → twist reveal → buy →
-   verdict, with regeneration and fallback scripts.
+3. **Room integration — deployed proof done:** generated scripts persist per
+   pitch, late joiners render the same program, generated actions write the
+   real sales-room state, and deadline/purchase guarantees are preserved.
+4. **Complete loop — browser proof done, polish remains:** ready → twist
+   vote → pitch → twist reveal → buy → verdict works publicly. Next:
+   automatic next-round pregeneration, stronger fallback presentation and
+   room-flow polish.
 5. **Polish:** broadcast visual treatment, twist takeover, sound/haptics,
    reduced-motion alternatives and phone performance.
 6. **Playtest:** minimum five people; record friction and usable reaction

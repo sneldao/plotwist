@@ -24,11 +24,11 @@ Realtime reveal delivery, Storage prop photos and one Edge Function.
    supabase db push --remote=<project-ref>
    ```
 
-   or paste `supabase/migrations/20261210190000_plotwist.sql` into the SQL
-   editor on a fresh project. It creates `pt_rooms`, `pt_members`,
-   `pt_ballots`, `pt_archive`, the `pt-props` storage bucket (3 MB,
-   jpeg/png/webp), RLS policies and the `pt_enter`/`pt_act` RPCs. Apply it
-   once; do not reset a live database during the show.
+   or paste the files under `supabase/migrations/` into the SQL editor in
+   filename order on a fresh project. The first migration creates `pt_rooms`,
+   `pt_members`, `pt_ballots`, `pt_archive`, the `pt-props` storage bucket
+   (3 MB, jpeg/png/webp), RLS policies and the `pt_enter`/`pt_act` RPCs.
+   Apply migrations once; do not reset a live database during the show.
 
 4. Deploy the Edge Function:
 
@@ -91,7 +91,7 @@ manual code entry. Only share the **buyer** link. Unqualified room and
 restore links with existing channel-game codes retain their original meaning.
 
 Migration `20261210200300_sales.sql` is additive. On a fresh project apply
-both migrations in filename order. Sales uses three RPCs:
+all sales/showrunner migrations in filename order. Sales uses three core RPCs:
 
 - `pt_sales_enter(p_code)` creates a room if the code is null; otherwise it
   adds the signed-in browser as a member. Existing host ownership is unchanged.
@@ -131,6 +131,42 @@ real pitch deadlines, and does not alter an existing room.
   sessions: lowercase code entry, buy, projector `SOLD 1`, buyer reload with
   receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
   passed. This wasn't a physical phone or a mobile-data test.
+
+## Showrunner room synchronization (deployed)
+
+Migration `20261211122000_sales_showrunner.sql` is additive. It extends
+`pt_sales_pitches` with the current pitch's `showscript` and ordered
+`twist_ids`, and adds `pt_sales_twist_votes` with one changeable preference
+row per member per pitch. Purchases remain in the original receipts/sold-count
+ledger; the showrunner migration does not weaken the duplicate-purchase or
+deadline guarantees.
+
+Additional RPCs:
+
+- `pt_sales_set_showscript(p_code, p_pitch, p_showscript, p_twist_ids)` —
+  host-only, current-pitch-only and only while the pitch is ready. It enforces
+  a size cap and exactly two distinct well-formed twist ids, then clears stale
+  preferences for that pitch. The browser also requires the strict OpenUI
+  parser + game-contract validation before calling this RPC.
+- `pt_sales_vote_twist(p_code, p_pitch, p_twist_id)` — room members may choose
+  or change one of the two generated twists before the ten-second reveal
+  deadline. The server rejects unknown ids, stale pitches and late votes.
+- `pt_sales_state(p_code)` — now an explicit-membership security-definer read.
+  It returns the stored program, twist ids, caller's own vote, server reveal
+  flag and majority winner. The first generated twist wins ties and is the
+  no-vote fallback. Non-members receive null, as before.
+
+Only the pitch table is a Realtime publication. Votes are private until the
+deadline; clients schedule a state refresh at the reveal, and pitch updates
+(program edits, starts, sales and seller advancement) arrive through the
+existing pitch subscription. Host audience-preview buttons are disabled so a
+host cannot accidentally vote or buy from the control room.
+
+Important privacy boundary: the renderer hides seller cues and controls by
+surface, but this is not cheat-proof secrecy. The complete ShowScript is part
+of room state so every member can render the same program; a technically
+inclined audience member could inspect it. Treat seller cues as party-game
+hidden information, not security-sensitive secrets.
 
 ## Showrunner generation backend (deployed; Nebius generation verified)
 
@@ -180,15 +216,20 @@ with `VITE_`, and never commit them. `NEBIUS_BASE_URL` and
 defaults need to change. `THESYS_API_KEY` remains a valid fallback secret, but
 Nebius is preferred whenever both keys exist.
 
-As of 2026-12-11 the migration is pushed, the `showrunner` Edge Function is
-deployed/active, and the Nebius secrets are present on the hosted plotwist
-project. Deployment verification: an unauthenticated POST returns 401 and
-OPTIONS returns 200 with the expected CORS headers. A real browser generation
-on the public GitHub Pages showrunner completed and armed a generated
-ShowScript; the generated twist vote, pitch start, timed twist reveal, buy
-action, `SOLD 1`, final count and next-seller reset all worked with no browser
-errors. This is single-device generated-program evidence, not yet synchronized
-multiplayer room evidence.
+As of 2026-12-11 the generation and room migrations are pushed, the
+`showrunner` Edge Function is deployed/active, and the Nebius secrets are
+present on the hosted plotwist project. Deployment verification: an
+unauthenticated POST returns 401 and OPTIONS returns 200 with the expected
+CORS headers. Public multiplayer browser verification used isolated host,
+buyer and projector sessions. The host generated **The Mug That Judges You**;
+a late-joining buyer rendered the same generated twists; the buyer selected
+**Now pitch it to open-plan office**; the host started the pitch; the timed
+reveal showed the selected twist; the generated buyer action locked in;
+the host/projector reached `SOLD 1`; and the projector surface exposed no
+seller cue, audience control or director control. Browser probes found no
+page errors. `tests/sales-live.mjs` also passed after the migration, covering
+independent buyers, private receipts, duplicate-tap protection, server
+deadlines, next-seller reset and the legacy channel game.
 
 Batch evaluation on 2026-12-11 used:
 
