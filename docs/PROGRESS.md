@@ -341,3 +341,164 @@ started a separate tally. A second browser opened the projector's buyer link
 and tapped **I'd buy it**; the projector showed `SOLD 1` during the pitch and
 the dedicated remote showed **Bought! Look up.** Reloading that remote
 restored its receipt. This exercised the QR destination, not a physical scan.
+
+## 2026-12-10 — Livewire SmartSpectra direction chosen
+
+Round Two eligibility review selected `plotwist` as the adaptation target:
+the repo was first committed inside the entry window, unlike the camera-rich
+but pre-window Carol Roulette codebase. The proposed Presage entry is a
+signal-driven **Livewire mode** for the lamp pitch: talking keeps the filament
+alive, dead air drains warmth, sustained warm expression unlocks secret
+selling points, and poor signal honestly falls back to classic play.
+
+`docs/LIVEWIRE.md` now defines the consent/privacy contract, architecture,
+validation matrix, and implementation gates. Nothing in that document should
+be treated as evidence yet; the next proof is a deterministic reducer plus a
+real camera validation spike.
+
+## 2026-12-10 — Burn the Chat showrunner vision chosen
+
+Research on the OpenUI Burn the Chat buildathon selected **Wildcard** as the
+primary track and **Hottest Build** as the separate distribution target. The
+winning form is not AI-generated product copy: it is an AI showrunner whose
+single OpenUI program becomes synchronized role-specific interfaces across
+the projector, seller cue, audience phones, host console and verdict.
+
+`docs/BURN-THE-CHAT.md` now defines the Sell the Twist round, constrained
+component vocabulary, server-side generation architecture, latency strategy,
+visual direction, demo narrative, Hottest Build plan, validation gates and
+milestones. The first implementation proof is a role-aware OpenUI renderer
+spike plus twenty real Gateway generations. No showrunner code exists yet;
+nothing in the document is evidence of a working system.
+
+## 2026-12-11 — Livewire becomes optional showrunner instrumentation
+
+The Burn the Chat and SmartSpectra directions were deliberately aligned
+without merging their dependencies. The combined premise is **one prompt
+composes the interface; the seller's body animates it**. OpenUI remains the
+core Burn the Chat layer and must work without a camera. Livewire remains an
+optional Electron-hosted enhancement using talking/expression signals as
+performance instrumentation.
+
+The documentation now rejects a broad “live vitals” framing for the pitch:
+pulse is delayed and experimental, breathing/HRV do not fit a 30-second
+talking performance, and the game must not infer stress, honesty or health.
+When both layers are present, generated OpenUI `PerformanceTelemetry`
+components should consume coarse Livewire snapshots; when the camera is off,
+lost or declined, the show continues without them.
+
+## 2026-12-11 — Livewire reducer, host shell, and replay proof
+
+The first Livewire implementation now exists under `src/livewire/` with a pure
+reducer, SmartSpectra Electron adapter, controller, replay source, and sales
+board panel. `npm test` covers 22 tests, including charge/drain behavior,
+dead-air grace, stale-signal freeze, fatal-error shutdown, replay timing, and
+the rule that scoring pauses outside a live pitch.
+
+Electron runtime spike results on this host:
+
+- `window.__smartspectraBridge` is present in the Electron sales host.
+- The SDK acquired a camera stream through the documented preload/main IPC path.
+- A deliberate invalid API key produced the expected Presage 401/authentication
+  error; the adapter treated it as fatal, shut down the camera session, cleared
+  the preview, and returned the panel to an honest offline state.
+- No valid SmartSpectra key has been used yet, so there are still no real
+  talking/expression validation entries.
+
+Replay-mode end-to-end results in the Electron host:
+
+- while the room is ready, the replay is visibly armed but warmth remains at 0;
+- when the pitch starts, the scripted replay resets to the beginning of its
+  neutral/warm/silence/recovery sequence;
+- warm talking charges the lamp and unlocks secret selling points;
+- the scripted silence enters dead air after the grace window and drains warmth;
+- recovery reaches full charge, reveals all three secrets, and triggers the
+  large central **BRIGHT IDEA** state;
+- advancing to the next seller resets the board and now disarms the source so
+  a new seller does not inherit a running camera.
+
+Two implementation bugs were found and fixed during that proof: replay time is
+now based on the wall clock rather than timer count (so browser throttling does
+not move time backwards), and replay scripts restart when a pitch resets. These
+are replay/host proofs only; they are not live-camera evidence.
+
+## 2026-12-11 — production Electron host and per-seller disarm proof
+
+`npm run build` now succeeds and `electron .` can load the production `dist`
+build directly. Vite is configured with relative asset URLs for that file-based
+host path. When `VITE_PLOTWIST_PUBLIC_URL` is set at build time, the production
+Electron host renders a buyer QR/link such as
+`https://sneldao.github.io/plotwist/?mode=sell&room=...` instead of an unusable
+`file://` join URL.
+
+Production replay verification in Electron:
+
+- replay armed while ready without charging;
+- after the pitch started, warmth charged to 34 and unlocked the first secret;
+- the scripted silence entered dead air and drained warmth;
+- the pitch reached warmth 100, all three secrets, and Bright Idea;
+- advancing to seller 02 reset warmth/cards and disarmed the replay source,
+  returning the panel to **Camera optional** rather than inheriting the prior
+  seller's input.
+
+This proof exposed and fixed a reset-classification bug: starting a pitch
+creates a new pitch id, so pitch-id changes cannot be treated as seller
+advances. Seller advances are now keyed by pitch number; only those disarm the
+camera/replay source. Replay evidence remains scripted evidence, not live
+SmartSpectra evidence.
+
+## 2026-12-11 — OpenUI showrunner renderer spike and generation plumbing
+
+The first Burn the Chat implementation now exists under `src/showrunner/` at
+`?mode=showrunner`. It is a React/OpenUI island inside the existing vanilla
+Vite shell rather than a full rewrite. One fixture `ShowScript` is rendered by
+the official `@openuidev/react-lang` renderer as role-aware projector,
+audience-phone, seller-cue and host-console surfaces. Audience output hides
+private seller cues; the host console exposes the full program and controls.
+
+The spike is interactive locally: generated `@VoteTwist`, `@StartPitch`,
+`@BuyIn` and `@NextSeller` actions mutate a shared store. Browser verification
+covered twist selection, pitch start, timed twist reveal, buyer tap, `SOLD 1`,
+final count and next-seller reset with an empty console-error list. Twist ids
+are schema-driven rather than hard-coded, so generated programs can use ids
+other than the fixture's `crime`/`ex`.
+
+`PerformanceTelemetry` now consumes coarse output from the deterministic
+Livewire reducer through the existing scripted replay source. In the browser,
+the replay fixture drove voice state, lamp charge and dead-air display. This
+is important architecture evidence — the generated component is not a separate
+hard-coded widget — but it remains scripted replay evidence, not camera or
+SmartSpectra evidence.
+
+Generation plumbing also exists:
+
+- `npm run generate:showrunner` serializes the custom component library and
+  writes `supabase/functions/showrunner/openui.spec.json` plus a Cloud-style
+  OpenUI system prompt, without adding the OpenUI CLI package.
+- The schema constrains string lengths, palette choices and lowercase
+  hyphenated twist ids. `npm run validate:showrunner` validates the fixture
+  with the real OpenUI parser: 9 statements, root `ShowScript`, no errors.
+- `supabase/functions/showrunner` is a server-side streaming proxy to OpenUI
+  Gateway. It verifies the caller's Supabase session, validates brief/chaos,
+  calls a rate-limit RPC, keeps `THESYS_API_KEY` server-side and relays the
+  Responses API event stream.
+- `supabase/migrations/20261211021500_showrunner_generation_events.sql`
+  records rate-limit events with per-user/global ceilings and deliberately
+  does not store party briefs.
+- The browser client parses Responses SSE events, accumulates output text,
+  requires terminal completion and extracts generated twist ids.
+- `npm run evaluate:showrunner -- --count 20` is ready for the real go/no-go
+  generation batch once `THESYS_API_KEY` is configured. Without the key it
+  exits before network use with a clear configuration error.
+
+Verification: `npm test` 32/32 passed; `npm run lint` passed; `npm run build`
+passed; `npm run validate:showrunner` passed; `deno check
+supabase/functions/showrunner/index.ts` passed; the local edge function
+binary answered an unauthenticated request with 401 and OPTIONS with the
+expected CORS headers.
+
+Not yet proven or integrated: no real Gateway generation has run because no
+`THESYS_API_KEY` is configured; the migration/function are not deployed;
+scripts are not persisted to rounds; projector and phones are not yet
+synchronized through Supabase; generated actions do not yet touch the real
+sales ledger; Livewire telemetry in the spike is scripted replay only.

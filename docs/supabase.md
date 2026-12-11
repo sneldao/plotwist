@@ -131,3 +131,33 @@ real pitch deadlines, and does not alter an existing room.
   sessions: lowercase code entry, buy, projector `SOLD 1`, buyer reload with
   receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
   passed. This wasn't a physical phone or a mobile-data test.
+
+## Showrunner generation backend (implemented, not deployed)
+
+Burn the Chat generation adds migration
+`20261211021500_showrunner_generation_events.sql` and Edge Function
+`supabase/functions/showrunner`. The migration is additive and creates only
+rate-limit events; it does not store party briefs. The function verifies the
+caller session itself, calls `pt_showrunner_generation_start`, then proxies a
+streaming OpenAI Responses API request to OpenUI Gateway.
+
+Deployment order matters:
+
+```sh
+supabase db push --remote=<project-ref>
+supabase secrets set THESYS_API_KEY=sk-th-... --remote=<project-ref>
+supabase functions deploy showrunner --use-api --remote=<project-ref>
+```
+
+`THESYS_API_KEY` is a server-only inference key. Never put it in `.env.local`,
+never prefix it with `VITE_`, and never commit it. `OPENUI_MODEL` may
+optionally be set as another function secret; the current default is
+`openai/gpt-5`. `verify_jwt = false` is intentional for this function as with
+`reveal`: Supabase Gateway does not do the only auth check. The function itself
+verifies the bearer token with Supabase Auth before using the OpenUI key, and
+the database RPC applies per-user/global rate ceilings.
+
+As of 2026-12-11 neither the migration nor the function has been deployed, and
+no real Gateway generation has run because no `THESYS_API_KEY` is configured
+in this workspace. The fixture/spec can still be checked locally with
+`npm run generate:showrunner` and `npm run validate:showrunner`.

@@ -3,6 +3,25 @@
 **Sell me this lamp.** One seller has 30 seconds. Everyone else taps **I'd buy it**
 when they're convinced. Watch the first sale land while the seller is still talking.
 
+**Livewire mode** is the in-progress Presage SmartSpectra Round Two direction:
+the consenting seller's live talking and expression signals keep the lamp lit,
+drain it during dead air, and unlock secret selling points. The design,
+privacy contract, validation gates and implementation plan are in
+[docs/LIVEWIRE.md](docs/LIVEWIRE.md). Pulse/HRV displays and AI sales coaching
+are explicitly deferred behind the scope conditions documented there. Classic
+plotwist remains playable without a camera.
+
+**Burn the Chat direction** is the in-progress OpenUI buildathon concept:
+plotwist becomes an AI showrunner whose single generated program drives the
+projector, seller cue, audience twist vote, buyer action and verdict. A local
+renderer spike is available at `?mode=showrunner`; real Gateway generation
+and Supabase room synchronization are still being proven. When Livewire is
+armed, the consenting seller's voice and expression can animate that generated
+interface live. The prize strategy, architecture, implementation evidence,
+milestones and validation gates are in
+[docs/BURN-THE-CHAT.md](docs/BURN-THE-CHAT.md). The camera remains optional:
+neither layer depends on the other.
+
 [**Official London Builder Day entry**](https://supabase.com/builderday/city/london/p/sell-me-this-lamp-by-plotwist)
 
 [Try the solo sample](https://sneldao.github.io/plotwist/) ·
@@ -49,11 +68,23 @@ npm run hooks:install   # point git at .githooks/ (gitleaks + lint pre-commit)
 ## Commands
 
 ```sh
-npm run dev    # vite dev server
-npm run lint   # biome lint over src/
-npm run build  # vite production build
+npm run dev       # vite dev server
+npm run dev:host  # vite plus the Electron Livewire host
+npm run start:host # production build plus the Electron Livewire host
+npm test          # node:test suites, including the Livewire reducer
+npm run lint      # biome lint over src/
+npm run build     # vite production build
+npm run generate:showrunner  # regenerate the OpenUI library spec/prompt
+npm run validate:showrunner  # parse the fixture with the real OpenUI parser
+npm run evaluate:showrunner -- --count 20  # requires local THESYS_API_KEY
 ```
 
 The homepage sample runs locally; its counter never includes real buyers.
 It needs no keys. Live rooms need a Supabase URL and publishable
-key at build time; players join anonymously.
+key at build time; players join anonymously. Livewire also needs a
+SmartSpectra API key entered into the host consent card. For local
+development only it may be supplied as `VITE_SMARTSPECTRA_API_KEY`; because
+Vite embeds `VITE_*` values in the client bundle, never use that variable in a
+public or production build. When running the Electron host from local files,
+set `VITE_PLOTWIST_PUBLIC_URL` at build time so buyer QR codes point at the
+public web deployment rather than `file://`.

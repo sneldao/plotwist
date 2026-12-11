@@ -1,0 +1,24 @@
+# Agent notes
+
+## Verification
+
+- `npm test` — node:test suites
+- `npm run lint` — Biome over `src/`
+- `npm run build` — Vite production build
+- `npm run validate:showrunner` — validates the fixture with the real OpenUI parser
+- `deno check supabase/functions/showrunner/index.ts` — Edge Function typecheck
+
+## Showrunner / OpenUI
+
+- Local spike route: `?mode=showrunner`.
+- After changing `src/showrunner/library.jsx`, run `npm run generate:showrunner` to regenerate `supabase/functions/showrunner/openui.spec.json` and `system-prompt.ts`.
+- `npm run evaluate:showrunner -- --count 20` is the real generation validity/latency gate; it requires a local `THESYS_API_KEY` and must not print or commit that key.
+- `THESYS_API_KEY` is server-only. Never prefix it with `VITE_` or put it in the browser bundle.
+- OpenUI Gateway generation and Supabase room synchronization are not yet proven; keep docs precise about fixture/replay versus real evidence.
+
+## Livewire / SmartSpectra
+
+- Livewire is optional performance instrumentation, not a medical/vitals dashboard.
+- Talking and expression are the core signals. Pulse is only delayed experimental garnish; breathing/HRV do not fit the 30-second pitch.
+- Never infer or display stress, nervousness, honesty, attraction or health.
+- `npm run dev:host` starts Vite plus the Electron host; `npm run start:host` builds and starts the production Electron host.
