@@ -1,5 +1,8 @@
 # plotwist — room playtest runbook
 
+For the mystery-item and buyer-reveal rehearsal, see [the twist playtest](PLOT-TWIST.md#what-to-watch).
+[Open the public rehearsal](https://sneldao.github.io/plotwist/?mode=sell&rehearse=1).
+
 ## Sell me this lamp: the two-minute check
 
 Open the [sales projector](https://sneldao.github.io/plotwist/?mode=sell&host=1).

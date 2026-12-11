@@ -11,6 +11,10 @@ privacy contract, validation gates and implementation plan are in
 are explicitly deferred behind the scope conditions documented there. Classic
 plotwist remains playable without a camera.
 
+[Try the single-device mystery-item rehearsal](https://sneldao.github.io/plotwist/?mode=sell&rehearse=1).
+It is separate from OpenUI Showrunner twist voting and has no backend or
+multiplayer state. See [the playtest plan](docs/PLOT-TWIST.md).
+
 **Burn the Chat direction** is the in-progress OpenUI buildathon concept:
 plotwist becomes an AI showrunner whose single generated program drives the
 projector, seller cue, audience twist vote, buyer action and verdict. The
