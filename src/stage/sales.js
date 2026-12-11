@@ -1,5 +1,6 @@
 import { renderJoinQr } from "../remote/qr.js";
 import { createStudioAudio } from "./sales-audio.js";
+import { mountLivewirePanel } from "../livewire/panel.js";
 import lampUrl from "./morning-lamp.svg";
 import "./sales.css";
 
@@ -102,12 +103,36 @@ export function mountSalesStage(root, show) {
 
 	root.appendChild(el);
 
+	function renderLivewireEffect(state) {
+		const active = state.running === true;
+		el.classList.toggle("pt-sales--livewire", active);
+		el.classList.toggle("pt-sales--deadair", active && state.deadAir === true);
+		el.classList.toggle("pt-sales--bright", active && state.brightIdeaUnlocked === true);
+		if (!active) {
+			el.style.removeProperty("--lamp-brightness");
+			el.style.removeProperty("--lamp-saturate");
+			el.style.removeProperty("--lamp-glow-opacity");
+			return;
+		}
+		const power = Math.min(1, Math.max(0, state.warmth / 100));
+		const brightness = state.deadAir ? 0.58 : 0.68 + power * 0.48;
+		const saturate = state.deadAir ? 0.55 : 0.72 + power * 0.35;
+		const glow = state.deadAir ? 0.05 : 0.1 + power * 0.65;
+		el.style.setProperty("--lamp-brightness", brightness.toFixed(3));
+		el.style.setProperty("--lamp-saturate", saturate.toFixed(3));
+		el.style.setProperty("--lamp-glow-opacity", glow.toFixed(3));
+	}
+
+	const livewire = mountLivewirePanel({ onState: renderLivewireEffect });
+	el.querySelector(".pt-sales__buy").append(livewire.element);
+
 	let disposed = false;
 	let lastQrKey = "";
 	let qrCleanup = null;
 	let lastImg = "";
 	let imgBroken = "";
 	let lastPitchId = "";
+	let lastSellerKey = null;
 	let soldBaseline = null; // null = unobserved; 0 = seen zero (a sale may celebrate); 1 = joined mid-pitch
 	let celebrated = false;
 	let lastSold = null;
@@ -132,6 +157,10 @@ export function mountSalesStage(root, show) {
 
 	function pitchKey(snap) {
 		return snap?.pitchId != null ? String(snap.pitchId) : "";
+	}
+
+	function sellerKey(snap) {
+		return snap?.pitchNumber != null ? `seller:${snap.pitchNumber}` : pitchKey(snap);
 	}
 
 	function nowFor(snap) {
@@ -322,7 +351,10 @@ export function mountSalesStage(root, show) {
 			soundPending = false;
 		}
 		const pitch = pitchKey(snap);
-		if (pitch !== lastPitchId) {
+		const seller = sellerKey(snap);
+		const sellerAdvanced = lastSellerKey !== null && seller !== lastSellerKey;
+		lastSellerKey = seller;
+		if (pitch !== lastPitchId || sellerAdvanced) {
 			lastPitchId = pitch;
 			soldBaseline = null;
 			celebrated = false;
@@ -331,6 +363,8 @@ export function mountSalesStage(root, show) {
 			ui.sold.classList.remove("pt-sales__sold--settle");
 			ui.stamp.hidden = true;
 			errorContext = null;
+			livewire.reset();
+			if (sellerAdvanced) livewire.stop().catch(() => {});
 		}
 
 		const eff = effectivePhase(snap);
@@ -341,8 +375,10 @@ export function mountSalesStage(root, show) {
 		// while the board is live — never on mount, polling, or a catch-up
 		// render after the tab was hidden.
 		if (!fromResync && snap?.isHost === true && document.visibilityState !== "hidden") {
-			if (lastCueEff === "ready" && eff === "live") audio.play("open");
-			else if (lastCueEff === "live" && eff === "closed") audio.play("close");
+			if (lastCueEff === "ready" && eff === "live") {
+				livewire.reset();
+				audio.play("open");
+			} else if (lastCueEff === "live" && eff === "closed") audio.play("close");
 		}
 		lastCueEff = eff;
 
@@ -370,6 +406,7 @@ export function mountSalesStage(root, show) {
 		el.dataset.phase = eff;
 		const cue = phaseCue(eff);
 		if (ui.cue.textContent !== cue) ui.cue.textContent = cue;
+		livewire.setScoringActive(eff === "live");
 		paintControls();
 		syncSoundControl();
 
@@ -409,6 +446,7 @@ export function mountSalesStage(root, show) {
 		window.removeEventListener("pageshow", resync);
 		if (typeof unsub === "function") unsub();
 		if (qrCleanup) qrCleanup();
+		livewire.dispose();
 		el.remove();
 	};
 }

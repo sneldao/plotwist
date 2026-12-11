@@ -246,10 +246,13 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 }
 
 function makeJoinUrl(code) {
-	const join = new URL(
-		globalThis.location?.pathname ?? "/",
-		globalThis.location?.origin ?? "http://localhost",
-	);
+	const configured = import.meta.env?.VITE_PLOTWIST_PUBLIC_URL;
+	const join = configured
+		? new URL(configured)
+		: new URL(
+			globalThis.location?.pathname ?? "/",
+			globalThis.location?.origin ?? "http://localhost",
+		);
 	join.search = `?mode=sell&room=${code}`;
 	return join.toString();
 }

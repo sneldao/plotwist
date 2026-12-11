@@ -1,0 +1,245 @@
+.pt-livewire,
+.pt-livewire *,
+.pt-livewire *::before,
+.pt-livewire *::after {
+	box-sizing: border-box;
+}
+
+.pt-livewire {
+	border: 4px solid var(--ink);
+	background: var(--cream);
+	padding: clamp(10px, 1.5vw, 18px);
+	display: grid;
+	gap: 12px;
+}
+
+.pt-livewire__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.pt-livewire__eyebrow {
+	display: block;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.28em;
+	color: var(--cobalt);
+}
+
+.pt-livewire__head h2 {
+	margin: 0;
+	font-size: clamp(20px, 2.1vw, 30px);
+	line-height: 1;
+}
+
+.pt-livewire__signal {
+	border: 2px solid var(--ink);
+	padding: 4px 9px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.pt-livewire[data-signal="ok"] .pt-livewire__signal,
+.pt-livewire[data-mode="replay"] .pt-livewire__signal {
+	background: var(--orange);
+	color: var(--cream);
+}
+
+.pt-livewire__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 16px;
+}
+
+.pt-livewire__meter-labels {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: clamp(12px, 1.2vw, 16px);
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.pt-livewire__meter {
+	height: 22px;
+	border: 3px solid var(--ink);
+	background: #e5d7ba;
+	overflow: hidden;
+}
+
+.pt-livewire__meter span {
+	display: block;
+	height: 100%;
+	width: 0;
+	background: linear-gradient(90deg, #a94420, var(--orange), #f4bd45);
+	transition: width 180ms linear;
+}
+
+.pt-livewire__hint {
+	margin: 6px 0 0;
+	font-size: clamp(12px, 1.2vw, 15px);
+	line-height: 1.35;
+	color: #514233;
+}
+
+.pt-livewire__preview {
+	width: 148px;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border: 3px solid var(--ink);
+	background: #111;
+	transform: scaleX(-1);
+}
+
+.pt-livewire__cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.pt-livewire__card,
+.pt-livewire__bright {
+	border: 3px solid var(--ink);
+	background: #fff5dc;
+	padding: 8px 10px;
+	max-width: 320px;
+}
+
+.pt-livewire__card span {
+	display: block;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.2em;
+	color: var(--cobalt);
+}
+
+
+.pt-livewire__card ul {
+	margin: 4px 0 0;
+	padding-left: 18px;
+}
+
+.pt-livewire__card li {
+	font-size: clamp(13px, 1.2vw, 16px);
+	font-weight: 700;
+	line-height: 1.16;
+}
+
+.pt-livewire__card li + li {
+	margin-top: 3px;
+}
+
+.pt-livewire__card .pt-livewire__next {
+	opacity: 0.58;
+	list-style: none;
+	margin-left: -18px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.pt-livewire__card b {
+	display: block;
+	margin-top: 3px;
+	font-size: clamp(14px, 1.3vw, 18px);
+	line-height: 1.15;
+}
+
+.pt-livewire__card--locked {
+	border-style: dashed;
+	opacity: 0.62;
+}
+
+.pt-livewire__bright {
+	background: var(--orange);
+	font-weight: 900;
+	letter-spacing: 0.08em;
+}
+
+.pt-livewire__controls,
+.pt-livewire__consent-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.pt-livewire button {
+	border: 3px solid var(--ink);
+	background: var(--paper);
+	color: var(--ink);
+	padding: 8px 12px;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.pt-livewire button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.pt-livewire button:hover:not(:disabled) {
+	background: var(--orange);
+}
+
+.pt-livewire__consent {
+	border: 3px solid var(--cobalt);
+	background: #fff8e8;
+	padding: 12px;
+	display: grid;
+	gap: 10px;
+	max-width: 760px;
+}
+
+.pt-livewire__consent[hidden] {
+	display: none;
+}
+
+.pt-livewire__consent p {
+	margin: 0;
+	line-height: 1.4;
+}
+
+.pt-livewire__consent label {
+	display: grid;
+	gap: 4px;
+	font-weight: 700;
+}
+
+.pt-livewire__key {
+	max-width: 420px;
+	border: 2px solid var(--ink);
+	padding: 8px;
+	font: inherit;
+}
+
+@media (max-width: 760px) {
+	.pt-livewire__body {
+		grid-template-columns: 1fr;
+	}
+	.pt-livewire__preview {
+		width: 100%;
+		max-width: 220px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pt-livewire__meter span {
+		transition: none;
+	}
+}
+
+
+.pt-sales__buy .pt-livewire__card li {
+	font-size: 12px;
+}
