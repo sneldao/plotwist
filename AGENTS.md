@@ -22,3 +22,11 @@
 - Talking and expression are the core signals. Pulse is only delayed experimental garnish; breathing/HRV do not fit the 30-second pitch.
 - Never infer or display stress, nervousness, honesty, attraction or health.
 - `npm run dev:host` starts Vite plus the Electron host; `npm run start:host` builds and starts the production Electron host.
+
+## GitHub push
+
+The active keychain account may be `udirobert`, which cannot push to `sneldao/plotwist`. Use the existing `sneldao` GitHub CLI credential per command without changing git config:
+
+```sh
+git -c credential.helper= -c credential.helper='!f() { echo username=sneldao; echo "password=$(gh auth token --user sneldao)"; }; f' push origin main
+```
