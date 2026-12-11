@@ -502,3 +502,27 @@ Not yet proven or integrated: no real Gateway generation has run because no
 scripts are not persisted to rounds; projector and phones are not yet
 synchronized through Supabase; generated actions do not yet touch the real
 sales ledger; Livewire telemetry in the spike is scripted replay only.
+
+## 2026-12-11 — public deployment proof and generation-key blocker
+
+The GitHub Pages deployment at `https://sneldao.github.io/plotwist/` now serves
+the pushed showrunner spike. Browser verification on the public URL covered the
+fixture role surfaces, twist selection, pitch start, timed twist reveal, one
+buy, `SOLD 1`, the final count, next-seller reset and scripted Livewire replay
+telemetry (`Voice live`, rising lamp charge). Browser console/error capture was
+empty. This remains fixture plus scripted-replay evidence, not generated or
+camera evidence.
+
+The classic sales game was also verified on the public deployment with two
+isolated browser sessions: a host-created room, a buyer joined through the
+public room URL, the host started the pitch, the buyer tapped once, and the
+host updated to `SOLD 1` with no browser errors.
+
+The showrunner Supabase backend is now deployed: migration
+`20261211021500_showrunner_generation_events` is present in the hosted project
+and the `showrunner` Edge Function is active. Deployment probes return 401 for
+an unauthenticated POST and 200 for OPTIONS with the expected CORS headers.
+The remaining generation blocker is exactly `THESYS_API_KEY`: it is not set as
+a function secret, so an authenticated browser generation currently fails
+cleanly with `Function configuration missing` before rate-limiting or calling
+OpenUI. No real Gateway generation has run yet.

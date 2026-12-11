@@ -360,7 +360,12 @@ Implemented and verified locally:
   abuse-oriented per-user/global rate-limit hooks and no browser exposure of
   `THESYS_API_KEY`. `deno check` passes.
 - `supabase/migrations/20261211021500_showrunner_generation_events.sql`
-  defines rate-limit events without storing party briefs.
+  defines rate-limit events without storing party briefs. The migration is
+  pushed to the hosted project and the `showrunner` Edge Function is active.
+- The public GitHub Pages deployment renders the fixture showrunner. Browser
+  verification covered twist voting, timed reveal, one buy, `SOLD 1`, final
+  count, next-seller reset and scripted Livewire replay telemetry with no
+  browser errors.
 - The browser generation client parses Responses API SSE events, including
   split event chunks, accumulates `response.output_text.delta`, requires a
   terminal event and extracts generated twist ids.
@@ -371,8 +376,7 @@ Implemented and verified locally:
 Not yet proven:
 
 - no real OpenUI Gateway generation has been run because no `THESYS_API_KEY`
-  is configured here;
-- the Edge Function and rate-limit migration have not been deployed;
+  is configured;
 - generated scripts are not yet persisted to rounds;
 - projector/phones are not yet synchronized through Supabase room state;
 - action wiring is proven only against the local spike store, not the real
@@ -410,10 +414,10 @@ blocking dependency for the core entry.
    mounted inside plotwist, a fixture `ShowScript` renders role-aware
    projector/phone/seller/host output, and generated actions drive the local
    spike store.
-2. **Generation loop — plumbing done, model proof pending:** the Supabase
-   Edge Function proxy, serialized component spec, SSE client and evaluation
-   harness exist. Next: configure `THESYS_API_KEY`, deploy the migration and
-   function, then evaluate 20 real generations for latency and validity.
+2. **Generation loop — deployed plumbing, model proof pending:** the Supabase
+   migration and Edge Function proxy are deployed, and the serialized component
+   spec, SSE client and evaluation harness exist. Next: configure
+   `THESYS_API_KEY`, then evaluate 20 real generations for latency and validity.
 3. **Room integration — not started:** persist scripts per round, wire
    generated actions to real state, and preserve deadline/purchase guarantees.
 4. **Complete loop:** ready → twist vote → pitch → twist reveal → buy →

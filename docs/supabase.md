@@ -132,7 +132,7 @@ real pitch deadlines, and does not alter an existing room.
   receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
   passed. This wasn't a physical phone or a mobile-data test.
 
-## Showrunner generation backend (implemented, not deployed)
+## Showrunner generation backend (deployed; OpenUI key pending)
 
 Burn the Chat generation adds migration
 `20261211021500_showrunner_generation_events.sql` and Edge Function
@@ -157,7 +157,12 @@ optionally be set as another function secret; the current default is
 verifies the bearer token with Supabase Auth before using the OpenUI key, and
 the database RPC applies per-user/global rate ceilings.
 
-As of 2026-12-11 neither the migration nor the function has been deployed, and
-no real Gateway generation has run because no `THESYS_API_KEY` is configured
-in this workspace. The fixture/spec can still be checked locally with
-`npm run generate:showrunner` and `npm run validate:showrunner`.
+As of 2026-12-11 the migration has been pushed to the hosted plotwist project
+and the `showrunner` Edge Function is deployed/active. Deployment verification:
+an unauthenticated POST returns 401 and OPTIONS returns 200 with the expected
+CORS headers. No real Gateway generation has run because `THESYS_API_KEY` is
+still not configured. With a valid anonymous caller but no key, the function
+currently returns `Function configuration missing` before rate-limiting or
+calling OpenUI; that is the correct failure mode but not generation evidence.
+After adding the secret, verify with `npm run evaluate:showrunner -- --count 20`
+locally and one browser generation against the deployed function.
