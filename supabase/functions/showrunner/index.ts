@@ -1,5 +1,5 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { SHOWRUNNER_SYSTEM_PROMPT } from "./system-prompt.ts";
+import { SHOWRUNNER_CLOUD_SYSTEM_PROMPT, SHOWRUNNER_SYSTEM_PROMPT } from "./system-prompt.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +7,36 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Expose-Headers": "x-showrunner-generation",
 };
+
+function inferenceConfig() {
+  const nebiusKey = Deno.env.get("NEBIUS_API_KEY");
+  if (nebiusKey) {
+    const baseUrl = (Deno.env.get("NEBIUS_BASE_URL") ?? "https://api.tokenfactory.nebius.com/v1").replace(/\/$/, "");
+    return {
+      name: "Nebius Token Factory",
+      key: nebiusKey,
+      url: `${baseUrl}/responses`,
+      model: Deno.env.get("NEBIUS_MODEL") ?? "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+      cloud: false,
+      extra: {
+        max_output_tokens: Number(Deno.env.get("NEBIUS_MAX_OUTPUT_TOKENS") ?? "4096"),
+        reasoning: { effort: Deno.env.get("NEBIUS_REASONING_EFFORT") ?? "none" },
+        chat_template_kwargs: { thinking: false },
+      },
+    };
+  }
+
+  const thesysKey = Deno.env.get("THESYS_API_KEY");
+  if (!thesysKey) return null;
+  return {
+    name: "OpenUI Gateway",
+    key: thesysKey,
+    url: "https://api.thesys.dev/v1/responses",
+    model: Deno.env.get("OPENUI_MODEL") ?? "openai/gpt-5",
+    cloud: true,
+    extra: {},
+  };
+}
 
 function jsonResponse(message: string, status: number, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify({ error: message }), {
@@ -36,8 +66,8 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const thesysKey = Deno.env.get("THESYS_API_KEY");
-  if (!supabaseUrl || !supabaseAnonKey || !thesysKey) return jsonResponse("Function configuration missing", 500);
+  const inference = inferenceConfig();
+  if (!supabaseUrl || !supabaseAnonKey || !inference) return jsonResponse("Function configuration missing", 500);
 
   const token = authorization.slice("Bearer ".length);
   const authClient = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
@@ -58,29 +88,30 @@ Deno.serve(async (request) => {
 
   const upstreamAbort = new AbortController();
   request.signal.addEventListener("abort", () => upstreamAbort.abort(), { once: true });
-  const upstream = await fetch("https://api.thesys.dev/v1/responses", {
+  const upstream = await fetch(inference.url, {
     method: "POST",
     headers: {
-      authorization: `Bearer ${thesysKey}`,
+      authorization: `Bearer ${inference.key}`,
       "content-type": "application/json",
       accept: "text/event-stream",
     },
     body: JSON.stringify({
-      model: Deno.env.get("OPENUI_MODEL") ?? "openai/gpt-5",
+      model: inference.model,
       input: `Host brief: ${brief}\nChaos level: ${chaos}/10\nGenerate one ShowScript now.`,
-      instructions: SHOWRUNNER_SYSTEM_PROMPT,
+      instructions: inference.cloud ? SHOWRUNNER_CLOUD_SYSTEM_PROMPT : SHOWRUNNER_SYSTEM_PROMPT,
       stream: true,
       store: false,
+      ...inference.extra,
     }),
     signal: upstreamAbort.signal,
   }).catch((error) => error instanceof Error ? error : new Error(String(error)));
 
   if (upstream instanceof Error) {
-    return jsonResponse(upstream.name === "AbortError" ? "Generation cancelled" : "OpenUI Gateway unreachable", upstream.name === "AbortError" ? 499 : 502);
+    return jsonResponse(upstream.name === "AbortError" ? "Generation cancelled" : `${inference.name} unreachable`, upstream.name === "AbortError" ? 499 : 502);
   }
   if (!upstream.ok) {
     await upstream.body?.cancel();
-    return jsonResponse(`OpenUI Gateway rejected generation (${upstream.status})`, 502);
+    return jsonResponse(`${inference.name} rejected generation (${upstream.status})`, 502);
   }
 
   return new Response(upstream.body, {

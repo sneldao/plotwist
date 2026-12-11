@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { createParser, generateSystemPrompt } from "@openuidev/lang-core";
+import { generateSystemPrompt } from "@openuidev/lang-core";
 import { createServer } from "vite";
 import { parseResponsesEvents } from "../src/showrunner/gateway-client.js";
 import { SHOWRUNNER_GENERATION_INSTRUCTIONS } from "../src/showrunner/generation-instructions.js";
@@ -36,10 +36,27 @@ function optionValue(name, fallback) {
 
 const count = Math.max(1, Math.min(DEFAULT_BRIEFS.length, Number(optionValue("--count", "20")) || 20));
 const outDir = optionValue("--out", "/tmp/plotwist-showrunner-eval");
-const model = process.env.OPENUI_MODEL ?? "openai/gpt-5";
-const apiKey = process.env.THESYS_API_KEY;
-if (!apiKey) {
-	console.error("THESYS_API_KEY is required. The key stays local and is never printed.");
+const inference = process.env.NEBIUS_API_KEY
+	? {
+			name: "Nebius Token Factory",
+			apiKey: process.env.NEBIUS_API_KEY,
+			url: `${(process.env.NEBIUS_BASE_URL ?? "https://api.tokenfactory.nebius.com/v1").replace(/\/$/, "")}/responses`,
+			model: process.env.NEBIUS_MODEL ?? "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+			extra: {
+				max_output_tokens: Number(process.env.NEBIUS_MAX_OUTPUT_TOKENS ?? "4096"),
+				reasoning: { effort: process.env.NEBIUS_REASONING_EFFORT ?? "none" },
+				chat_template_kwargs: { thinking: false },
+			},
+		}
+	: {
+			name: "OpenUI Gateway",
+			apiKey: process.env.THESYS_API_KEY,
+			url: "https://api.thesys.dev/v1/responses",
+			model: process.env.OPENUI_MODEL ?? "openai/gpt-5",
+			extra: {},
+		};
+if (!inference.apiKey) {
+	console.error("NEBIUS_API_KEY or THESYS_API_KEY is required. Keys stay local and are never printed.");
 	process.exit(2);
 }
 
@@ -52,22 +69,23 @@ const server = await createServer({
 async function generateOne({ brief, chaos, instructions }) {
 	const started = performance.now();
 	let firstDeltaMs = null;
-	const response = await fetch("https://api.thesys.dev/v1/responses", {
+	const response = await fetch(inference.url, {
 		method: "POST",
 		headers: {
-			authorization: `Bearer ${apiKey}`,
+			authorization: `Bearer ${inference.apiKey}`,
 			"content-type": "application/json",
 			accept: "text/event-stream",
 		},
 		body: JSON.stringify({
-			model,
+			model: inference.model,
 			input: `Host brief: ${brief}\nChaos level: ${chaos}/10\nGenerate one ShowScript now.`,
 			instructions,
 			stream: true,
 			store: false,
+			...inference.extra,
 		}),
 	});
-	if (!response.ok) throw new Error(`Gateway rejected generation (${response.status})`);
+	if (!response.ok) throw new Error(`${inference.name} rejected generation (${response.status})`);
 	let output = "";
 	let terminal = false;
 	for await (const event of parseResponsesEvents(response.body)) {
@@ -94,11 +112,14 @@ try {
 	const { showrunnerLibrary } = await server.ssrLoadModule("/src/showrunner/library.jsx");
 	const spec = showrunnerLibrary.toSpec();
 	const instructions = generateSystemPrompt({
-		cloud: true,
+		cloud: inference.name === "OpenUI Gateway",
 		library: spec,
 		instructions: SHOWRUNNER_GENERATION_INSTRUCTIONS,
+		promptOptions: {
+			additionalRules: SHOWRUNNER_GENERATION_INSTRUCTIONS.split("\n").filter(Boolean),
+		},
 	});
-	const parser = createParser(showrunnerLibrary.toJSONSchema());
+	const { inspectShowrunnerProgram } = await server.ssrLoadModule("/src/showrunner/validate.js");
 	await mkdir(outDir, { recursive: true });
 	const rows = [];
 
@@ -107,15 +128,13 @@ try {
 		const row = { index: index + 1, brief, chaos, valid: false };
 		try {
 			const generated = await generateOne({ brief, chaos, instructions });
-			const result = parser.parse(generated.text);
+			const inspection = inspectShowrunnerProgram(generated.text);
 			row.firstDeltaMs = Math.round(generated.firstDeltaMs ?? generated.totalMs);
 			row.totalMs = Math.round(generated.totalMs);
 			row.characters = generated.text.length;
-			row.statements = result.meta.statementCount;
-			row.valid = Boolean(result.root) && !result.meta.incomplete && result.meta.errors.length === 0 && result.meta.unresolved.length === 0 && result.meta.orphaned.length === 0;
-			row.errors = result.meta.errors.map((error) => `${error.code} ${error.path || ""}: ${error.message}`);
-			row.errors.push(...result.meta.unresolved.map((name) => `unresolved reference: ${name}`));
-			row.errors.push(...result.meta.orphaned.map((name) => `orphaned statement: ${name}`));
+			row.statements = inspection.result.meta.statementCount;
+			row.valid = inspection.errors.length === 0;
+			row.errors = inspection.errors;
 			const file = join(outDir, `${String(index + 1).padStart(2, "0")}.openui`);
 			await writeFile(file, `${generated.text}\n`);
 			row.file = file;
@@ -126,7 +145,7 @@ try {
 		console.log(`${row.valid ? "valid" : "invalid"} ${index + 1}/${count}: ${row.totalMs ?? "?"}ms total, first delta ${row.firstDeltaMs ?? "?"}ms${row.error ? ` — ${row.error}` : ""}`);
 	}
 
-	await writeFile(join(outDir, "summary.json"), `${JSON.stringify({ model, generatedAt: new Date().toISOString(), rows }, null, 2)}\n`);
+	await writeFile(join(outDir, "summary.json"), `${JSON.stringify({ provider: inference.name, model: inference.model, generatedAt: new Date().toISOString(), rows }, null, 2)}\n`);
 	const validCount = rows.filter((row) => row.valid).length;
 	console.log(`Showrunner evaluation: ${validCount}/${rows.length} valid. Summary: ${join(outDir, "summary.json")}`);
 	if (validCount < Math.ceil(rows.length * 0.9)) process.exitCode = 1;

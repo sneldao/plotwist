@@ -84,7 +84,7 @@ const TwistOption = defineComponent({
 		id: z.string().regex(/^[a-z0-9-]{2,24}$/),
 		label: z.string().min(3).max(64),
 		sellerCue: z.string().min(3).max(140),
-		select: action().optional(),
+		select: action(),
 	}),
 	component: ({ props }) => {
 		const role = useRole();
@@ -228,7 +228,7 @@ const AudienceScene = defineComponent({
 		twistB: TwistOption.ref,
 		buyerActionLabel: z.string().min(2).max(32),
 		buyerConfirmation: z.string().min(2).max(64),
-		buy: action().optional(),
+		buy: action(),
 	}),
 	component: ({ props, renderNode }) => {
 		const role = useRole();
@@ -277,9 +277,9 @@ const ControlRoom = defineComponent({
 	description: "Host controls generated as part of the show program.",
 	props: z.object({
 		startLabel: z.string().min(2).max(32),
-		start: action().optional(),
+		start: action(),
 		nextLabel: z.string().min(2).max(32),
-		next: action().optional(),
+		next: action(),
 	}),
 	component: ({ props }) => {
 		const role = useRole();

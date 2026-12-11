@@ -1,11 +1,12 @@
 # Burn the Chat — AI showrunner direction
 
-**Status: local renderer spike and generation plumbing implemented; real
-Gateway generation and room integration are not yet proven.** This document is
-the design, architecture, prize strategy and evidence contract for adapting
-plotwist for the [Burn the Chat](https://www.burnthechat.com/) OpenUI
-buildathon. Do not describe the deployed showrunner as working until the
-validation gates below have real evidence.
+**Status: deployed single-device generation proof achieved; synchronized
+room integration is not yet built.** This document is the design,
+architecture, prize strategy and evidence contract for adapting plotwist for
+the [Burn the Chat](https://www.burnthechat.com/) OpenUI buildathon. Real
+OpenUI Lang generation is now proven through the deployed backend, but the
+showrunner link must still be described as a four-panel single-device spike,
+not multiplayer, until the room persistence gates below have evidence.
 
 Entries close **20 December 2026 at 11:59 PM PT**. The primary target is the
 **Wildcard** track, with **Hottest Build** as a separate distribution effort.
@@ -199,7 +200,7 @@ plane rather than rewriting the whole application in React.
 ```text
 host brief
   -> Supabase Edge Function
-  -> OpenUI Gateway stream
+  -> OpenUI Lang inference stream
   -> persisted ShowScript for the round
   -> role-aware OpenUI renderer islands
   -> existing plotwist state/actions/Realtime
@@ -232,16 +233,22 @@ valid, but less distinctive.
 
 ### Server-side generation
 
-The OpenUI Gateway key must stay server-side. A Supabase Edge Function should:
+Inference credentials must stay server-side. A Supabase Edge Function should:
 
 1. authenticate the anonymous host session;
-2. call the OpenUI Gateway;
-3. stream the generation back to the host console;
+2. call the configured OpenAI-compatible Responses provider;
+3. stream the OpenUI Lang generation back to the host console;
 4. persist the final OpenUI source with the round;
 5. ensure late joiners render the same stored program rather than triggering
    fresh inference.
 
-Do not expose the Gateway key in the static frontend.
+The deployed provider is Nebius Token Factory because OpenUI Cloud BYOK does
+not support custom OpenAI-compatible base URLs. Nebius therefore supplies the
+model inference, while OpenUI supplies the language, component library,
+renderer and validation contract. OpenUI Gateway remains a fallback provider
+when only `THESYS_API_KEY` is configured, but direct Nebius inference does not
+receive Gateway correction. Do not expose either inference key in the static
+frontend.
 
 ### Latency strategy
 
@@ -255,7 +262,7 @@ Do not make a live room wait for inference at a tense moment.
 
 ### Safety and reliability
 
-- Constrain output with the component schema and Gateway validation.
+- Constrain output with the component schema, the real OpenUI parser and strict game-contract validation; use Gateway correction only when the Gateway fallback is active.
 - Keep generated content PG-13 and suitable for a workplace party.
 - Avoid real people, real brands, medical claims and dangerous instructions.
 - Let the host regenerate or reject a script before it reaches the room.
@@ -330,63 +337,70 @@ Candidate post copy:
 
 ## Implementation evidence — 2026-12-11
 
-Implemented and verified locally:
+Implemented and verified:
 
 - `?mode=showrunner` mounts the official `@openuidev/react-lang` renderer as
   React islands inside the existing vanilla Vite app.
-- One hard-coded `ShowScript` renders through custom OpenUI components as four
+- One `ShowScript` renders through custom OpenUI components as four
   role-aware surfaces: projector, audience phone, seller cue and host console.
   Audience phones do not render private seller cues; the host console can
   inspect all sections.
 - Generated `@VoteTwist`, `@StartPitch`, `@BuyIn` and `@NextSeller` actions
-  mutate one shared local store. Browser verification covered twist choice,
-  pitch start, timed twist reveal, one generated buy action, `SOLD 1` and the
-  final count.
-- Twist ids are no longer hard-coded in the store; generated programs can use
-  schema-valid ids such as `mirror-oracle` and `tiny-crime`.
+  mutate one shared spike store. Browser verification covered twist choice,
+  pitch start, timed twist reveal, one generated buy action, `SOLD 1`, final
+  count and next-seller reset.
+- Twist ids are schema-driven rather than hard-coded, so generated programs
+  can use their own lowercase hyphenated ids.
 - `PerformanceTelemetry` is wired to the deterministic Livewire reducer
   through the scripted replay source. Browser verification showed replay input
   changing voice state, lamp charge and dead-air display. This is reducer and
   replay evidence, not camera evidence.
-- The component schema now constraining generation includes string lengths,
-  palette choices and lowercase hyphenated twist ids.
 - `npm run generate:showrunner` serializes the custom library into
-  `supabase/functions/showrunner/openui.spec.json` and a Cloud-style OpenUI
-  system prompt without adding the OpenUI CLI dependency.
-- `npm run validate:showrunner` parses the fixture with the real OpenUI parser:
-  currently valid, 9 statements, root `ShowScript`.
-- `supabase/functions/showrunner` implements a server-side OpenUI Gateway
-  streaming proxy with manual Supabase-session verification, brief validation,
-  abuse-oriented per-user/global rate-limit hooks and no browser exposure of
-  `THESYS_API_KEY`. `deno check` passes.
-- `supabase/migrations/20261211021500_showrunner_generation_events.sql`
-  defines rate-limit events without storing party briefs. The migration is
-  pushed to the hosted project and the `showrunner` Edge Function is active.
-- The public GitHub Pages deployment renders the fixture showrunner. Browser
-  verification covered twist voting, timed reveal, one buy, `SOLD 1`, final
-  count, next-seller reset and scripted Livewire replay telemetry with no
-  browser errors.
+  `supabase/functions/showrunner/openui.spec.json` and writes two prompts:
+  the compact OpenUI Cloud configuration and a full direct-model OpenUI Lang
+  prompt. The direct prompt is needed because generic OpenAI-compatible
+  models do not know OpenUI Lang merely from the Cloud config marker.
+- `src/showrunner/validate.js` now applies the real OpenUI parser plus the
+  game contract: required action wiring, matching twist ids, distinct twist
+  ids, palette choices and interface length limits. `npm run
+  validate:showrunner` uses the same inspection path as the browser and
+  evaluation harness.
+- `supabase/functions/showrunner` is deployed. It verifies the caller's
+  Supabase session, validates brief/chaos, applies the rate-limit RPC and
+  keeps inference keys server-side. If `NEBIUS_API_KEY` exists it calls
+  Nebius Token Factory directly; otherwise it can fall back to OpenUI Gateway
+  with `THESYS_API_KEY`.
+- OpenUI Cloud BYOK was evaluated and rejected for this key path: it accepts
+  native OpenAI/Anthropic/Google Vertex credentials only and has no custom
+  base URL. Nebius is therefore direct inference, not Gateway BYOK.
 - The browser generation client parses Responses API SSE events, including
   split event chunks, accumulates `response.output_text.delta`, requires a
   terminal event and extracts generated twist ids.
-- Verification on 2026-12-11: `npm test` 32/32 passed; `npm run lint` passed;
-  `npm run build` passed; `npm run validate:showrunner` passed; edge-function
-  typecheck passed.
+
+Real generation evidence:
+
+- Batch command: `npm run evaluate:showrunner -- --count 20 --out /tmp/plotwist-nebius-eval-final`.
+- Result: **20/20 strict-valid generated ShowScripts** through Nebius
+  `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast` with reasoning disabled.
+- Latency: first delta median 255 ms / mean 397 ms / max 2345 ms; total
+  median 1148 ms / mean 1300 ms / max 3162 ms.
+- A real generation on the public GitHub Pages deployment produced **The
+  Hugging Toaster**. The generated twist vote, host start action, timed
+  twist reveal, generated buyer action, `SOLD 1`, final count and next-seller
+  reset all worked with no browser parse/runtime errors.
+- The deployed Edge Function still returns 401 for an unauthenticated POST
+  and 200 for OPTIONS with the expected CORS headers.
 
 Not yet proven:
 
-- no real OpenUI Gateway generation has been run because no `THESYS_API_KEY`
-  is configured;
 - generated scripts are not yet persisted to rounds;
 - projector/phones are not yet synchronized through Supabase room state;
 - action wiring is proven only against the local spike store, not the real
   sales ledger;
 - telemetry is scripted Livewire replay evidence, not live SmartSpectra
-  camera evidence.
-
-The immediate go/no-go proof is now `npm run evaluate:showrunner -- --count 20`
-with a server-side `THESYS_API_KEY`. It writes raw programs and a latency /
-validity summary under `/tmp/plotwist-showrunner-eval` by default.
+  camera evidence;
+- the public showrunner link remains a single-device four-panel proof, not a
+  multiplayer room test.
 
 ## Validation gates
 
@@ -394,7 +408,7 @@ Proceed with the full multi-surface implementation only if these tests pass:
 
 | Gate | Pass target |
 | --- | --- |
-| Generation validity | at least 9 of 10 generations produce a usable script after Gateway validation/correction |
+| Generation validity | at least 9 of 10 generations produce a usable script under the real parser plus strict game-contract validation |
 | Streaming feel | first useful interface appears quickly enough for the demo; full latency hidden by pre-generation |
 | Action wiring | a generated audience button reliably changes real room state |
 | Role rendering | projector and phone render different interfaces from the same stored program |
@@ -414,10 +428,10 @@ blocking dependency for the core entry.
    mounted inside plotwist, a fixture `ShowScript` renders role-aware
    projector/phone/seller/host output, and generated actions drive the local
    spike store.
-2. **Generation loop — deployed plumbing, model proof pending:** the Supabase
-   migration and Edge Function proxy are deployed, and the serialized component
-   spec, SSE client and evaluation harness exist. Next: configure
-   `THESYS_API_KEY`, then evaluate 20 real generations for latency and validity.
+2. **Generation loop — deployed proof done:** the Supabase migration and
+   Edge Function proxy are deployed, Nebius direct inference is configured,
+   20/20 evaluated generations are strict-valid, and one real public browser
+   generation completed the local spike loop.
 3. **Room integration — not started:** persist scripts per round, wire
    generated actions to real state, and preserve deadline/purchase guarantees.
 4. **Complete loop:** ready → twist vote → pitch → twist reveal → buy →

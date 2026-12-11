@@ -14,11 +14,11 @@
       "description": "Private cue card for the human seller."
     },
     "AudienceScene": {
-      "signature": "AudienceScene(twistA: TwistOption, twistB: TwistOption, buyerActionLabel: string, buyerConfirmation: string, buy?: ActionExpression)",
+      "signature": "AudienceScene(twistA: TwistOption, twistB: TwistOption, buyerActionLabel: string, buyerConfirmation: string, buy: ActionExpression)",
       "description": "Audience phone interface: twist vote first, then one buyer action."
     },
     "TwistOption": {
-      "signature": "TwistOption(id: string, label: string, sellerCue: string, select?: ActionExpression)",
+      "signature": "TwistOption(id: string, label: string, sellerCue: string, select: ActionExpression)",
       "description": "One audience-selectable plot twist. Label is public; sellerCue is private."
     },
     "PerformanceTelemetry": {
@@ -26,7 +26,7 @@
       "description": "Coarse seller performance instrumentation supplied locally by Livewire."
     },
     "ControlRoom": {
-      "signature": "ControlRoom(startLabel: string, start?: ActionExpression, nextLabel: string, next?: ActionExpression)",
+      "signature": "ControlRoom(startLabel: string, start: ActionExpression, nextLabel: string, next: ActionExpression)",
       "description": "Host controls generated as part of the show program."
     },
     "VerdictCard": {
@@ -249,7 +249,8 @@
           "twistA",
           "twistB",
           "buyerActionLabel",
-          "buyerConfirmation"
+          "buyerConfirmation",
+          "buy"
         ],
         "additionalProperties": false,
         "description": "Audience phone interface: twist vote first, then one buyer action."
@@ -278,7 +279,8 @@
         "required": [
           "id",
           "label",
-          "sellerCue"
+          "sellerCue",
+          "select"
         ],
         "additionalProperties": false,
         "description": "One audience-selectable plot twist. Label is public; sellerCue is private."
@@ -394,7 +396,9 @@
         },
         "required": [
           "startLabel",
-          "nextLabel"
+          "start",
+          "nextLabel",
+          "next"
         ],
         "additionalProperties": false,
         "description": "Host controls generated as part of the show program."

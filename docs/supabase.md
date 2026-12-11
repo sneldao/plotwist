@@ -132,37 +132,72 @@ real pitch deadlines, and does not alter an existing room.
   receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
   passed. This wasn't a physical phone or a mobile-data test.
 
-## Showrunner generation backend (deployed; OpenUI key pending)
+## Showrunner generation backend (deployed; Nebius generation verified)
 
 Burn the Chat generation adds migration
 `20261211021500_showrunner_generation_events.sql` and Edge Function
 `supabase/functions/showrunner`. The migration is additive and creates only
 rate-limit events; it does not store party briefs. The function verifies the
 caller session itself, calls `pt_showrunner_generation_start`, then proxies a
-streaming OpenAI Responses API request to OpenUI Gateway.
+streaming OpenAI Responses API request to the configured inference provider.
+
+Provider selection is server-side:
+
+1. If `NEBIUS_API_KEY` is present, the function calls Nebius Token Factory's
+   OpenAI-compatible Responses API directly. The deployed default model is
+   `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, with reasoning disabled for
+   low-latency interface generation.
+2. Otherwise, if `THESYS_API_KEY` is present, it falls back to OpenUI Gateway
+   with `OPENUI_MODEL` (default `openai/gpt-5`).
+
+OpenUI Cloud BYOK cannot accept the Nebius key directly: BYOK currently
+supports native OpenAI, Anthropic and Google Vertex credentials only, with no
+custom base URL. Nebius is therefore a direct inference provider here, not a
+Gateway BYOK configuration. The generative-UI layer remains OpenUI: the model
+writes OpenUI Lang against the serialized custom component library, the
+official OpenUI renderer renders it, and `src/showrunner/validate.js` applies
+the local parser plus game-contract checks. The strict contract requires the
+generated `@VoteTwist`, `@BuyIn`, `@StartPitch` and `@NextSeller` wiring,
+matching twist ids and interface length limits. Direct Nebius inference does
+not receive Gateway correction, so those local checks and the batch evaluation
+are the reliability evidence.
 
 Deployment order matters:
 
 ```sh
 supabase db push --remote=<project-ref>
-supabase secrets set THESYS_API_KEY=sk-th-... --remote=<project-ref>
+supabase secrets set --env-file .env.nebius.local \
+  NEBIUS_MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017-fast \
+  NEBIUS_REASONING_EFFORT=none \
+  --remote=<project-ref>
 supabase functions deploy showrunner --use-api --remote=<project-ref>
 ```
 
-`THESYS_API_KEY` is a server-only inference key. Never put it in `.env.local`,
-never prefix it with `VITE_`, and never commit it. `OPENUI_MODEL` may
-optionally be set as another function secret; the current default is
-`openai/gpt-5`. `verify_jwt = false` is intentional for this function as with
-`reveal`: Supabase Gateway does not do the only auth check. The function itself
-verifies the bearer token with Supabase Auth before using the OpenUI key, and
-the database RPC applies per-user/global rate ceilings.
+`.env.nebius.local` is gitignored and contains only the server-only
+`NEBIUS_API_KEY`. Never put inference keys in `.env.local`, never prefix them
+with `VITE_`, and never commit them. `NEBIUS_BASE_URL` and
+`NEBIUS_MAX_OUTPUT_TOKENS` may optionally be set as function secrets if the
+defaults need to change. `THESYS_API_KEY` remains a valid fallback secret, but
+Nebius is preferred whenever both keys exist.
 
-As of 2026-12-11 the migration has been pushed to the hosted plotwist project
-and the `showrunner` Edge Function is deployed/active. Deployment verification:
-an unauthenticated POST returns 401 and OPTIONS returns 200 with the expected
-CORS headers. No real Gateway generation has run because `THESYS_API_KEY` is
-still not configured. With a valid anonymous caller but no key, the function
-currently returns `Function configuration missing` before rate-limiting or
-calling OpenUI; that is the correct failure mode but not generation evidence.
-After adding the secret, verify with `npm run evaluate:showrunner -- --count 20`
-locally and one browser generation against the deployed function.
+As of 2026-12-11 the migration is pushed, the `showrunner` Edge Function is
+deployed/active, and the Nebius secrets are present on the hosted plotwist
+project. Deployment verification: an unauthenticated POST returns 401 and
+OPTIONS returns 200 with the expected CORS headers. A real browser generation
+on the public GitHub Pages showrunner completed and armed a generated
+ShowScript; the generated twist vote, pitch start, timed twist reveal, buy
+action, `SOLD 1`, final count and next-seller reset all worked with no browser
+errors. This is single-device generated-program evidence, not yet synchronized
+multiplayer room evidence.
+
+Batch evaluation on 2026-12-11 used:
+
+```sh
+npm run evaluate:showrunner -- --count 20 --out /tmp/plotwist-nebius-eval-final
+```
+
+Result: **20/20 valid** under the strict parser + game-contract validation.
+First-delta latency: median 255 ms, mean 397 ms, max 2345 ms. Total latency:
+median 1148 ms, mean 1300 ms, max 3162 ms. Raw outputs and the summary were
+written under `/tmp/plotwist-nebius-eval-final` on the development machine;
+they are local evidence artifacts, not committed secrets or fixtures.

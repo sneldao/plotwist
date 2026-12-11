@@ -522,7 +522,66 @@ The showrunner Supabase backend is now deployed: migration
 `20261211021500_showrunner_generation_events` is present in the hosted project
 and the `showrunner` Edge Function is active. Deployment probes return 401 for
 an unauthenticated POST and 200 for OPTIONS with the expected CORS headers.
-The remaining generation blocker is exactly `THESYS_API_KEY`: it is not set as
-a function secret, so an authenticated browser generation currently fails
-cleanly with `Function configuration missing` before rate-limiting or calling
-OpenUI. No real Gateway generation has run yet.
+At that point `THESYS_API_KEY` was not yet set as a function secret, so an
+authenticated browser generation failed cleanly with `Function configuration
+missing` before rate-limiting or calling OpenUI. The key was subsequently
+minted through the OpenUI CLI and set in Supabase, but the next deployed
+attempt failed because `openai/gpt-5` required Gateway credits or a supported
+native BYOK provider. No successful Gateway generation had run.
+
+## 2026-12-11 — Nebius direct generation proof and strict ShowScript contract
+
+OpenUI Cloud BYOK was inspected in the console: it accepts native OpenAI,
+Anthropic and Google Vertex keys only, with no custom OpenAI-compatible base
+URL. A funded Nebius Token Factory key therefore cannot be attached as Gateway
+BYOK. The showrunner backend now treats Nebius as a direct inference provider
+while keeping OpenUI as the generative-UI layer: the model writes OpenUI Lang
+against the custom component library, the official renderer renders it, and
+local validation enforces the game contract. OpenUI Gateway remains a fallback
+when only `THESYS_API_KEY` is configured.
+
+A replacement Nebius key was stored only in gitignored `.env.nebius.local` and
+in hosted Supabase secrets. The deployed Edge Function prefers
+`NEBIUS_API_KEY` when present, uses
+`deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, disables reasoning for latency,
+and otherwise falls back to the existing Thesys key. No inference key was
+committed or placed in a `VITE_` variable.
+
+The first direct generation answered with a JSON object rather than OpenUI
+Lang because the Cloud-style system prompt is a compact configuration marker
+for OpenUI's managed models. `generateSystemPrompt({ cloud: false })` is now
+used for direct providers, and the game instructions are passed through
+`promptOptions.additionalRules` because direct prompts otherwise ignore the
+`instructions` field. Generation actions are now required in the component
+schema rather than optional decoration. `src/showrunner/validate.js` applies
+the real parser plus game-contract checks: required `@VoteTwist`, `@BuyIn`,
+`@StartPitch` and `@NextSeller` steps, matching/distinct twist ids, palette
+choices and interface length limits. It accepts valid direct action steps and
+`Action([...])` wrappers. `npm run validate:showrunner` and the evaluation
+harness use that same inspection path.
+
+Batch evaluation:
+
+```sh
+npm run evaluate:showrunner -- --count 20 --out /tmp/plotwist-nebius-eval-final
+```
+
+Result: **20/20 strict-valid generated ShowScripts**. First-delta latency:
+median 255 ms, mean 397 ms, max 2345 ms. Total latency: median 1148 ms, mean
+1300 ms, max 3162 ms. Generated programs were roughly 1.1-1.3k characters and
+usually nine statements. Raw outputs remained local under `/tmp`.
+
+The hosted function was redeployed after `NEBIUS_API_KEY`, `NEBIUS_MODEL` and
+`NEBIUS_REASONING_EFFORT` were set as Supabase secrets. Deployment probes still
+return 401 for an unauthenticated POST and 200 for OPTIONS with the expected
+CORS headers. A real browser generation on the public GitHub Pages deployment
+then produced **The Hugging Toaster**. In that same public browser session,
+the generated twist vote, host start action, timed twist reveal, generated
+buyer action, `SOLD 1`, final count and next-seller reset all worked. Text
+probes found no parse/runtime error panel and no generation failure message.
+This is real generated-program evidence on one device; it is still not
+synchronized multiplayer evidence.
+
+Verification after the provider/contract work: `npm test` 39/39 passed,
+`npm run lint` passed, `npm run validate:showrunner` passed, `deno check
+supabase/functions/showrunner/index.ts` passed and `npm run build` passed.

@@ -5,16 +5,16 @@
 - `npm test` — node:test suites
 - `npm run lint` — Biome over `src/`
 - `npm run build` — Vite production build
-- `npm run validate:showrunner` — validates the fixture with the real OpenUI parser
+- `npm run validate:showrunner` — validates the fixture with the real OpenUI parser plus game-contract checks
 - `deno check supabase/functions/showrunner/index.ts` — Edge Function typecheck
 
 ## Showrunner / OpenUI
 
 - Local spike route: `?mode=showrunner`.
 - After changing `src/showrunner/library.jsx`, run `npm run generate:showrunner` to regenerate `supabase/functions/showrunner/openui.spec.json` and `system-prompt.ts`.
-- `npm run evaluate:showrunner -- --count 20` is the real generation validity/latency gate; it requires a local `THESYS_API_KEY` and must not print or commit that key.
-- `THESYS_API_KEY` is server-only. Never prefix it with `VITE_` or put it in the browser bundle.
-- OpenUI Gateway generation and Supabase room synchronization are not yet proven; keep docs precise about fixture/replay versus real evidence.
+- `npm run evaluate:showrunner -- --count 20` is the real generation validity/latency gate; it requires a local `NEBIUS_API_KEY` or `THESYS_API_KEY` and must not print or commit either key. Nebius is preferred when both are present.
+- `NEBIUS_API_KEY` and `THESYS_API_KEY` are server-only. Never prefix them with `VITE_` or put them in the browser bundle.
+- Real deployed generation is proven through Nebius Token Factory, but Supabase room synchronization is not; keep docs precise about single-device generated proof versus multiplayer evidence.
 
 ## Livewire / SmartSpectra
 

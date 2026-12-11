@@ -14,8 +14,9 @@ plotwist remains playable without a camera.
 **Burn the Chat direction** is the in-progress OpenUI buildathon concept:
 plotwist becomes an AI showrunner whose single generated program drives the
 projector, seller cue, audience twist vote, buyer action and verdict. A local
-renderer spike is available at `?mode=showrunner`; real Gateway generation
-and Supabase room synchronization are still being proven. When Livewire is
+renderer spike is available at `?mode=showrunner`; deployed real generation
+is now proven through Nebius Token Factory plus OpenUI Lang, while Supabase
+room synchronization is still being built. When Livewire is
 armed, the consenting seller's voice and expression can animate that generated
 interface live. The prize strategy, architecture, implementation evidence,
 milestones and validation gates are in
@@ -75,8 +76,8 @@ npm test          # node:test suites, including the Livewire reducer
 npm run lint      # biome lint over src/
 npm run build     # vite production build
 npm run generate:showrunner  # regenerate the OpenUI library spec/prompt
-npm run validate:showrunner  # parse the fixture with the real OpenUI parser
-npm run evaluate:showrunner -- --count 20  # requires local THESYS_API_KEY
+npm run validate:showrunner  # parse and contract-check the fixture with the real OpenUI parser
+npm run evaluate:showrunner -- --count 20  # requires local NEBIUS_API_KEY or THESYS_API_KEY
 ```
 
 The homepage sample runs locally; its counter never includes real buyers.
