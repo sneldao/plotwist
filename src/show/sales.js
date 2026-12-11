@@ -1,3 +1,5 @@
+import { getSupabaseBrowser } from "./supabase-client.js";
+
 // Sales-mode show adapter (Agent B). Separate pt_sales_* namespace and
 // ledger from the channel game: one receipt per (pitch, buyer), aggregate
 // sold_count advanced atomically, and the database owns membership, host
@@ -17,17 +19,9 @@ const PRODUCT = {
 	imageUrl: images["../stage/morning-lamp.svg"] ?? null,
 };
 
-export async function createSalesShow({ code = null, host = false } = {}) {
+export async function createSalesShow({ code = null, host = false, joinMode = "sell" } = {}) {
 	if (!host && !code) throw new Error("A room code is required");
-	const url = import.meta.env?.VITE_SUPABASE_URL;
-	const key = import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY;
-	if (!url || !key) {
-		throw new Error(
-			"Supabase is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY)",
-		);
-	}
-	const { createClient } = await import("@supabase/supabase-js");
-	const supabase = createClient(url, key);
+	const { client: supabase } = await getSupabaseBrowser();
 
 	const existing = await supabase.auth.getSession();
 	const anon = existing.data.session
@@ -57,7 +51,7 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 		configured: true,
 		mode: "live",
 		roomCode,
-		joinUrl: makeJoinUrl(roomCode),
+		joinUrl: makeJoinUrl(roomCode, joinMode),
 		pitchId: null,
 		pitchNumber: null,
 		phase: "ready",
@@ -67,12 +61,19 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 		boughtByMe: false,
 		isHost: first.isHost,
 		clockOffsetMs: 0,
+		showscript: null,
+		twistIds: [],
+		twistLeader: null,
+		twistWinner: null,
+		twistRevealed: false,
+		myTwistVote: null,
 		error: null,
 	};
 	// Server time minus local time, estimated from each response midpoint.
 	let offset = Date.parse(first.serverNow) - (t0 + firstRtt / 2);
 	let pollTimer = null;
 	let expiryTimer = null;
+	let twistTimer = null;
 	let channel = null;
 	// One in-flight read plus a trailing queued read for Realtime/visibility
 	// bursts; actions run their own post-commit read via readFresh().
@@ -97,6 +98,12 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 		state.boughtByMe = row.boughtByMe === true;
 		state.isHost = row.isHost === true;
 		state.clockOffsetMs = offset;
+		state.showscript = typeof row.showscript === "string" ? row.showscript : null;
+		state.twistIds = Array.isArray(row.twistIds) ? row.twistIds.filter((id) => typeof id === "string") : [];
+		state.twistLeader = typeof row.twistLeader === "string" ? row.twistLeader : null;
+		state.twistWinner = typeof row.twistWinner === "string" ? row.twistWinner : null;
+		state.twistRevealed = row.twistRevealed === true;
+		state.myTwistVote = typeof row.myTwistVote === "string" ? row.myTwistVote : null;
 		// Recompute the deadline locally so a stale response that started
 		// before expiry cannot reopen a pitch we already closed; an already
 		// closed pitch never reopens on the same id, and the server's own
@@ -112,6 +119,23 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 			state.phase = ended ? "closed" : "live";
 		}
 		armExpiry();
+		armTwistRefresh();
+	}
+
+	function armTwistRefresh() {
+		if (twistTimer) {
+			clearTimeout(twistTimer);
+			twistTimer = null;
+		}
+		if (disposed || state.phase !== "live" || state.twistRevealed || !state.endsAt) return;
+		const pitchId = state.pitchId;
+		const revealAt = Date.parse(state.endsAt) - 20_000;
+		const ms = revealAt - (Date.now() + offset);
+		twistTimer = setTimeout(() => {
+			twistTimer = null;
+			if (disposed || state.pitchId !== pitchId) return;
+			void refresh();
+		}, Math.max(25, ms + 25));
 	}
 
 	function armExpiry() {
@@ -198,13 +222,13 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 
 	// Every action re-reads the authoritative state afterwards, even when
 	// the write failed (stale pitch id, lost receipt response).
-	async function act(op) {
+	async function writeRpc(fn, args) {
 		if (!state.pitchId) return fail("No pitch yet");
 		try {
-			await rpc(supabase, "pt_sales_act", {
+			await rpc(supabase, fn, {
 				p_code: roomCode,
 				p_pitch: state.pitchId,
-				p_op: op,
+				...args,
 			});
 		} finally {
 			// Post-commit authoritative read; a read failure must not mask a
@@ -212,6 +236,8 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 			await readFresh();
 		}
 	}
+
+	const act = (op) => writeRpc("pt_sales_act", { p_op: op });
 
 	const show = {
 		configured: true,
@@ -226,6 +252,12 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 		startPitch: () => act("start"),
 		nextSeller: () => act("next"),
 		buy: () => act("buy"),
+		setShowscript: (showscript, twistIds) => writeRpc("pt_sales_set_showscript", {
+			p_showscript: showscript,
+			p_twist_ids: twistIds,
+		}),
+		voteTwist: (twistId) => writeRpc("pt_sales_vote_twist", { p_twist_id: twistId }),
+		refresh,
 		dispose() {
 			disposed = true;
 			listeners.clear();
@@ -234,6 +266,8 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 			pollTimer = null;
 			if (expiryTimer) clearTimeout(expiryTimer);
 			expiryTimer = null;
+			if (twistTimer) clearTimeout(twistTimer);
+			twistTimer = null;
 			if (channel) void supabase.removeChannel(channel);
 			channel = null;
 		},
@@ -245,7 +279,7 @@ export async function createSalesShow({ code = null, host = false } = {}) {
 	return show;
 }
 
-function makeJoinUrl(code) {
+function makeJoinUrl(code, mode = "sell") {
 	const configured = import.meta.env?.VITE_PLOTWIST_PUBLIC_URL;
 	const join = configured
 		? new URL(configured)
@@ -253,7 +287,7 @@ function makeJoinUrl(code) {
 			globalThis.location?.pathname ?? "/",
 			globalThis.location?.origin ?? "http://localhost",
 		);
-	join.search = `?mode=sell&room=${code}`;
+	join.search = `?mode=${mode}&room=${code}`;
 	return join.toString();
 }
 

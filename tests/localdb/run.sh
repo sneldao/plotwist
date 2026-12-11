@@ -18,6 +18,7 @@ output="$(psql -h "$data" -p "$port" -U postgres -d postgres -X -A -v ON_ERROR_S
 	-f "$root/fixture.sql" \
 	-f "$root/../../supabase/migrations/20261210190000_plotwist.sql" \
 	-f "$root/../../supabase/migrations/20261210200300_sales.sql" \
+	-f "$root/../../supabase/migrations/20261211122000_sales_showrunner.sql" \
 	-f "$root/checks.sql" \
 	-f "$root/sales.sql")"
 printf '%s\n' "$output"
@@ -63,7 +64,19 @@ need_re 'CHECK sales outsider write refused: permission denied'
 need 'CHECK sales member start refused: Host only'
 need 'CHECK sales host buy refused: Host cannot buy'
 need 'CHECK sales early buy refused: Pitch is not live'
+need 'CHECK showscript initially absent: true'
+need 'CHECK member set showscript refused: Host only'
+need 'CHECK bad twist ids refused: Bad twist ids'
+need 'CHECK showscript stored: true'
+need 'CHECK outsider twist vote refused: Not a sales room member'
+need 'CHECK unknown twist refused: Unknown twist'
+need 'CHECK m1 twist vote: crime'
+need 'CHECK m2 twist vote: ex'
+need 'CHECK m1 switched twist: ex'
+need 'CHECK reveal before start hidden: false'
 need 'CHECK sales started phase: live'
+need 'CHECK showscript twist revealed: true winner ex'
+need 'CHECK late twist vote refused: Twist is fixed'
 need 'CHECK sales window ~30s: true'
 need 'CHECK sales after m1 buy: 1'
 need 'CHECK sales dup same buyer: 1'
@@ -75,6 +88,7 @@ need 'CHECK sales late buy refused: Pitch is not live'
 need 'CHECK sales count still: 2'
 need 'CHECK sales next number: 2 sold 0 phase ready'
 need 'CHECK sales fresh pitch: true'
+need 'CHECK showscript fresh pitch absent: true'
 need 'CHECK sales stale pitch refused: Pitch has changed'
 need 'CHECK sales third pitch: 3 sold 0'
 need 'CHECK sales members stored: 4'

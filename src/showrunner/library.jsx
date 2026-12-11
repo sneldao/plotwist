@@ -39,7 +39,8 @@ function visibleTo(componentRole, surfaceRole) {
 function secondsLeft(state) {
 	if (state.phase === "ready") return 30;
 	if (!state.endsAt) return null;
-	return Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
+	const serverNow = Date.now() + (Number.isFinite(state.clockOffsetMs) ? state.clockOffsetMs : 0);
+	return Math.max(0, Math.ceil((state.endsAt - serverNow) / 1000));
 }
 
 function telemetryTone(state) {
@@ -91,12 +92,13 @@ const TwistOption = defineComponent({
 		const state = useShowrunnerState();
 		const triggerAction = useTriggerAction();
 		if (!visibleTo("audience", role) || state.twistRevealed || state.phase === "closed") return null;
-		const selected = state.twistWinner === props.id;
+		const selected = state.myTwistVote === props.id || (!state.myTwistVote && state.twistWinner === props.id);
 		return (
 			<button
 				type="button"
 				className={`sr-twist ${selected ? "sr-twist--selected" : ""}`}
 				aria-pressed={selected}
+				disabled={role === "host"}
 				onClick={() => triggerAction(props.label, undefined, props.select)}
 			>
 				<span className="sr-twist__kicker">PLOT TWIST</span>
@@ -261,7 +263,7 @@ const AudienceScene = defineComponent({
 				<button
 					type="button"
 					className="sr-buy"
-					disabled={state.boughtByMe || state.phase !== "live"}
+					disabled={state.boughtByMe || state.phase !== "live" || role === "host"}
 					onClick={() => triggerAction(props.buyerActionLabel, undefined, props.buy)}
 				>
 					{state.boughtByMe ? "LOCKED IN" : props.buyerActionLabel}

@@ -21,6 +21,7 @@ function initialRound(sellerNumber = 1) {
 		endsAt: null,
 		twistWinner: null,
 		twistRevealed: false,
+		myTwistVote: null,
 		soldCount: 0,
 		boughtByMe: false,
 		telemetry: initialTelemetry(),
@@ -138,7 +139,7 @@ export function createShowrunnerStore({
 				setState({ error: "The twist is already fixed" });
 				return Promise.reject(new Error(state.error));
 			}
-			setState({ twistWinner: twistId, error: null });
+			setState({ twistWinner: twistId, myTwistVote: twistId, error: null });
 			return Promise.resolve(snapshot());
 		},
 		buyIn() {
@@ -173,6 +174,18 @@ export function createShowrunnerStore({
 					...patch,
 				},
 			});
+		},
+		armProgram(program, { twistIds: nextTwistIds = null } = {}) {
+			const hasNextIds = Array.isArray(nextTwistIds);
+			const validIds = hasNextIds ? nextTwistIds.filter((id) => /^[a-z0-9-]{2,24}$/.test(id)).slice(0, 2) : [];
+			setState({
+				program,
+				programStatus: "generated",
+				programError: null,
+				twistIds: hasNextIds ? validIds : state.twistIds,
+				fallbackTwistId: hasNextIds ? (validIds[0] ?? null) : state.fallbackTwistId,
+			});
+			return Promise.resolve(snapshot());
 		},
 		setProgram(program, { status = "generated", error = null, twistIds: nextTwistIds = null } = {}) {
 			const hasNextIds = Array.isArray(nextTwistIds);

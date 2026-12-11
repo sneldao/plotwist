@@ -677,3 +677,256 @@
 @keyframes sr-telemetry-in {
 	from { transform: translateY(5px); opacity: 0.4; }
 }
+
+/* Multiplayer room shell */
+
+.sr-entry {
+	display: grid;
+	place-items: center;
+	min-height: 100svh;
+	box-sizing: border-box;
+}
+
+.sr-entry__card {
+	width: min(680px, 100%);
+	border: 4px solid #fff8e8;
+	background: #f6ead0;
+	color: #1d1812;
+	padding: clamp(22px, 5vw, 46px);
+	box-shadow: 10px 10px 0 #e0641f;
+}
+
+.sr-entry__card h1,
+.sr-room__mast h1 {
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(38px, 7vw, 72px);
+	line-height: 0.94;
+	letter-spacing: -0.045em;
+	margin: 10px 0 12px;
+}
+
+.sr-shell .sr-entry__card p {
+	font-size: 17px;
+	line-height: 1.45;
+}
+
+.sr-entry__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 24px 0;
+}
+
+.sr-entry__actions a {
+	border: 3px solid #1d1812;
+	background: #fff8e8;
+	color: #1d1812;
+	padding: 12px 14px;
+	font-weight: 900;
+	text-decoration: none;
+	box-shadow: 4px 4px 0 #2446b8;
+}
+
+.sr-entry__actions .sr-entry__primary {
+	background: #e0641f;
+}
+
+.sr-entry__join {
+	border-top: 3px solid #1d1812;
+	padding-top: 18px;
+}
+
+.sr-entry__join label {
+	display: block;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 900;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	margin-bottom: 7px;
+}
+
+.sr-shell .sr-entry__join > div {
+	display: flex;
+	gap: 8px;
+}
+
+.sr-shell .sr-entry__join input,
+.sr-shell .sr-entry__join button {
+	border: 3px solid #1d1812;
+	padding: 11px;
+	font: inherit;
+	font-weight: 900;
+}
+
+.sr-shell .sr-entry__join input {
+	width: 13ch;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+
+.sr-shell .sr-entry__join button {
+	cursor: pointer;
+	background: #2446b8;
+	color: #fff8e8;
+}
+
+.sr-entry__error {
+	color: #a52d16;
+	font-weight: 800;
+}
+
+.sr-room__mast {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 20px;
+	border: 4px solid #fff8e8;
+	background: #f6ead0;
+	color: #1d1812;
+	padding: clamp(16px, 2.5vw, 28px);
+	box-shadow: 8px 8px 0 #e0641f;
+	margin-bottom: clamp(16px, 2.5vw, 28px);
+}
+
+.sr-shell .sr-room__mast p {
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.sr-share {
+	display: grid;
+	grid-template-columns: 190px minmax(0, 1fr);
+	gap: 16px;
+	align-items: stretch;
+	border: 3px solid #f6c95e;
+	background: rgba(246, 234, 208, 0.08);
+	padding: 14px;
+	margin-bottom: 16px;
+}
+
+.sr-qr {
+	display: grid;
+	grid-template-columns: 150px 1fr;
+	gap: 10px;
+	align-items: center;
+	margin: 0;
+	color: #fff8e8;
+}
+
+.sr-qr__code {
+	width: 150px;
+	background: #fff8e8;
+	padding: 4px;
+}
+
+.sr-qr__code svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.sr-qr figcaption {
+	display: grid;
+	gap: 4px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.sr-qr figcaption strong {
+	font-size: 24px;
+	letter-spacing: 0.18em;
+}
+
+.sr-share__links {
+	display: grid;
+	gap: 8px;
+	align-content: center;
+}
+
+.sr-shell .sr-share__links strong {
+	font-family: "Courier New", Courier, monospace;
+	letter-spacing: 0.16em;
+}
+
+.sr-share__links a {
+	color: #f6c95e;
+	font-weight: 900;
+}
+
+.sr-shell .sr-share__links p {
+	margin: 4px 0 0;
+	font-size: 13px;
+	opacity: 0.76;
+}
+
+.sr-room__warning,
+.sr-room__error {
+	border: 3px solid #f6c95e;
+	background: rgba(246, 201, 94, 0.12);
+	padding: 10px 12px;
+	font-weight: 800;
+}
+
+.sr-room__error {
+	border-color: #e0641f;
+	background: rgba(224, 100, 31, 0.18);
+}
+
+.sr-room__hostgrid .sr-surface__body {
+	max-height: none;
+}
+
+.sr-room__single {
+	width: min(100%, 980px);
+	margin: 0 auto;
+}
+
+.sr-room--audience .sr-shell,
+.sr-room--audience.sr-shell {
+	width: min(520px, 100%);
+}
+
+.sr-room--audience .sr-room__mast {
+	padding: 14px;
+}
+
+.sr-room--audience .sr-room__mast h1 {
+	font-size: clamp(30px, 9vw, 48px);
+}
+
+.sr-room--audience .sr-surface {
+	border-radius: 24px;
+}
+
+.sr-room--audience .sr-surface__body {
+	padding: 8px;
+}
+
+.sr-room--projector.sr-shell {
+	width: min(100%, 1500px);
+}
+
+.sr-room--projector .sr-stage {
+	min-height: min(68svh, 720px);
+}
+
+.sr-room--seller.sr-shell {
+	width: min(760px, 100%);
+}
+
+@media (max-width: 760px) {
+	.sr-share,
+	.sr-qr {
+		grid-template-columns: 1fr;
+	}
+
+	.sr-room__mast {
+		flex-direction: column;
+	}
+}

@@ -47,6 +47,47 @@ select 'CHECK sales early buy refused: ' || pg_temp.try(
   'select public.pt_sales_act(' || quote_literal(:'scode') || ', ' ||
   quote_literal(:'pitch1') || '::uuid, ''buy'')');
 
+-- generated showscripts are host-controlled and per-pitch ------------------
+select 'CHECK showscript initially absent: ' || (s->>'showscript' is null)::text
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK member set showscript refused: ' || pg_temp.try(
+  'select public.pt_sales_set_showscript(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid, ''root = ShowScript'', array[''crime'',''ex''])');
+select pg_temp.become(:'host');
+select 'CHECK bad twist ids refused: ' || pg_temp.try(
+  'select public.pt_sales_set_showscript(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid, ' || quote_literal(repeat('x', 120)) ||
+  ', array[''crime'',''crime''])');
+select public.pt_sales_set_showscript(:'scode', :'pitch1'::uuid,
+  'root = ShowScript(stage, seller, audience, telemetry, control, verdict) -- local contract fixture with enough bytes for the server size guard',
+  array['crime','ex']);
+select 'CHECK showscript stored: ' ||
+  (position('ShowScript' in (s->>'showscript')) > 0)::text
+  from (select public.pt_sales_state(:'scode') s) t;
+
+-- twist preferences are per-member, changeable before reveal and private ----
+select pg_temp.become(:'out');
+select 'CHECK outsider twist vote refused: ' || pg_temp.try(
+  'select public.pt_sales_vote_twist(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid, ''crime'')');
+select pg_temp.become(:'m1');
+select 'CHECK unknown twist refused: ' || pg_temp.try(
+  'select public.pt_sales_vote_twist(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid, ''alien'')');
+select public.pt_sales_vote_twist(:'scode', :'pitch1'::uuid, 'crime');
+select 'CHECK m1 twist vote: ' || (s->>'myTwistVote')
+  from (select public.pt_sales_state(:'scode') s) t;
+select pg_temp.become(:'m2');
+select public.pt_sales_vote_twist(:'scode', :'pitch1'::uuid, 'ex');
+select 'CHECK m2 twist vote: ' || (s->>'myTwistVote')
+  from (select public.pt_sales_state(:'scode') s) t;
+select pg_temp.become(:'m1');
+select public.pt_sales_vote_twist(:'scode', :'pitch1'::uuid, 'ex');
+select 'CHECK m1 switched twist: ' || (s->>'myTwistVote')
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK reveal before start hidden: ' || (s->>'twistRevealed')
+  from (select public.pt_sales_state(:'scode') s) t;
+
 -- host starts the pitch: live for ~30s ------------------------------------
 select pg_temp.become(:'host');
 select public.pt_sales_act(:'scode', :'pitch1'::uuid, 'start');
@@ -56,6 +97,20 @@ select 'CHECK sales window ~30s: ' ||
   (ends_at - clock_timestamp() between interval '29 seconds'
     and interval '31 seconds')::text
   from public.pt_sales_pitches where id = :'pitch1'::uuid;
+
+-- move just past the ten-second reveal deadline while keeping the pitch live;
+-- ex wins 2-1 after m1's switch.
+reset role;
+update public.pt_sales_pitches set ends_at = clock_timestamp() + interval '19 seconds'
+  where id = :'pitch1'::uuid;
+set role authenticated;
+select pg_temp.become(:'m1');
+select 'CHECK showscript twist revealed: ' || (s->>'twistRevealed') ||
+  ' winner ' || (s->>'twistWinner')
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK late twist vote refused: ' || pg_temp.try(
+  'select public.pt_sales_vote_twist(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid, ''crime'')');
 
 -- buys: one receipt per buyer, private to the buyer -----------------------
 select pg_temp.become(:'m1');
@@ -108,6 +163,8 @@ select 'CHECK sales next number: ' || (s->>'pitchNumber') ||
   ' sold ' || (s->>'soldCount') || ' phase ' || (s->>'phase')
   from (select public.pt_sales_state(:'scode') s) t;
 select 'CHECK sales fresh pitch: ' || (:'pitch2' <> :'pitch1')::text;
+select 'CHECK showscript fresh pitch absent: ' || (s->>'showscript' is null)::text
+  from (select public.pt_sales_state(:'scode') s) t;
 
 -- the old pitch id is stale everywhere -------------------------------------
 select pg_temp.become(:'m1');
