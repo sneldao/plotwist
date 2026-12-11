@@ -8,6 +8,11 @@
 - `npm run validate:showrunner` — validates the fixture with the real OpenUI parser plus game-contract checks
 - `deno check supabase/functions/showrunner/index.ts` — Edge Function typecheck
 
+## Sales rehearsal
+
+- `?mode=sell&rehearse=1` is the single-device mystery-lot/buyer-reveal rehearsal. It uses a local curated deck, no backend, no QR, no camera and one practice buy after the reveal.
+- Do not confuse this plot-twist rehearsal with OpenUI showrunner twist voting; they are separate product experiments.
+
 ## Showrunner / OpenUI
 
 - Multiplayer showrunner entry: `?mode=showrunner`; local single-device spike: `?mode=showrunner&spike=1`.

@@ -20,6 +20,7 @@ export function mountSalesHome(root) {
 				<div class="sales-home__actions">
 					<a class="sales-home__primary" href="?mode=sell&host=1">Host on a big screen</a>
 					<a class="sales-home__secondary" href="?mode=sell&join=1">Join as a buyer</a>
+					<a class="sales-home__secondary" href="?mode=sell&amp;rehearse=1">Try the plot twist</a>
 				</div>
 				<p class="sales-home__note">No money changes hands.</p>
 			</div>
