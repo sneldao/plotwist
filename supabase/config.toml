@@ -7,3 +7,8 @@ enable_anonymous_sign_ins = true
 # header into the database, where pt_act verifies the real user and host.
 [functions.reveal]
 verify_jwt = false
+
+# The function verifies the caller session itself before using the server-side
+# OpenUI key; database RPCs enforce the generation rate limit.
+[functions.showrunner]
+verify_jwt = false

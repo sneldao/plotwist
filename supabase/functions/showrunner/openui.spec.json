@@ -1,0 +1,472 @@
+{
+  "root": "ShowScript",
+  "components": {
+    "ShowScript": {
+      "signature": "ShowScript(stage: StageScene, seller: SellerBrief, audience: AudienceScene, telemetry: PerformanceTelemetry, control: ControlRoom, verdict: VerdictCard)",
+      "description": "One generated room-scale game show program."
+    },
+    "StageScene": {
+      "signature": "StageScene(productName: string, productPromise: string, visualMotif: string, palette: \"ember\" | \"cobalt\" | \"verdant\" | \"bone\", countdownLabel: string)",
+      "description": "Public projector scene for the product pitch."
+    },
+    "SellerBrief": {
+      "signature": "SellerBrief(persona: string, hiddenFlaw: string, forbiddenClaim: string, recoveryLine: string)",
+      "description": "Private cue card for the human seller."
+    },
+    "AudienceScene": {
+      "signature": "AudienceScene(twistA: TwistOption, twistB: TwistOption, buyerActionLabel: string, buyerConfirmation: string, buy?: ActionExpression)",
+      "description": "Audience phone interface: twist vote first, then one buyer action."
+    },
+    "TwistOption": {
+      "signature": "TwistOption(id: string, label: string, sellerCue: string, select?: ActionExpression)",
+      "description": "One audience-selectable plot twist. Label is public; sellerCue is private."
+    },
+    "PerformanceTelemetry": {
+      "signature": "PerformanceTelemetry(voiceLabel: string, warmthLabel: string, deadAirLabel: string, brightIdea: string)",
+      "description": "Coarse seller performance instrumentation supplied locally by Livewire."
+    },
+    "ControlRoom": {
+      "signature": "ControlRoom(startLabel: string, start?: ActionExpression, nextLabel: string, next?: ActionExpression)",
+      "description": "Host controls generated as part of the show program."
+    },
+    "VerdictCard": {
+      "signature": "VerdictCard(soldOutLine: string, flopLine: string, nextSellerCue: string)",
+      "description": "Closing verdict and next seller handoff."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Show",
+      "components": [
+        "ShowScript",
+        "StageScene",
+        "SellerBrief",
+        "AudienceScene",
+        "TwistOption",
+        "PerformanceTelemetry",
+        "ControlRoom",
+        "VerdictCard"
+      ],
+      "notes": [
+        "Keep every string short enough to say aloud during a party game.",
+        "Use exactly two TwistOption components and wire each to @VoteTwist with its own id.",
+        "Never include medical, health, stress, honesty or nervousness claims."
+      ]
+    }
+  ],
+  "actions": {
+    "VoteTwist": {
+      "signature": "VoteTwist(twistId: string)",
+      "description": "Choose which plot twist interrupts the pitch"
+    },
+    "BuyIn": {
+      "signature": "BuyIn()",
+      "description": "Register this audience member as convinced"
+    },
+    "StartPitch": {
+      "signature": "StartPitch()",
+      "description": "Start the thirty second seller pitch"
+    },
+    "NextSeller": {
+      "signature": "NextSeller()",
+      "description": "Advance the same room to the next seller"
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ShowScript": {
+        "$ref": "#/$defs/ShowScript"
+      },
+      "StageScene": {
+        "$ref": "#/$defs/StageScene"
+      },
+      "SellerBrief": {
+        "$ref": "#/$defs/SellerBrief"
+      },
+      "AudienceScene": {
+        "$ref": "#/$defs/AudienceScene"
+      },
+      "TwistOption": {
+        "$ref": "#/$defs/TwistOption"
+      },
+      "PerformanceTelemetry": {
+        "$ref": "#/$defs/PerformanceTelemetry"
+      },
+      "ControlRoom": {
+        "$ref": "#/$defs/ControlRoom"
+      },
+      "VerdictCard": {
+        "$ref": "#/$defs/VerdictCard"
+      }
+    },
+    "required": [
+      "ShowScript",
+      "StageScene",
+      "SellerBrief",
+      "AudienceScene",
+      "TwistOption",
+      "PerformanceTelemetry",
+      "ControlRoom",
+      "VerdictCard"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "ShowScript": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "$ref": "#/$defs/StageScene"
+          },
+          "seller": {
+            "$ref": "#/$defs/SellerBrief"
+          },
+          "audience": {
+            "$ref": "#/$defs/AudienceScene"
+          },
+          "telemetry": {
+            "$ref": "#/$defs/PerformanceTelemetry"
+          },
+          "control": {
+            "$ref": "#/$defs/ControlRoom"
+          },
+          "verdict": {
+            "$ref": "#/$defs/VerdictCard"
+          }
+        },
+        "required": [
+          "stage",
+          "seller",
+          "audience",
+          "telemetry",
+          "control",
+          "verdict"
+        ],
+        "additionalProperties": false,
+        "description": "One generated room-scale game show program."
+      },
+      "StageScene": {
+        "type": "object",
+        "properties": {
+          "productName": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 72
+          },
+          "productPromise": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 110
+          },
+          "visualMotif": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "palette": {
+            "type": "string",
+            "enum": [
+              "ember",
+              "cobalt",
+              "verdant",
+              "bone"
+            ]
+          },
+          "countdownLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "productName",
+          "productPromise",
+          "visualMotif",
+          "palette",
+          "countdownLabel"
+        ],
+        "additionalProperties": false,
+        "description": "Public projector scene for the product pitch."
+      },
+      "SellerBrief": {
+        "type": "object",
+        "properties": {
+          "persona": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "hiddenFlaw": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "forbiddenClaim": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "recoveryLine": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "persona",
+          "hiddenFlaw",
+          "forbiddenClaim",
+          "recoveryLine"
+        ],
+        "additionalProperties": false,
+        "description": "Private cue card for the human seller."
+      },
+      "AudienceScene": {
+        "type": "object",
+        "properties": {
+          "twistA": {
+            "$ref": "#/$defs/TwistOption"
+          },
+          "twistB": {
+            "$ref": "#/$defs/TwistOption"
+          },
+          "buyerActionLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "buyerConfirmation": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "buy": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "twistA",
+          "twistB",
+          "buyerActionLabel",
+          "buyerConfirmation"
+        ],
+        "additionalProperties": false,
+        "description": "Audience phone interface: twist vote first, then one buyer action."
+      },
+      "TwistOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,24}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "sellerCue": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 140
+          },
+          "select": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "sellerCue"
+        ],
+        "additionalProperties": false,
+        "description": "One audience-selectable plot twist. Label is public; sellerCue is private."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PerformanceTelemetry": {
+        "type": "object",
+        "properties": {
+          "voiceLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "warmthLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "deadAirLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "brightIdea": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 90
+          }
+        },
+        "required": [
+          "voiceLabel",
+          "warmthLabel",
+          "deadAirLabel",
+          "brightIdea"
+        ],
+        "additionalProperties": false,
+        "description": "Coarse seller performance instrumentation supplied locally by Livewire."
+      },
+      "ControlRoom": {
+        "type": "object",
+        "properties": {
+          "startLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "start": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "nextLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "next": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "startLabel",
+          "nextLabel"
+        ],
+        "additionalProperties": false,
+        "description": "Host controls generated as part of the show program."
+      },
+      "VerdictCard": {
+        "type": "object",
+        "properties": {
+          "soldOutLine": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 90
+          },
+          "flopLine": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 90
+          },
+          "nextSellerCue": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 110
+          }
+        },
+        "required": [
+          "soldOutLine",
+          "flopLine",
+          "nextSellerCue"
+        ],
+        "additionalProperties": false,
+        "description": "Closing verdict and next seller handoff."
+      }
+    },
+    "actions": {
+      "VoteTwist": {
+        "description": "Choose which plot twist interrupts the pitch",
+        "params": {
+          "type": "object",
+          "properties": {
+            "twistId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "twistId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "BuyIn": {
+        "description": "Register this audience member as convinced",
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      "StartPitch": {
+        "description": "Start the thirty second seller pitch",
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      "NextSeller": {
+        "description": "Advance the same room to the next seller",
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

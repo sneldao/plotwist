@@ -9,6 +9,9 @@
     "lint": "biome lint --error-on-warnings src",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "dev:host": "node scripts/dev-host.mjs",
+    "evaluate:showrunner": "node scripts/evaluate-showrunner-generation.mjs",
+    "generate:showrunner": "node scripts/generate-showrunner-spec.mjs",
+    "validate:showrunner": "node scripts/validate-showrunner-program.mjs",
     "start:host": "npm run build && electron .",
     "test": "node --test tests/*.test.js tests/*.test.mjs"
   },
@@ -18,8 +21,13 @@
     "vite": "8.4.2"
   },
   "dependencies": {
+    "@openuidev/lang-core": "1.2.1",
+    "@openuidev/react-lang": "1.2.1",
     "@smartspectra/node-sdk": "3.5.0",
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "main": "electron/main.cjs"
 }

@@ -93,6 +93,14 @@ async function boot() {
 	const mode = params.get("mode");
 	const roomParam = params.get("room");
 	const hostParam = params.get("host");
+
+	if (mode === "showrunner") {
+		const { mountShowrunnerRoute } = await import("./showrunner/route.js");
+		const dispose = await mountShowrunnerRoute(app);
+		liveShow = { dispose };
+		return;
+	}
+
 	const sales =
 		mode === "sell" ||
 		(mode !== "channels" &&
