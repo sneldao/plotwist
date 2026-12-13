@@ -1047,3 +1047,28 @@ ego-browser (loop run: ring/tally/LIVE/confetti all firing in new skin).
 agent-browser's daemon wedged mid-session; verification used ego-browser
 instead and its space was finished cleanly. 67/67 tests, lint/validate/
 build green; dev servers stopped. Details in `docs/UX-RESEARCH.md`.
+
+## 2026-12-13 (later still) — Masky avatar pilot (measured, spike-only)
+
+User directed a pilot of avatar integration (Synthesia evaluated and
+rejected: async minutes-long renders, paid API tier, generic corporate
+presenters). Masky connected via device OAuth in ego-browser with explicit
+user approval (code shown, Allow clicked by user after handOff; token
+stored at `~/.config/plotwist/masky-token` mode 600, never printed/committed,
+then set as Supabase secrets `MASKY_API_KEY`/`MASKY_AVATAR_ID`/
+`MASKY_AVATAR_OWNER`). Direct API probe with the account's “Emissary —
+nuncio” avatar: conversation 1.68s, turn accept 1.12s, audio ready ~3.9s,
+video ~23.5s, 0.187 credits for a short video turn.
+
+Built: Edge Function `supabase/functions/masky` (session/turn/status,
+Supabase-session gated, deployed), client `masky-client.js` + pure parsers
+`masky-lines.js` (persona/promise opening + winning-twist cue), demo-booth
+live embed replacing placeholder/video when active, reveal-turn injection
+with status polling. Browser-verified end-to-end in ego-browser: avatar
+live in booth, opening queued, reveal audio live inside the pitch window
+(note updated), alarm/takeover firing. Also fixed the demo loop button to
+advance closed pitches (nextSeller before startPitch) found during
+verification. Verdict: viable demo-surface enhancement, not room-critical
+— per-turn latency/cost needs a ceiling before any multiplayer surface.
+69/69 tests (incl. parser tests), lint/validate/build/deno green; browsers
+closed, dev servers stopped. No secrets in repo.
