@@ -1,0 +1,18 @@
+{
+  "name": "plotwist — Sell Me This Lamp",
+  "short_name": "plotwist",
+  "description": "One seller, thirty seconds. The audience taps \"I'd buy it\" and the big screen counts every sale — or play solo against a simulated buyer.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#1d1812",
+  "theme_color": "#f6ead0",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

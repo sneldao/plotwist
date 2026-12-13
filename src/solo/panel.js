@@ -1,8 +1,9 @@
 import { createReplayLivewireSource } from "../livewire/replay.js";
-import { generateShowrunnerProgram } from "../showrunner/generate.js";
 import { dailyLotForDate, utcDateKey } from "./daily.js";
-import { adaptShowScriptToSoloLot, briefForTheme, pickTheme } from "./generated-lot.js";
 import { createSoloGame } from "./machine.js";
+// NOTE: showrunner generation (generate.js → Supabase client, generated-lot.js
+// → OpenUI parser) is imported dynamically inside generateNextLot so the
+// curated solo path stays light and works fully offline.
 import { createTelemetryBridge, TELEMETRY_EVENT } from "./telemetry.js";
 import "./solo.css";
 
@@ -13,6 +14,10 @@ function el(html) {
 	const template = document.createElement("template");
 	template.innerHTML = html.trim();
 	return template.content.firstElementChild;
+}
+
+function setText(node, value) {
+	if (node.textContent !== value) node.textContent = value;
 }
 
 function bestScore() {
@@ -315,12 +320,16 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		const controller = new AbortController();
 		genAbort = controller;
 		genStatus = "generating";
-		const theme = pickTheme({ excludeId: lastThemeId });
 		refs.genPreview.hidden = false;
 		refs.genText.textContent = "";
-		setGenStatus(`Generating a lot for ${theme.archetype}…`);
 		updateGenControls(lastSnapshot);
 		try {
+			// Lazy: keeps Supabase + the OpenUI parser out of the curated path.
+			const [{ generateShowrunnerProgram }, { adaptShowScriptToSoloLot, briefForTheme, pickTheme }] =
+				await Promise.all([import("../showrunner/generate.js"), import("./generated-lot.js")]);
+			if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+			const theme = pickTheme({ excludeId: lastThemeId });
+			setGenStatus(`Generating a lot for ${theme.archetype}…`);
 			const result = await generateShowrunnerProgram({
 				brief: briefForTheme(theme),
 				chaos: 7,
@@ -605,8 +614,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		const best = bestScore();
 		refs.runline.textContent =
 			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${daily ? ` · DAILY ${dailyKey} (UTC)` : ""}${practice ? " · Practice" : ""}`;
-		refs.clock.textContent = String(snap.secondsLeft);
-		refs.clockLabel.textContent = snap.phase === "ready" ? "SECONDS IN PITCH" : "SECONDS LEFT";
+		setText(refs.clock, String(snap.secondsLeft));
+		setText(refs.clockLabel, snap.phase === "ready" ? "SECONDS IN PITCH" : "SECONDS LEFT");
 		refs.howto.hidden = snap.phase !== "ready";
 		const stepIndex = stepIndexFor(snap);
 		refs.steps.forEach((step, index) => {
@@ -651,20 +660,20 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.thresholdLabel.hidden = true;
 		}
 
-		refs.convictionText.textContent = String(snap.conviction);
+		setText(refs.convictionText, String(snap.conviction));
 		refs.convictionBar.style.width = `${snap.conviction}%`;
-		refs.reaction.textContent = snap.revealed ? snap.reaction : "Conviction builds before the reveal, too.";
+		setText(refs.reaction, snap.revealed ? snap.reaction : "Conviction builds before the reveal, too.");
 
 		const live = snap.phase === "opening" || snap.phase === "pivot";
 		refs.hold.disabled = !live;
-		refs.energyText.textContent = live ? `+${snap.energy.points} pts` : "—";
-		refs.energyHint.textContent = !live
+		setText(refs.energyText, live ? `+${snap.energy.points} pts` : "—");
+		setText(refs.energyHint, !live
 			? "Energy counts while the pitch is live."
 			: snap.energy.deadStreakMs > 2000
 				? `Dead air ${(snap.energy.deadStreakMs / 1000).toFixed(1)}s — conviction draining!`
 				: analyser || holdActive
 					? "Voice live. Keep it alive."
-					: "Silent so far — speak aloud, enable the mic, or hold to project.";
+					: "Silent so far — speak aloud, enable the mic, or hold to project.");
 		refs.energyHint.classList.toggle("solo-energy-hint--danger", live && snap.energy.deadStreakMs > 2000);
 
 		const tele = bridge.read(Date.now());
