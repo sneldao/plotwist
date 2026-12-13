@@ -161,6 +161,11 @@ Additional RPCs:
   It returns the stored program, twist ids, caller's own vote, server reveal
   flag and majority winner. The first generated twist wins ties and is the
   no-vote fallback. Non-members receive null, as before.
+  Migration `20261213160000_sales_twist_counts.sql` (13 Dec, pushed) adds
+  `twistCounts` to the same read: aggregate per-twist counts **only after
+  reveal** (empty object before), members-only via the existing gate, no
+  voter ids exposed. Pre-reveal withholding prevents bandwagon effects and
+  mid-round probing of other members' votes.
 
 Only the pitch table is a Realtime publication. Votes are private until the
 deadline; clients schedule a state refresh at the reveal, and pitch updates
@@ -185,12 +190,18 @@ streaming OpenAI Responses API request to the configured inference provider.
 
 Provider selection is server-side:
 
-1. If `NEBIUS_API_KEY` is present, the function calls Nebius Token Factory's
-   OpenAI-compatible Responses API directly. The deployed default model is
-   `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, with reasoning disabled for
-   low-latency interface generation.
-2. Otherwise, if `THESYS_API_KEY` is present, it falls back to OpenUI Gateway
-   with `OPENUI_MODEL` (default `openai/gpt-5`).
+1. If `THESYS_API_KEY` is present, the function calls OpenUI Gateway first
+   (streaming validation/correction) with `OPENUI_MODEL` (default
+   `openai/gpt-5`). **Verified 13 Dec:** this account has no Gateway credits,
+   so every model returns an in-stream `insufficient_balance` error. The
+   function peeks the stream until the first output delta and falls through
+   to Nebius on a pre-output error, so generation keeps working today;
+   adding credits or a BYOK key at console.thesys.dev re-enables the
+   correction path with no code change.
+2. Nebius Token Factory direct inference (default model
+   `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, reasoning disabled) is the
+   fallback whenever Gateway is unconfigured or errors before streaming.
+   The response carries `x-showrunner-provider` naming the provider used.
 
 OpenUI Cloud BYOK cannot accept the Nebius key directly: BYOK currently
 supports native OpenAI, Anthropic and Google Vertex credentials only, with no
@@ -220,7 +231,8 @@ supabase functions deploy showrunner --use-api --remote=<project-ref>
 with `VITE_`, and never commit them. `NEBIUS_BASE_URL` and
 `NEBIUS_MAX_OUTPUT_TOKENS` may optionally be set as function secrets if the
 defaults need to change. `THESYS_API_KEY` remains a valid fallback secret, but
-Nebius is preferred whenever both keys exist.
+Gateway is preferred whenever `THESYS_API_KEY` exists (with Nebius
+fallthrough above); both keys are present on the hosted project.
 
 As of 2026-12-11 the generation and room migrations are pushed, the
 `showrunner` Edge Function is deployed/active, and the Nebius secrets are

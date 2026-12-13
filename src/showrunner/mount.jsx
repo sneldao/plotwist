@@ -172,6 +172,58 @@ function DemoControls({ store }) {
 
 function ShowrunnerSpike({ store, telemetry, demo = false }) {
 	const state = useStoreSnapshot(store);
+	// Shared-element reveal (spike/demo surfaces): the chosen twist card
+	// flies from the audience panel into the projector takeover. Separate
+	// room devices cannot share geometry, so there the takeover slam alone
+	// carries the beat.
+	const [flip, setFlip] = useState(null);
+	const flipCardRef = useRef(null);
+	const trackedTwistRef = useRef(null);
+	const prevRevealedRef = useRef(state.twistRevealed);
+	useEffect(() => {
+		if (state.twistRevealed) return undefined;
+		const id = state.myTwistVote ?? state.twistWinner ?? state.fallbackTwistId;
+		if (!id) return undefined;
+		const timer = setInterval(() => {
+			const el = document.querySelector(`[data-twist-option="${id}"]`);
+			if (el) {
+				const r = el.getBoundingClientRect();
+				trackedTwistRef.current = {
+					id,
+					rect: { x: r.x, y: r.y, w: r.width, h: r.height },
+					label: el.querySelector("strong")?.textContent || id.toUpperCase(),
+				};
+			}
+		}, 200);
+		return () => clearInterval(timer);
+	}, [state.twistRevealed, state.myTwistVote, state.twistWinner, state.fallbackTwistId]);
+	useEffect(() => {
+		const was = prevRevealedRef.current;
+		prevRevealedRef.current = state.twistRevealed;
+		if (was || !state.twistRevealed || !trackedTwistRef.current) return undefined;
+		if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+		const from = trackedTwistRef.current;
+		setFlip(from);
+		requestAnimationFrame(() => {
+			const clone = flipCardRef.current;
+			const target = document.querySelector(".sr-surface--projector .sr-takeover");
+			if (!clone || !target) return;
+			const t = target.getBoundingClientRect();
+			const dx = t.x - from.rect.x;
+			const dy = t.y - from.rect.y;
+			const sx = t.width / from.rect.w;
+			const sy = t.height / from.rect.h;
+			clone.animate(
+				[
+					{ transform: "translate(0,0) scale(1,1)", opacity: 1 },
+					{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1 },
+				],
+				{ duration: 650, easing: "cubic-bezier(0.6, 0, 0.2, 1)", fill: "forwards" },
+			);
+		});
+		const clear = setTimeout(() => setFlip(null), 780);
+		return () => clearTimeout(clear);
+	}, [state.twistRevealed]);
 	const program = state.program ?? SHOWRUNNER_PROGRAM;
 	const isStreaming = state.programStatus === "generating";
 	return (
@@ -204,6 +256,16 @@ function ShowrunnerSpike({ store, telemetry, demo = false }) {
 				<p className="sr-actioncounts">
 					Generated actions fired — Twist votes ×{state.actionCounts.vote} · Starts ×{state.actionCounts.start} · Buys ×{state.actionCounts.buy} · Next seller ×{state.actionCounts.next}
 				</p>
+			) : null}
+			{flip ? (
+				<div
+					ref={flipCardRef}
+					className="sr-flipclone"
+					style={{ left: flip.rect.x, top: flip.rect.y, width: flip.rect.w, height: flip.rect.h }}
+					aria-hidden="true"
+				>
+					{flip.label}
+				</div>
 			) : null}
 			{demo ? null : <FixtureControls telemetry={telemetry} />}
 

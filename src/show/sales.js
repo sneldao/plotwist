@@ -66,6 +66,7 @@ export async function createSalesShow({ code = null, host = false, joinMode = "s
 		twistLeader: null,
 		twistWinner: null,
 		twistRevealed: false,
+		twistCounts: {},
 		myTwistVote: null,
 		error: null,
 	};
@@ -103,6 +104,14 @@ export async function createSalesShow({ code = null, host = false, joinMode = "s
 		state.twistLeader = typeof row.twistLeader === "string" ? row.twistLeader : null;
 		state.twistWinner = typeof row.twistWinner === "string" ? row.twistWinner : null;
 		state.twistRevealed = row.twistRevealed === true;
+		state.twistCounts =
+			row.twistCounts && typeof row.twistCounts === "object"
+				? Object.fromEntries(
+						Object.entries(row.twistCounts).filter(
+							([id, count]) => typeof id === "string" && Number.isFinite(count) && count >= 0,
+						),
+					)
+				: {};
 		state.myTwistVote = typeof row.myTwistVote === "string" ? row.myTwistVote : null;
 		// Recompute the deadline locally so a stale response that started
 		// before expiry cannot reopen a pitch we already closed; an already

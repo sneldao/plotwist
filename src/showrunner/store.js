@@ -2,6 +2,10 @@ const ROUND_MS = 30_000;
 const TWIST_AFTER_MS = 10_000;
 const TICK_MS = 250;
 
+function zeroCounts(ids) {
+	return Object.fromEntries((ids ?? []).map((id) => [id, 0]));
+}
+
 function initialTelemetry() {
 	return {
 		signal: "offline",
@@ -47,6 +51,8 @@ export function createShowrunnerStore({
 		programStatus,
 		programError: null,
 		actionCounts: { vote: 0, buy: 0, start: 0, next: 0 },
+		voteCounts: zeroCounts(twistIds),
+		twistCounts: {},
 		twistIds,
 		fallbackTwistId: twistIds[0] ?? null,
 	};
@@ -98,6 +104,7 @@ export function createShowrunnerStore({
 		const patch = {};
 		if (!state.twistRevealed && state.startedAt !== null && at - state.startedAt >= TWIST_AFTER_MS) {
 			patch.twistRevealed = true;
+			patch.twistCounts = { ...state.voteCounts };
 			if (!state.twistWinner) patch.twistWinner = state.fallbackTwistId;
 		}
 		if (Object.keys(patch).length) setState(patch);
@@ -146,7 +153,12 @@ export function createShowrunnerStore({
 				return Promise.reject(new Error(state.error));
 			}
 			bumpAction("vote");
-			setState({ twistWinner: twistId, myTwistVote: twistId, error: null });
+			const voteCounts = { ...state.voteCounts };
+			if (state.myTwistVote && state.myTwistVote !== twistId) {
+				voteCounts[state.myTwistVote] = Math.max(0, (voteCounts[state.myTwistVote] ?? 0) - 1);
+			}
+			if (state.myTwistVote !== twistId) voteCounts[twistId] = (voteCounts[twistId] ?? 0) + 1;
+			setState({ twistWinner: twistId, myTwistVote: twistId, voteCounts, error: null });
 			return Promise.resolve(snapshot());
 		},
 		buyIn() {
@@ -171,7 +183,7 @@ export function createShowrunnerStore({
 			stopTimer();
 			const sellerNumber = state.sellerNumber + 1;
 			bumpAction("next");
-			setState({ ...initialRound(sellerNumber), error: null, actionCounts: state.actionCounts });
+			setState({ ...initialRound(sellerNumber), error: null, actionCounts: state.actionCounts, voteCounts: zeroCounts(state.twistIds), twistCounts: {} });
 			return Promise.resolve(snapshot());
 		},
 		tick,
@@ -193,6 +205,8 @@ export function createShowrunnerStore({
 				programError: null,
 				twistIds: hasNextIds ? validIds : state.twistIds,
 				fallbackTwistId: hasNextIds ? (validIds[0] ?? null) : state.fallbackTwistId,
+				voteCounts: hasNextIds ? zeroCounts(validIds) : state.voteCounts,
+				twistCounts: hasNextIds ? {} : state.twistCounts,
 			});
 			return Promise.resolve(snapshot());
 		},
@@ -205,6 +219,8 @@ export function createShowrunnerStore({
 				programError: error,
 				twistIds: hasNextIds ? validIds : state.twistIds,
 				fallbackTwistId: hasNextIds ? (validIds[0] ?? null) : state.fallbackTwistId,
+				voteCounts: hasNextIds ? zeroCounts(validIds) : state.voteCounts,
+				twistCounts: hasNextIds ? {} : state.twistCounts,
 			});
 		},
 		dispose() {
