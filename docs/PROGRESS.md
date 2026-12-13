@@ -975,6 +975,30 @@ roadmap updated (vote-tally chart pending a privacy-reviewed counts RPC;
 shared-element reveal and Gateway preference deferred). Dev server and
 browsers stopped.
 
+## 2026-12-13 (later still) — v3 demo video produced (HyperFrames + live takes)
+
+Per explicit direction, produced the bonus-demo video at broadcast quality
+rather than a plain screen recording. Researched burnthechat.com's own
+iconography (saturated red, flame-gradient display type, cream chat card,
+sticker badges, prize marquee) via screenshot. Built a HyperFrames
+composition (`media-src/index.html`, GSAP timeline, check clean, rendered
+4.4s): generic chat wall ignites with rising flames/glow as BURN THE CHAT
+slams in over a white flash; end card “IT CHANGED THE ROOM”. Re-captured
+fresh takes against current UI via ego-browser timestamped frames
+(agent-browser's recorder encoder fell behind headless): generation take
+(live stream to GENERATED via the Nebius fallthrough) and demo-loop take
+scrolled to panels capturing ring/LIVE/tally chart/Flip/confetti; seller
+booth shows its placeholder card (headless capture — real seller-cam take
+can be swapped in, noted in BURN-DEMO.md). Fully synthesized sound track
+(whoosh/boom/klaxon/airhorn/applause/sting) timed to edit beats after
+fixing a synth normalization bug (noise envelope time-base). Assembled
+with ffmpeg: HyperFrames intro → takeover hook crop → generation → loop
+with burned captions → HyperFrames end card. Deliverables in `media/`:
+`burn-demo-v3-16x9.mp4` (1280×720, 26.8s) and
+`burn-demo-v3-vertical.mp4` (1080×1920 branded frame). Key frames
+eyeballed (burn intro, title slam, tally/sale, end card). Browsers closed,
+dev servers stopped.
+
 ## 2026-12-13 (later still) — deferred trio done: counts RPC, Flip reveal, Gateway preference
 
 **Vote-tally BarChart.** Migration `20261213160000_sales_twist_counts.sql`

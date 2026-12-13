@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1280px; height: 720px; overflow: hidden;
+        background: #c81f14;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      #root { position: relative; width: 100%; height: 100%; }
+      .clip { position: absolute; inset: 0; overflow: hidden; }
+      .redbg {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, #f03a22 0%, #d92c18 55%, #a8140c 100%);
+      }
+      /* --- burn intro scene --- */
+      .chatcard {
+        position: absolute; left: 300px; top: 130px; z-index: 2;
+        width: 680px; height: 430px;
+        background: #fff8e8;
+        border: 4px solid #1d1812; border-radius: 22px;
+        box-shadow: 12px 14px 0 rgba(29,24,18,0.85);
+        padding: 0; overflow: hidden;
+      }
+      .chatcard__head {
+        height: 48px; background: #1d1812; color: #fff8e8;
+        display: flex; align-items: center; gap: 10px; padding: 0 18px;
+        font-weight: 700; font-size: 17px;
+      }
+      .chatcard__dot { width: 14px; height: 14px; border-radius: 50%; background: #f03a22; border: 2px solid #fff8e8; }
+      .chatcard__bubble {
+        margin: 22px 18px 14px; width: 300px;
+        background: #f6c95e; border: 3px solid #1d1812; border-radius: 16px;
+        padding: 10px 14px; font-weight: 700; font-size: 18px; color: #1d1812;
+      }
+      .chatcard__lines { padding: 0 26px; color: #4a4034; font-size: 16.5px; line-height: 1.55; }
+      .glow {
+        position: absolute; left: 50%; top: 88%;
+        width: 900px; height: 420px; margin-left: -450px;
+        background: radial-gradient(ellipse at center, rgba(255,150,20,0.95) 0%, rgba(255,90,10,0.55) 45%, transparent 72%);
+        opacity: 0;
+      }
+      .burntitle {
+        position: absolute; left: 0; right: 0; top: 36%; z-index: 5;
+        text-align: center;
+        font-family: "Arial Black", Arial, sans-serif;
+        font-size: 108px; letter-spacing: 0.01em; line-height: 0.95;
+        color: #fff3d6;
+        text-shadow: 0 6px 0 #1d1812, 10px 12px 0 rgba(29,24,18,0.9);
+        opacity: 0;
+      }
+      .burntitle em {
+        font-style: normal; color: #ffb03a;
+        text-shadow: 0 6px 0 #1d1812, 10px 12px 0 rgba(29,24,18,0.9);
+      }
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      .flame {
+        position: absolute; width: 44px; height: 96px;
+        background: linear-gradient(180deg, #ffd76a, #ff7a1a 60%, #f03a22);
+        border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+        opacity: 0;
+      }
+      /* --- end scene --- */
+      .endtitle {
+        position: absolute; left: 0; right: 0; top: 30%;
+        text-align: center;
+        font-family: "Arial Black", Arial, sans-serif;
+        font-size: 92px; line-height: 1.02;
+        opacity: 0;
+      }
+      .endtitle {
+        color: #fff3d6;
+        text-shadow: 0 7px 0 #1d1812, 11px 13px 0 rgba(29,24,18,0.9);
+      }
+      .endtitle em {
+        font-style: normal; color: #ffb03a;
+        text-shadow: 0 7px 0 #1d1812, 11px 13px 0 rgba(29,24,18,0.9);
+      }
+      .endsub {
+        position: absolute; left: 0; right: 0; top: 56%;
+        text-align: center; color: #fff3d6;
+        font-size: 29px; font-weight: 700; opacity: 0;
+      }
+      .endtag {
+        position: absolute; left: 0; right: 0; top: 68%;
+        text-align: center; color: #fff;
+        font-size: 24px; font-weight: 700; letter-spacing: 0.04em; opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4.4" data-width="1280" data-height="720">
+      <section id="burn" class="clip" data-start="0" data-duration="2.2">
+        <div class="redbg"></div>
+        <div class="flame" id="fl1" style="left:180px; top:540px"></div>
+        <div class="flame" id="fl2" style="left:330px; top:580px"></div>
+        <div class="flame" id="fl3" style="left:900px; top:560px"></div>
+        <div class="flame" id="fl4" style="left:1050px; top:520px"></div>
+        <div class="chatcard" id="chatcard">
+          <div class="chatcard__head"><span class="chatcard__dot"></span>Typical AI chat</div>
+          <div class="chatcard__bubble">how do i sell this lamp?</div>
+          <div class="chatcard__lines">
+            Certainly! To sell a lamp effectively, consider its design, brightness, energy efficiency, target audience, placement, and unique selling propositions. First, identify your ideal customer. Second, highlight versatility for reading, ambiance and decor. Third, research competitor pricing. Fourth, craft a compelling description. In conclusion, a lamp is not merely a light source but an investment in comfort and style. Please let me know if you would like more details about lamps.
+          </div>
+        </div>
+        <div class="glow" id="glow"></div>
+        <div class="burntitle" id="burntitle">BURN THE <em>CHAT</em></div>
+        <div class="flash" id="flash"></div>
+      </section>
+      <section id="end" class="clip" data-start="2.2" data-duration="2.2">
+        <div class="redbg"></div>
+        <div class="endtitle" id="endtitle">IT CHANGED<br />THE <em>ROOM</em></div>
+        <div class="endsub" id="endsub">plotwist — one prompt · every screen · one terrified human</div>
+        <div class="endtag" id="endtag">@openuidev · Burn the Chat · link in post</div>
+      </section>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // Burn intro: card holds, glow ignites, title slams, flash cut.
+      tl.fromTo("#chatcard", { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "power2.out" }, 0.05);
+      tl.fromTo("#glow", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1.15, duration: 1.25, ease: "power1.in" }, 0.55);
+      tl.fromTo(".flame", { opacity: 0, y: 30, scaleY: 0.5, rotation: 38 }, { opacity: 0.95, y: -46, scaleY: 1.25, rotation: 45, duration: 0.9, ease: "power2.out", stagger: 0.09 }, 0.7);
+      tl.fromTo("#chatcard", { scale: 1 }, { scale: 1.07, duration: 0.8, ease: "power1.in" }, 1.15);
+      tl.fromTo("#burntitle", { opacity: 0, scale: 1.9, rotation: -4 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.34, ease: "power4.in" }, 1.5);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 1, duration: 0.09, ease: "power1.in" }, 1.98);
+      tl.set("#flash", { opacity: 0 }, 2.12);
+      // End card: title stamps in, sublines rise.
+      tl.fromTo("#endtitle", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power4.out" }, 2.32);
+      tl.fromTo("#endsub", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.62);
+      tl.fromTo("#endtag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.85);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
