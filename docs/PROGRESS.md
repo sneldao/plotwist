@@ -1072,3 +1072,23 @@ verification. Verdict: viable demo-surface enhancement, not room-critical
 — per-turn latency/cost needs a ceiling before any multiplayer surface.
 69/69 tests (incl. parser tests), lint/validate/build/deno green; browsers
 closed, dev servers stopped. No secrets in repo.
+
+## 2026-12-13 (later still) — avatar promoted with provider redundancy
+
+Promoted the Masky booth to multiplayer room seller/host surfaces
+(`AvatarBooth` shared by spike demo and `?mode=showrunner` seller/host)
+behind a three-deep chain so credits can never kill the experience:
+Masky live embed → Tavus adapter (new unified `avatar` Edge Function,
+deployed; env-gated on `TAVUS_API_KEY`/`TAVUS_PERSONA_ID`, researched
+pricing free-20-min/mo to $22+/mo) → local SVG puppet + speechSynthesis
+(zero credits, offline, auto-engages on any provider failure with the
+reason classified and shown in the booth note, plus an explicit
+“No credits” button). Turn cap 6/session; embed URLs memory-only.
+HeyGen LiveAvatar researched (~$99/mo Essential, WebRTC SDK) and
+deferred as heavier than Tavus for this embed pattern. Browser-verified
+both paths: Masky opening video live in booth via the new function, and
+local puppet engaging instantly with correct plate/note. Also removed
+now-duplicate demo-scoped booth CSS (specificity lint). 70/70 tests
+(+fallback classifier), lint/validate/build/deno green; browsers closed,
+dev servers stopped (one stale Vite from an earlier session identified
+by PID and cleared).

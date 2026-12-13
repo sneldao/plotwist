@@ -211,6 +211,36 @@ audio+video and expose a private live-embed URL. Pilot built spike-only:
   handling needs care before any multiplayer surface shows it. Synthesia
   not pursued.
 
+### Promotion with redundancy (13 Dec, later)
+
+Promoted to room seller/host surfaces via a shared `AvatarBooth`
+component (spike demo + `?mode=showrunner` seller/host), with a
+three-deep provider chain so credits can never kill the booth:
+
+1. **Masky** (primary, measured above) via the new unified `avatar`
+   Edge Function (`supabase/functions/avatar`, deployed; the pilot
+   `masky` function remains legacy deployed).
+2. **Tavus** (env-gated adapter in the same function: `TAVUS_API_KEY` +
+   `TAVUS_PERSONA_ID` secrets enable Daily-embed conversations; without
+   them it reports `not_configured` and the chain falls through).
+   Researched pricing: free dev tier 20 min/mo, paid from ~$22/mo.
+   HeyGen LiveAvatar was the other candidate researched (~$99/mo
+   Essential, WebRTC SDK integration) — heavier; not wired unless Tavus
+   proves insufficient.
+3. **Local puppet** (client-only): animated SVG boiler bot + optional
+   `speechSynthesis` lines. Zero credits, works offline, engages
+   automatically on any provider failure (402/insufficient-balance,
+   unconfigured, network) and via an explicit “Local puppet (no credits)”
+   button. Failure reasons are classified (`classifyAvatarError`) and
+   shown in the booth note — fallbacks are never silent.
+
+Guardrails: max 6 turns per session (opening per pitch + reveal +
+headroom), liveUrl held in memory only (never room state), session
+invalidated on stop with best-effort provider end. Browser-verified:
+Masky embed + opening video live in booth; local puppet engages
+instantly and correctly. Tavus path is code-complete but unexercised
+(no Tavus credentials configured) — treat as configured-on-demand.
+
 ## Roadmap (still not done)
 
 1. **Tabs/Metric built-ins** for host console/dials if styling can absorb

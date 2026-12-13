@@ -1122,57 +1122,6 @@
 
 /* LIVE bug is now a StageScene component primitive (all surfaces); demo CSS duplicate removed. */
 
-.sr-shell.sr-shell--demo .sr-booth {
-	position: relative;
-	width: 248px;
-	aspect-ratio: 16 / 9;
-	border: 3px solid #f6c95e;
-	background: radial-gradient(circle at 50% 30%, #3a2c1c, #1d1812 75%);
-	overflow: hidden;
-	flex: none;
-}
-
-.sr-shell.sr-shell--demo .sr-booth video {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	transform: scaleX(-1);
-}
-
-.sr-shell.sr-shell--demo .sr-booth__idle {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-content: center;
-	justify-items: center;
-	gap: 2px;
-	color: #f6c95e;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 11px;
-	font-weight: 900;
-	letter-spacing: 0.2em;
-}
-
-.sr-shell.sr-shell--demo .sr-booth__lamp {
-	font-size: 34px;
-	line-height: 1;
-}
-
-.sr-shell.sr-shell--demo .sr-booth__plate {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background: #c81f14;
-	color: #fff8e8;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 10px;
-	font-weight: 900;
-	letter-spacing: 0.18em;
-	text-align: center;
-	padding: 3px 0;
-}
-
 .sr-shell.sr-shell--demo .sr-demo-controls__note {
 	flex-basis: 100%;
 }
@@ -1464,6 +1413,144 @@
 @media (prefers-reduced-motion: reduce) {
 	.sr-wipe {
 		display: none;
+	}
+}
+
+/* Avatar booth (shared by spike demo + room seller/host surfaces). */
+
+.sr-avatarbooth {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	align-items: flex-start;
+	margin-bottom: 14px;
+}
+
+.sr-shell .sr-avatarbooth .sr-booth {
+	flex: 0 1 340px;
+}
+
+.sr-avatarbooth__controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	flex: 1 1 260px;
+}
+
+.sr-shell .sr-avatarbooth__controls button {
+	font: inherit;
+	cursor: pointer;
+	border: 3px solid #1d1812;
+	background: #fff8e8;
+	color: #1d1812;
+	padding: 9px 12px;
+	font-weight: 900;
+	box-shadow: 4px 4px 0 #1d1812;
+}
+
+.sr-shell .sr-avatarbooth__controls button:disabled {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+.sr-avatarbooth__note {
+	flex-basis: 100%;
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	color: #f6c95e;
+}
+
+.sr-shell .sr-avatarbooth .sr-booth {
+	position: relative;
+	width: 100%;
+	max-width: 340px;
+	aspect-ratio: 16 / 9;
+	border: 3px solid #f6c95e;
+	background: radial-gradient(circle at 50% 30%, #3a2c1c, #1d1812 75%);
+	overflow: hidden;
+}
+
+.sr-booth iframe,
+.sr-shell .sr-booth video {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	display: block;
+	background: #171310;
+}
+
+.sr-shell .sr-booth video {
+	object-fit: cover;
+	transform: scaleX(-1);
+}
+
+.sr-shell .sr-booth__idle {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 2px;
+	color: #f6c95e;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.2em;
+}
+
+.sr-shell .sr-booth__lamp {
+	font-size: 34px;
+	line-height: 1;
+}
+
+.sr-shell .sr-booth__plate {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: #c81f14;
+	color: #fff8e8;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	text-align: center;
+	padding: 3px 0;
+}
+
+.sr-puppet {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: radial-gradient(ellipse at 50% 85%, rgba(255, 138, 28, 0.3), transparent 60%);
+}
+
+.sr-puppet svg {
+	width: 72%;
+	height: 86%;
+}
+
+.sr-puppet__mouth {
+	transform-origin: center;
+	transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.sr-puppet.is-speaking .sr-puppet__mouth {
+		animation: sr-puppet-talk 180ms ease-in-out infinite alternate;
+	}
+}
+
+@keyframes sr-puppet-talk {
+	from {
+		transform: scaleY(0.35);
+	}
+	to {
+		transform: scaleY(1.9);
 	}
 }
 

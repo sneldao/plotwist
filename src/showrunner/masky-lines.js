@@ -24,6 +24,19 @@ export function parseOpeningLine(program) {
 	return line.length <= 500 ? line : line.slice(0, 500);
 }
 
+/** Classify a provider failure for fallback routing + honest booth notes. */
+export function classifyAvatarError(error) {
+	const message = String(error?.message ?? error ?? "");
+	const status = error?.status ?? null;
+	if (error?.code === "not_configured" || status === 503 || /not configured/i.test(message)) {
+		return "not configured";
+	}
+	if (status === 402 || /credit|insufficient|balance|BYOK/i.test(message)) {
+		return "insufficient credits";
+	}
+	return message ? message.slice(0, 80) : "unavailable";
+}
+
 export function parseTwistCue(program, twistId) {
 	if (!twistId) return null;
 	for (const match of String(program ?? "").matchAll(/TwistOption\(([^)]*)\)/g)) {

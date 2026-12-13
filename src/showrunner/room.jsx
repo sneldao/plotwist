@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { qrSvgString } from "../remote/qr.js";
+import { AvatarBooth } from "./avatar-booth.jsx";
 import { ProgramGenerator } from "./generator.jsx";
 import { SurfacePanel, useStoreSnapshot } from "./react-shared.jsx";
 import { createSyncedShowrunnerStore } from "./synced-store.js";
@@ -89,6 +90,7 @@ function ShowrunnerRoom({ store, surface }) {
 				<p className="sr-room__warning">Generate a show before starting. The fixture fallback keeps the room playable, but twist voting is degraded.</p>
 			) : null}
 			{state.error ? <p className="sr-room__error" role="alert">{state.error}</p> : null}
+			{surface === "seller" || surface === "host" ? <AvatarBooth store={store} /> : null}
 
 			<div className={surface === "host" ? "sr-room__hostgrid" : "sr-room__single"}>
 				<SurfacePanel surface={surface} title={title} note={note} store={store} program={program} isStreaming={isStreaming} />
