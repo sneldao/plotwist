@@ -469,6 +469,145 @@
 	}
 }
 
+/* Intuitive + delightful layer: nav, stepper, how-to, threshold label, moments */
+
+.solo-mastside {
+	display: grid;
+	justify-items: stretch;
+	gap: 8px;
+}
+
+.solo-shell .solo-sound {
+	padding: 6px 10px;
+	font-size: 11px;
+	font-family: "Courier New", Courier, monospace;
+	letter-spacing: 0.08em;
+}
+
+.solo-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin-bottom: 12px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 900;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.solo-nav a {
+	color: #f6c95e;
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+	padding-bottom: 2px;
+}
+
+.solo-nav a.is-current {
+	border-bottom-color: #e0641f;
+	color: #fff8e8;
+}
+
+.solo-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	list-style: none;
+	margin: 0 0 14px;
+	padding: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.solo-steps li {
+	border: 2px solid rgba(255, 248, 232, 0.45);
+	color: rgba(255, 248, 232, 0.65);
+	padding: 5px 10px;
+}
+
+.solo-steps li.is-done {
+	background: #2446b8;
+	border-color: #2446b8;
+	color: #fff8e8;
+}
+
+.solo-steps li.is-current {
+	background: #e0641f;
+	border-color: #e0641f;
+	color: #1d1812;
+}
+
+.solo-howto {
+	display: grid;
+	gap: 4px;
+	margin-bottom: 14px;
+	border: 2px dashed rgba(255, 248, 232, 0.5);
+	padding: 12px 14px;
+	font-size: 14px;
+}
+
+.solo-howto strong {
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: #f6c95e;
+}
+
+.solo-buyer .solo-buyer__mood {
+	display: block;
+	font-size: 30px;
+	line-height: 1;
+	margin-bottom: 6px;
+}
+
+.solo-threshold-label {
+	margin: 4px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	color: #7fa0ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.solo-buyer--slam {
+		animation: solo-slam 480ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+	}
+
+	.solo-verdict:not([hidden]) .solo-verdict__tag {
+		display: inline-block;
+		animation: solo-stamp 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+	}
+
+	.solo-card--chosen {
+		animation: solo-stamp 260ms ease-out both;
+	}
+}
+
+@keyframes solo-slam {
+	from {
+		transform: scale(1.06) rotate(-1deg);
+		border-color: #e0641f;
+	}
+	to {
+		transform: scale(1) rotate(0deg);
+	}
+}
+
+@keyframes solo-stamp {
+	from {
+		transform: scale(1.35);
+		opacity: 0.4;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
 @media (max-width: 880px) {
 	.solo-stage,
 	.solo-meters,

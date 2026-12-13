@@ -48,11 +48,31 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 					<h1>One lamp. Thirty seconds. Nobody to hide behind.</h1>
 					<p class="solo-runline" data-runline></p>
 				</div>
-				<div class="solo-clock" aria-live="off">
-					<span data-clock-label>SECONDS LEFT</span>
-					<strong data-clock>30</strong>
+				<div class="solo-mastside">
+					<div class="solo-clock" aria-live="off">
+						<span data-clock-label>SECONDS LEFT</span>
+						<strong data-clock>30</strong>
+					</div>
+					<button type="button" class="solo-sound" data-sound aria-pressed="true">Sound on</button>
 				</div>
 			</header>
+
+			<nav class="solo-nav" aria-label="Modes">
+				<a href="?mode=solo" data-nav-solo>Solo</a>
+				<a href="?mode=solo&daily=1" data-nav-daily>Daily</a>
+				<a href="?mode=sell&rehearse=1">Rehearsal</a>
+				<a href="?mode=sell&host=1">Host a room</a>
+				<a href="?mode=showrunner">AI showrunner</a>
+			</nav>
+
+			<ol class="solo-steps" data-steps aria-label="Pitch progress">
+				<li data-step="deal">Deal</li>
+				<li data-step="open">Open</li>
+				<li data-step="reveal">Reveal</li>
+				<li data-step="pivot">Pivot</li>
+				<li data-step="close">Close</li>
+				<li data-step="verdict">Verdict</li>
+			</ol>
 
 			<section class="solo-stage">
 				<div class="solo-product">
@@ -72,6 +92,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 					</dl>
 				</aside>
 				<aside class="solo-buyer" data-buyer-card aria-label="Buyer">
+					<span class="solo-buyer__mood" data-buyer-mood aria-hidden="true">🫥</span>
 					<span class="solo-buyer__tag" data-buyer-tag>UNKNOWN BUYER</span>
 					<strong data-buyer-name>Reveals at 10 seconds. Keep selling.</strong>
 					<p data-buyer-need>Pitch like anyone could walk in. Because one will.</p>
@@ -89,6 +110,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 						<span data-conviction-bar></span>
 						<i data-threshold-marker hidden></i>
 					</div>
+					<p class="solo-threshold-label" data-threshold-label hidden></p>
 					<p class="solo-reaction" data-reaction aria-live="polite"></p>
 				</div>
 				<div class="solo-meter solo-meter--energy">
@@ -112,6 +134,12 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			</section>
 
 			<section class="solo-action">
+				<div class="solo-howto" data-howto>
+					<strong>How it works</strong>
+					<span>1 · Sell the lot aloud (or hold to project) and pick an opening tactic.</span>
+					<span>2 · At 10s the buyer reveals — pivot to their need, never the forbidden claim.</span>
+					<span>3 · Close in the final 5s. Beat their threshold before the buzzer.</span>
+				</div>
 				<button type="button" class="solo-start" data-start>Start 30-second pitch</button>
 				<p class="solo-action__hint" data-action-hint></p>
 				<div class="solo-cards" data-cards role="group" aria-label="Tactic cards"></div>
@@ -151,6 +179,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		hiddenFlaw: panel.querySelector("[data-hidden-flaw]"),
 		forbidden: panel.querySelector("[data-forbidden]"),
 		recovery: panel.querySelector("[data-recovery]"),
+		buyerCard: panel.querySelector("[data-buyer-card]"),
+		buyerMood: panel.querySelector("[data-buyer-mood]"),
 		buyerTag: panel.querySelector("[data-buyer-tag]"),
 		buyerName: panel.querySelector("[data-buyer-name]"),
 		buyerNeed: panel.querySelector("[data-buyer-need]"),
@@ -158,6 +188,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		convictionText: panel.querySelector("[data-conviction-text]"),
 		convictionBar: panel.querySelector("[data-conviction-bar]"),
 		thresholdMarker: panel.querySelector("[data-threshold-marker]"),
+		thresholdLabel: panel.querySelector("[data-threshold-label]"),
+		steps: [...panel.querySelectorAll("[data-steps] li")],
+		howto: panel.querySelector("[data-howto]"),
+		sound: panel.querySelector("[data-sound]"),
 		reaction: panel.querySelector("[data-reaction]"),
 		energyText: panel.querySelector("[data-energy-text]"),
 		energyHint: panel.querySelector("[data-energy-hint]"),
@@ -179,6 +213,91 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		genText: panel.querySelector("[data-gen-text]"),
 		verdict: panel.querySelector("[data-verdict]"),
 	};
+
+	// --- Tiny synth SFX + haptics (created on first gesture; toggleable) ---
+	let soundOn = true;
+	let audioCtx = null;
+	function ensureAudio() {
+		if (!audioCtx) {
+			try {
+				audioCtx = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+			} catch {
+				audioCtx = null;
+			}
+		}
+		if (audioCtx?.state === "suspended") void audioCtx.resume();
+		return audioCtx;
+	}
+	function tone(freq, dur = 0.12, type = "sine", gain = 0.045, delay = 0) {
+		if (!soundOn) return;
+		const ctx = ensureAudio();
+		if (!ctx) return;
+		const at = ctx.currentTime + delay;
+		const osc = ctx.createOscillator();
+		const env = ctx.createGain();
+		osc.type = type;
+		osc.frequency.value = freq;
+		env.gain.setValueAtTime(gain, at);
+		env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+		osc.connect(env).connect(ctx.destination);
+		osc.start(at);
+		osc.stop(at + dur + 0.02);
+	}
+	function vibrate(pattern) {
+		try {
+			navigator.vibrate?.(pattern);
+		} catch {
+			// Haptics are garnish; unsupported devices just skip them.
+		}
+	}
+	const sfx = {
+		card() {
+			tone(520, 0.07, "triangle", 0.04);
+		},
+		reveal() {
+			tone(92, 0.28, "sawtooth", 0.07);
+			tone(214, 0.16, "square", 0.035, 0.06);
+			vibrate([70, 40, 70]);
+		},
+		tierUp() {
+			tone(660, 0.09, "triangle", 0.035);
+		},
+		sold() {
+			tone(523, 0.16, "triangle", 0.05);
+			tone(784, 0.24, "triangle", 0.05, 0.12);
+			vibrate([60, 40, 120]);
+		},
+		unsold() {
+			tone(220, 0.18, "sine", 0.04);
+			tone(164, 0.26, "sine", 0.04, 0.14);
+		},
+	};
+	refs.sound.addEventListener("click", () => {
+		soundOn = !soundOn;
+		refs.sound.textContent = soundOn ? "Sound on" : "Sound off";
+		refs.sound.setAttribute("aria-pressed", String(soundOn));
+		if (soundOn) sfx.card();
+	});
+	if (daily) panel.querySelector("[data-nav-daily]")?.classList.add("is-current");
+	else panel.querySelector("[data-nav-solo]")?.classList.add("is-current");
+
+	function tierIndex(conviction) {
+		return [25, 50, 75, 90].filter((mark) => conviction >= mark).length;
+	}
+	function moodFor(snap) {
+		if (!snap.revealed) return "🫥";
+		if (snap.conviction >= 90) return "🥳";
+		if (snap.conviction >= 75) return "🤩";
+		if (snap.conviction >= 50) return "😏";
+		if (snap.conviction >= 25) return "🤔";
+		return "🧐";
+	}
+	function stepIndexFor(snap) {
+		if (snap.phase === "ready") return 0;
+		if (snap.phase === "opening") return 1;
+		if (snap.phase === "pivot") return snap.closeWindowOpen ? 4 : 3;
+		return 5;
+	}
 
 	// --- Phase 3: generated lots through the existing ShowScript pipeline ---
 	let generatedMode = false;
@@ -481,12 +600,22 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	}
 
 	function render(snap) {
+		const prev = lastSnapshot;
 		lastSnapshot = snap;
 		const best = bestScore();
 		refs.runline.textContent =
 			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${daily ? ` · DAILY ${dailyKey} (UTC)` : ""}${practice ? " · Practice" : ""}`;
 		refs.clock.textContent = String(snap.secondsLeft);
 		refs.clockLabel.textContent = snap.phase === "ready" ? "SECONDS IN PITCH" : "SECONDS LEFT";
+		refs.howto.hidden = snap.phase !== "ready";
+		const stepIndex = stepIndexFor(snap);
+		refs.steps.forEach((step, index) => {
+			step.classList.toggle("is-done", index < stepIndex);
+			step.classList.toggle("is-current", index === stepIndex);
+			if (index === stepIndex) step.setAttribute("aria-current", "step");
+			else step.removeAttribute("aria-current");
+		});
+		refs.buyerMood.textContent = moodFor(snap);
 
 		const signature = `${snap.lot.id}|${snap.lotNumber}`;
 		if (signature !== lotSignature) {
@@ -511,12 +640,15 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.buyerObjection.textContent = snap.buyer.objection;
 			refs.thresholdMarker.hidden = false;
 			refs.thresholdMarker.style.left = `${snap.buyer.threshold}%`;
+			refs.thresholdLabel.hidden = false;
+			refs.thresholdLabel.textContent = `▲ buyer buys at ${snap.buyer.threshold}`;
 		} else {
 			refs.buyerTag.textContent = "UNKNOWN BUYER";
 			refs.buyerName.textContent = "Reveals at 10 seconds. Keep selling.";
 			refs.buyerNeed.textContent = "Pitch like anyone could walk in. Because one will.";
 			refs.buyerObjection.hidden = true;
 			refs.thresholdMarker.hidden = true;
+			refs.thresholdLabel.hidden = true;
 		}
 
 		refs.convictionText.textContent = String(snap.conviction);
@@ -564,6 +696,29 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		renderCards(snap);
 		renderVerdict(snap);
 		updateGenControls(snap);
+
+		// Moment feedback: reveal slam, card ticks, tier-up blips, verdict sting.
+		if (prev && !prev.revealed && snap.revealed) {
+			sfx.reveal();
+			refs.buyerCard.classList.remove("solo-buyer--slam");
+			void refs.buyerCard.offsetWidth;
+			refs.buyerCard.classList.add("solo-buyer--slam");
+		}
+		if (
+			prev &&
+			(prev.choices.opening !== snap.choices.opening ||
+				prev.choices.pivot !== snap.choices.pivot ||
+				prev.choices.closer !== snap.choices.closer)
+		) {
+			sfx.card();
+		}
+		if (prev && snap.revealed && tierIndex(snap.conviction) > tierIndex(prev.conviction)) {
+			sfx.tierUp();
+		}
+		if (prev && !prev.result && snap.result) {
+			if (snap.result.sold) sfx.sold();
+			else sfx.unsold();
+		}
 	}
 
 	const unsubscribe = game.subscribe(render);

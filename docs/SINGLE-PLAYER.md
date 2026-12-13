@@ -21,6 +21,15 @@ score line) and `solo.css`. `tests/solo.test.js` covers windows, dead-air
 drain, forbidden pivot, no-consecutive-repeat, run completion, queueLot, and
 a fairness floor proving every curated lot winnable with best play.
 
+UX polish (13 Dec, after Phase 4): mode nav (Solo/Daily/Rehearsal/Host a
+room/AI showrunner), a Deal→Open→Reveal→Pivot→Close→Verdict stepper, a
+ready-screen “How it works” strip that hides once the pitch starts, a
+labelled conviction threshold (“buyer buys at N”), buyer mood by conviction
+tier, and moment feedback — reveal slam, card stamps, tier-up/sale stings
+via a tiny toggleable synth (WebAudio) plus haptics where available. All
+animation is `prefers-reduced-motion` gated; sound defaults on but only
+ever starts from a user gesture.
+
 Phase 3 (`generated-lot.js`): with “Generated lots” toggled on in the panel,
 the next lot is generated live through the existing ShowScript pipeline —
 a buyer-theme brief (≤280 chars, the Edge Function limit) → Nebius/OpenUI
