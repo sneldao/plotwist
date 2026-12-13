@@ -267,6 +267,10 @@
 	opacity: 0.8;
 }
 
+.solo-tele-actions {
+	margin-top: 12px;
+}
+
 .solo-action {
 	border: 3px solid #f6c95e;
 	background: rgba(246, 234, 208, 0.06);

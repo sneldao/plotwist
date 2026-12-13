@@ -19,9 +19,12 @@ mode](docs/SINGLE-PLAYER.md) at `?mode=solo` is the solo game built from
 these surfaces — a simulated buyer with an explainable conviction model,
 tactic cards plus optional voice energy (or hold-to-project), practice
 receipts and 3-lot arcade runs, with opt-in live-generated lots (validated
-ShowScripts adapted to solo lots, curated deck as labelled fallback). Local
-gameplay: no camera or accounts; generated lots use the same Supabase Edge
-Function as showrunner rooms.
+ShowScripts adapted to solo lots, curated deck as labelled fallback), a
+deterministic daily lot (`?mode=solo&daily=1`) and an optional Livewire-shaped
+telemetry bridge (scripted replay or `plotwist:telemetry` events; warmth
+bonus, never camera evidence unless a host supplies it). Local gameplay: no
+camera or accounts; generated lots use the same Supabase Edge Function as
+showrunner rooms.
 
 **Burn the Chat direction** is the in-progress OpenUI buildathon concept:
 plotwist becomes an AI showrunner whose single generated program drives the

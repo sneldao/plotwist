@@ -812,3 +812,27 @@ Verification: `tests/solo-generated.test.js` + queueLot tests — suite now
 **60/60**; lint clean; validate + build pass. Browser session closed and
 verified gone; all local dev servers stopped afterwards. Daily lots remain
 unbuilt (Phase 4, evidence-gated).
+
+## 2026-12-13 (later still) — commit/push, then Phase 4: daily lot + telemetry bridge
+
+Committed the accumulated tree as `0fc4704`, integrated remote PR #1
+(mystery-lot playtest, `7974c09`) via merge `8d578d1` (overlaps resolved to
+the evolved HEAD versions; identical rehearsal core files), verified
+60/60 + lint/build, and pushed to `origin/main` with the `sneldao`
+credential. GitHub Pages redeploys from `main`.
+
+Phase 4 built: **daily lot** (`src/solo/daily.js` — FNV hash of the UTC
+date key into the curated deck; `?mode=solo&daily=1`, single-lot, date in
+the run line and copyable score) and **Livewire telemetry bridge**
+(`src/solo/telemetry.js` — validates/labels Livewire-shaped samples from
+the scripted replay fixture or `plotwist:telemetry` CustomEvents, expires
+stale reads after 1.5s; talking feeds voice energy, sustained happy while
+voiced charges a capped warmth bonus +5/+10 receipted in the breakdown).
+Tests: daily determinism/rotation, warmth charge rules, bridge
+validation/staleness — suite now **63/63**; lint clean; validate + build
+pass. Browser-verified: daily dealt Backward Suitcase for 2026-12-13, and
+the replay bridge earned warmth +5 during a pitch while labelled
+“scripted fixture, not camera evidence”. Browser closed/verified gone and
+dev server stopped. No retention data exists yet for daily/bridge — the
+Phase-4 gate in the design doc was waived by explicit direction; revisit
+based on play, not more features.

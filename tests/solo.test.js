@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SOLO_LOTS } from "../src/solo/deck.js";
+import { dailyLotForDate, utcDateKey } from "../src/solo/daily.js";
 import { createSoloGame, rankForScore } from "../src/solo/machine.js";
+import { createTelemetryBridge } from "../src/solo/telemetry.js";
 
 // random() ~1 keeps Fisher-Yates order stable: deck pops from the end, so
 // the first lot dealt is the last deck entry unless a test says otherwise.
@@ -185,6 +187,54 @@ test("queueLot deals a validated generated lot next and rejects malformed ones",
 	assert.equal(game.snapshot(t0 + 30_000).lot.id, "generated-second");
 	assert.equal(game.snapshot(t0 + 30_000).lotNumber, 2);
 	game.dispose();
+});
+
+test("daily lot is deterministic per UTC date and varies across dates", () => {
+	assert.match(utcDateKey(new Date(Date.UTC(2026, 11, 13, 23, 59))), /^2026-12-13$/);
+	assert.match(utcDateKey(new Date(Date.UTC(2026, 11, 14, 0, 1))), /^2026-12-14$/);
+	const a = dailyLotForDate("2026-12-13");
+	const b = dailyLotForDate("2026-12-13");
+	assert.equal(a.id, b.id);
+	assert.ok(SOLO_LOTS.some((lot) => lot.id === a.id));
+	const seen = new Set();
+	for (let day = 1; day <= 31; day += 1) {
+		seen.add(dailyLotForDate(`2026-12-${String(day).padStart(2, "0")}`).id);
+	}
+	assert.ok(seen.size >= 5, `daily should rotate, saw ${seen.size} lots in December`);
+});
+
+test("warmth bonus needs sustained happy while voiced and caps at +10", () => {
+	const { game, now } = makeGame();
+	const t0 = now();
+	game.startPitch(t0);
+	// Happy but silent: no charge.
+	for (let at = t0 + 1000; at <= t0 + 6000; at += 1000) game.tick(at, false, 0.9);
+	assert.equal(game.snapshot(t0 + 6000).energy.happyMs, 0);
+	// Voiced + happy builds charge: +5 at 5s, +10 at 10s.
+	for (let at = t0 + 7000; at <= t0 + 11_000; at += 1000) game.tick(at, true, 0.8);
+	assert.equal(game.snapshot(t0 + 11_000).energy.warmthBonusPoints, 5);
+	for (let at = t0 + 12_000; at <= t0 + 16_000; at += 1000) game.tick(at, true, 0.8);
+	assert.equal(game.snapshot(t0 + 16_000).energy.warmthBonusPoints, 10);
+	game.tick(t0 + 30_000, true, 0.8);
+	const closed = game.snapshot(t0 + 30_000);
+	assert.equal(closed.result.breakdown.warmthPoints, 10);
+	assert.ok(closed.result.stats.happyMs >= 10_000);
+	game.dispose();
+});
+
+test("telemetry bridge validates samples, labels source and expires stale reads", () => {
+	const bridge = createTelemetryBridge();
+	assert.equal(bridge.read(1000).source, "none");
+	assert.equal(bridge.ingest({ talking: "yes" }, 1000), false);
+	assert.equal(bridge.ingest({ talking: true, happy: 0.7, signal: "replay" }, 1000, "replay"), true);
+	assert.deepEqual(bridge.read(1200), { talking: true, happy: 0.7, signal: "replay", source: "replay" });
+	const stale = bridge.read(1000 + 1501);
+	assert.equal(stale.signal, "stale");
+	assert.equal(stale.talking, null);
+	// Out-of-range happy clamps rather than leaking into scoring.
+	assert.equal(bridge.ingest({ happy: 4 }, 5000, "external"), true);
+	assert.equal(bridge.read(5000).happy, 1);
+	assert.equal(bridge.read(5000).source, "external");
 });
 
 test("every curated lot is winnable with best play (fairness floor)", () => {
