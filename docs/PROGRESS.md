@@ -836,3 +836,18 @@ the replay bridge earned warmth +5 during a pitch while labelled
 dev server stopped. No retention data exists yet for daily/bridge — the
 Phase-4 gate in the design doc was waived by explicit direction; revisit
 based on play, not more features.
+
+## 2026-12-13 (later still) — solo UX polish: intuitive, cohesive, delightful
+
+Solo panel pass: cross-mode nav (Solo/Daily/Rehearsal/Host a room/AI
+showrunner) so the modes read as one product; Deal→Open→Reveal→Pivot→
+Close→Verdict stepper driven by snapshot phase; ready-only “How it works”
+strip; labelled conviction threshold; buyer mood emoji by conviction tier;
+reveal slam / card stamp / verdict stamp animations (reduced-motion gated);
+toggleable WebAudio stings (card tick, reveal thud, tier-up, sold/unsold)
+created only after a user gesture, plus `navigator.vibrate` moments where
+available. Sound toggle lives in the masthead. No mechanic, scoring or
+deck changes. Verified in-browser: ready screen shows nav/stepper/how-to;
+mid-pitch stepper sits on Pivot with Reveal done, mood/threshold label
+correct, sound toggles without error. 63/63 tests, lint clean, build pass;
+browser closed and dev server stopped.
