@@ -151,6 +151,16 @@ function mountJoinForm(root) {
 }
 
 export async function bootSales(root, params) {
+	if (params.get("rehearse") === "1") {
+		const [{ createSalesRehearsal }, { mountSalesStage }] = await Promise.all([
+			import("./sales-rehearsal.js"),
+			import("../stage/sales.js"),
+		]);
+		const show = createSalesRehearsal();
+		const unmount = mountSalesStage(root, show, { rehearsal: true });
+		return { dispose() { unmount(); show.dispose(); } };
+	}
+
 	const hostParam = params.get("host");
 	const roomParam = params.get("room");
 

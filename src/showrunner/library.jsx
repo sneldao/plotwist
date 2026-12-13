@@ -91,6 +91,26 @@ const TwistOption = defineComponent({
 		const role = useRole();
 		const state = useShowrunnerState();
 		const triggerAction = useTriggerAction();
+		const isWinningTwist = state.twistRevealed && state.twistWinner === props.id;
+		// Once the twist lands, the winning option becomes the broadcast
+		// interrupt on the projector and the seller's private cue to improvise.
+		if (role === "projector" && isWinningTwist && state.phase === "live") {
+			return (
+				<div className="sr-takeover" role="status">
+					<span>PLOT TWIST</span>
+					<strong>{props.label}</strong>
+				</div>
+			);
+		}
+		if (role === "seller" && isWinningTwist && state.phase !== "closed") {
+			return (
+				<aside className="sr-twistcue">
+					<span>PLOT TWIST — SELL NOW</span>
+					<strong>{props.label}</strong>
+					<p>{props.sellerCue}</p>
+				</aside>
+			);
+		}
 		if (!visibleTo("audience", role) || state.twistRevealed || state.phase === "closed") return null;
 		const selected = state.myTwistVote === props.id || (!state.myTwistVote && state.twistWinner === props.id);
 		return (
@@ -184,7 +204,7 @@ const StageScene = defineComponent({
 					</div>
 					<div>
 						<span>SOLD</span>
-						<strong>{state.soldCount}</strong>
+						<strong key={state.soldCount} className="sr-stage__sold">{state.soldCount}</strong>
 					</div>
 					<div>
 						<span>TWIST</span>
@@ -236,6 +256,16 @@ const AudienceScene = defineComponent({
 		const role = useRole();
 		const state = useShowrunnerState();
 		const triggerAction = useTriggerAction();
+		// Projector and seller never see the voting UI, but after the reveal the
+		// winning TwistOption renders its takeover/cue on their surfaces.
+		if ((role === "projector" || role === "seller") && state.twistRevealed) {
+			return (
+				<>
+					{renderNode(props.twistA)}
+					{renderNode(props.twistB)}
+				</>
+			);
+		}
 		if (!visibleTo("audience", role)) return null;
 		if (state.phase === "closed") {
 			return (

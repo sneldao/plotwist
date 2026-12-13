@@ -55,6 +55,10 @@ export function createLivewireMachine(options = {}) {
 		silenceMs: 0,
 		unlockedIds: [],
 		brightIdeaUnlocked: false,
+		peakWarmth: 0,
+		deadAirCount: 0,
+		currentDeadAirMs: 0,
+		longestDeadAirMs: 0,
 		scoringActive: true,
 		seenInput: false,
 		lastInputAt: null,
@@ -95,8 +99,16 @@ export function createLivewireMachine(options = {}) {
 		else if (state.talking === false) state.silenceMs += dt;
 		else state.silenceMs = 0;
 
+		const wasDeadAir = state.deadAir;
 		state.deadAir = state.talking === false && state.silenceMs >= tuning.deadAirMs;
 		state.activeCharge = state.talking === true && state.smiling && !state.deadAir;
+		if (state.deadAir) {
+			if (!wasDeadAir) state.deadAirCount += 1;
+			state.currentDeadAirMs = state.silenceMs - tuning.deadAirMs;
+			state.longestDeadAirMs = Math.max(state.longestDeadAirMs, state.currentDeadAirMs);
+		} else {
+			state.currentDeadAirMs = 0;
+		}
 
 		if (state.activeCharge) {
 			state.warmth += tuning.chargePerSecond * (dt / 1000);
@@ -106,6 +118,7 @@ export function createLivewireMachine(options = {}) {
 			state.warmth -= tuning.decayPerSecond * (dt / 1000);
 		}
 		state.warmth = clamp(state.warmth, 0, tuning.maxWarmth);
+		state.peakWarmth = Math.max(state.peakWarmth, state.warmth);
 		unlockCards();
 	}
 
@@ -123,6 +136,9 @@ export function createLivewireMachine(options = {}) {
 			unlockedCards,
 			nextCard: cards.find((card) => !state.unlockedIds.includes(card.id)) ?? null,
 			brightIdeaUnlocked: state.brightIdeaUnlocked,
+			peakWarmth: rounded(state.peakWarmth),
+			deadAirCount: state.deadAirCount,
+			longestDeadAirMs: Math.round(state.longestDeadAirMs),
 			scoringActive: state.scoringActive,
 		};
 	}
@@ -201,6 +217,10 @@ export function createLivewireMachine(options = {}) {
 			state.silenceMs = 0;
 			state.unlockedIds = [];
 			state.brightIdeaUnlocked = false;
+			state.peakWarmth = 0;
+			state.deadAirCount = 0;
+			state.currentDeadAirMs = 0;
+			state.longestDeadAirMs = 0;
 			state.scoringActive = true;
 			state.seenInput = false;
 			state.lastInputAt = null;

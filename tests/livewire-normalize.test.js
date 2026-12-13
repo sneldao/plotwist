@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeSmartSpectraFace } from "../src/livewire/normalize.js";
+import { smartSpectraSampleForGame } from "../src/livewire/smartspectra.js";
 import { scriptedLivewireSample } from "../src/livewire/replay.js";
 
 const us = (ms) => ms * 1000;
@@ -88,4 +89,20 @@ test("replay source follows wall-clock time while looping its script", async (t)
 		assert.ok(emitted[index].at >= emitted[index - 1].at);
 	}
 	await source.stop();
+});
+
+test("live SmartSpectra samples use host arrival time for game ordering", () => {
+	const receivedAt = 1_800_000;
+	const sample = smartSpectraSampleForGame(
+		{
+			face: {
+				talking: [{ detected: true, stable: true, timestamp: us(10000) }],
+				expression: [{ stable: true, timestamp: us(10020), scores: [{ type: 5, confidence: 82 }] }],
+			},
+		},
+		receivedAt,
+	);
+	assert.equal(sample.at, receivedAt);
+	assert.equal(sample.measuredAt, 10020);
+	assert.equal(sample.talking, true);
 });

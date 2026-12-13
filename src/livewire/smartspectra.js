@@ -1,5 +1,45 @@
 import { normalizeSmartSpectraFace } from "./normalize.js";
 
+const PRESAGE_ENDPOINTS = [
+	"https://api.physiology.presagetech.com",
+	"https://cont-api.physiology.presagetech.com",
+];
+
+async function prewarmPresageNetwork() {
+	if (typeof window !== "undefined" && typeof window.__plotwistHost?.prewarmPresage === "function") {
+		try {
+			await window.__plotwistHost.prewarmPresage();
+			return;
+		} catch {
+			// Startup still proceeds; the native SDK performs the authoritative check.
+		}
+	}
+	await Promise.all(
+		PRESAGE_ENDPOINTS.map(async (url) => {
+			try {
+				await fetch(url, {
+					method: "HEAD",
+					mode: "no-cors",
+					cache: "no-store",
+					signal: AbortSignal.timeout(3500),
+				});
+			} catch {
+				// The SDK still performs its own authoritative entitlement check.
+			}
+		}),
+	);
+}
+
+export function smartSpectraSampleForGame(metrics, receivedAt) {
+	const sample = normalizeSmartSpectraFace(metrics, receivedAt);
+	if (!sample) return null;
+	return {
+		...sample,
+		measuredAt: sample.at,
+		at: receivedAt,
+	};
+}
+
 export function createSmartSpectraLivewireSource({ apiKey } = {}) {
 	let sdk = null;
 	let stopping = false;
@@ -30,6 +70,7 @@ export function createSmartSpectraLivewireSource({ apiKey } = {}) {
 				import("@smartspectra/node-sdk/messages"),
 			]);
 			stopping = false;
+			await prewarmPresageNetwork();
 			sdk = new SmartSpectraSDK({
 				apiKey,
 				requestedMetrics: [...faceMetrics],
@@ -39,10 +80,10 @@ export function createSmartSpectraLivewireSource({ apiKey } = {}) {
 			sdk.on("metrics", (buffer, timestampUs) => {
 				if (!measurementValid) return;
 				try {
-					const eventAt = Number.isFinite(timestampUs) ? timestampUs / 1000 : callbacks.now();
-					const sample = normalizeSmartSpectraFace(decodeMetrics(buffer), eventAt);
+					const receivedAt = callbacks.now();
+					const sample = smartSpectraSampleForGame(decodeMetrics(buffer), receivedAt);
 					if (sample) {
-						sample.at = eventAt;
+						sample.measuredCallbackAt = Number.isFinite(timestampUs) ? timestampUs / 1000 : null;
 						callbacks.emit(sample);
 					}
 				} catch (err) {

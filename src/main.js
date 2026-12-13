@@ -101,6 +101,12 @@ async function boot() {
 		return;
 	}
 
+	if (mode === "solo") {
+		const { mountSolo } = await import("./solo/panel.js");
+		liveShow = { dispose: mountSolo(app, { practice: params.get("practice") === "1" }) };
+		return;
+	}
+
 	const sales =
 		mode === "sell" ||
 		(mode !== "channels" &&

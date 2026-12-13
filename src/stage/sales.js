@@ -43,20 +43,25 @@ function pad(n) {
 	return v === null ? "--" : String(v).padStart(2, "0");
 }
 
-export function mountSalesStage(root, show) {
+export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 	const el = document.createElement("section");
 	el.className = "pt-sales";
 	el.dataset.phase = "ready";
+	if (rehearsal) el.dataset.rehearsal = "true";
 	el.innerHTML = `
 		<header class="pt-sales__mast">
 			<span class="pt-sales__brand">plotwist</span>
 			<span class="pt-sales__net">SHOPPING NETWORK</span>
+			<span class="pt-sales__onair" hidden aria-hidden="true"><i></i>ON AIR</span>
 			<span class="pt-sales__seller">SELLER <b class="pt-sales__pitch">--</b></span>
 		</header>
+		<div class="pt-sales__airborne" role="status" aria-live="assertive" hidden>
+			<span>ON AIR</span>
+			<b class="pt-sales__airborne-copy">${rehearsal ? "Sell it now" : "Sell the lamp now"}</b>
+		</div>
 		<div class="pt-sales__board">
 			<figure class="pt-sales__art">
-				<img class="pt-sales__img" alt="" />
-				<figcaption class="pt-sales__title"></figcaption>
+				${rehearsal ? `<div class="pt-sales__lot"><span>MYSTERY LOT</span><h1 class="pt-sales__lot-name"></h1></div><figcaption class="pt-sales__title"></figcaption>` : `<img class="pt-sales__img" alt="" /><figcaption class="pt-sales__title"></figcaption>`}
 			</figure>
 			<div class="pt-sales__panel">
 				<div class="pt-sales__dial">
@@ -74,14 +79,51 @@ export function mountSalesStage(root, show) {
 				<span class="pt-sales__stamp" hidden>FIRST SALE</span>
 			</div>
 			<aside class="pt-sales__buy">
+				${rehearsal ? `
+				<h2 class="pt-sales__buy-title">Buyer desk</h2>
+				<div class="pt-sales__twist" role="status" aria-atomic="true">
+					<p class="pt-sales__buyer-wait">Buyer under wraps. Look here when the clock hits 20.</p>
+					<div class="pt-sales__buyer-brief" hidden>
+						<span>PLOT TWIST / YOUR BUYERS</span>
+						<h3 class="pt-sales__buyer-name"></h3>
+						<p class="pt-sales__buyer-need"></p>
+					</div>
+				</div>
+				<button class="pt-sales__trial-buy" type="button" disabled>I'd buy it</button>
+				<p class="pt-sales__trial-note">Practice only. No phones or payments.</p>
+				` : `
 				<h2 class="pt-sales__buy-title">Scan to be a buyer</h2>
 				<div class="pt-sales__qr"></div>
+				<section class="pt-sales__wire" aria-label="Livewire performance" hidden>
+					<div class="pt-sales__wire-head">
+						<span>LIVEWIRE</span>
+						<b class="pt-sales__wire-state">LISTENING</b>
+					</div>
+					<div class="pt-sales__wire-meter">
+						<div class="pt-sales__wire-meter-top">
+							<span>Warmth</span>
+							<b class="pt-sales__warmth">0</b>
+						</div>
+						<div class="pt-sales__wire-bar"><i></i></div>
+					</div>
+					<div class="pt-sales__wire-lights">
+						<span class="pt-sales__wire-light pt-sales__wire-voice"><i class="pt-sales__wire-dot"></i>VOICE</span>
+						<span class="pt-sales__wire-light pt-sales__wire-smile"><i class="pt-sales__wire-dot"></i>SMILE</span>
+					</div>
+					<div class="pt-sales__wire-secrets">
+						<span>SECRETS</span>
+						<b class="pt-sales__secret-count">0/3</b>
+						<div class="pt-sales__secret-pips" aria-hidden="true"><i class="pt-sales__secret-pip"></i><i class="pt-sales__secret-pip"></i><i class="pt-sales__secret-pip"></i></div>
+					</div>
+				</section>
+				`}
 			</aside>
 		</div>
 		<div class="pt-sales__controls">
 			<button type="button" class="pt-sales__action" hidden></button>
 			<button type="button" class="pt-sales__sound" aria-pressed="false" hidden>Studio sound: off</button>
 			<p class="pt-sales__cue"></p>
+			${rehearsal ? '<a class="pt-sales__rehearsal-back" href="./">Back to plotwist</a>' : ''}
 			<p class="pt-sales__error" role="status" hidden></p>
 		</div>`;
 
@@ -99,6 +141,22 @@ export function mountSalesStage(root, show) {
 		sound: el.querySelector(".pt-sales__sound"),
 		cue: el.querySelector(".pt-sales__cue"),
 		error: el.querySelector(".pt-sales__error"),
+		wire: el.querySelector(".pt-sales__wire"),
+		wireState: el.querySelector(".pt-sales__wire-state"),
+		warmth: el.querySelector(".pt-sales__warmth"),
+		wireBar: el.querySelector(".pt-sales__wire-bar i"),
+		wireVoice: el.querySelector(".pt-sales__wire-voice"),
+		wireSmile: el.querySelector(".pt-sales__wire-smile"),
+		secretCount: el.querySelector(".pt-sales__secret-count"),
+		secretPips: [...el.querySelectorAll(".pt-sales__secret-pips i")],
+		onair: el.querySelector(".pt-sales__onair"),
+		airborne: el.querySelector(".pt-sales__airborne"),
+		lotName: el.querySelector(".pt-sales__lot-name"),
+		buyerWait: el.querySelector(".pt-sales__buyer-wait"),
+		buyerBrief: el.querySelector(".pt-sales__buyer-brief"),
+		buyerName: el.querySelector(".pt-sales__buyer-name"),
+		buyerNeed: el.querySelector(".pt-sales__buyer-need"),
+		trialBuy: el.querySelector(".pt-sales__trial-buy"),
 	};
 
 	root.appendChild(el);
@@ -108,6 +166,7 @@ export function mountSalesStage(root, show) {
 		el.classList.toggle("pt-sales--livewire", active);
 		el.classList.toggle("pt-sales--deadair", active && state.deadAir === true);
 		el.classList.toggle("pt-sales--bright", active && state.brightIdeaUnlocked === true);
+		ui.wire.hidden = !active;
 		if (!active) {
 			el.style.removeProperty("--lamp-brightness");
 			el.style.removeProperty("--lamp-saturate");
@@ -115,6 +174,29 @@ export function mountSalesStage(root, show) {
 			return;
 		}
 		const power = Math.min(1, Math.max(0, state.warmth / 100));
+		const wireMode = state.deadAir
+			? "deadair"
+			: state.brightIdeaUnlocked
+				? "bright"
+				: state.activeCharge
+					? "charging"
+					: "listening";
+		ui.wire.dataset.mode = wireMode;
+		ui.wireState.textContent = state.deadAir
+			? "DEAD AIR"
+			: state.brightIdeaUnlocked
+				? "BRIGHT IDEA"
+				: state.activeCharge
+					? "CHARGING"
+					: "LISTENING";
+		ui.warmth.textContent = String(Math.round(state.warmth));
+		ui.wireBar.style.width = `${Math.round(power * 100)}%`;
+		ui.wireVoice.dataset.on = String(state.talking === true);
+		ui.wireSmile.dataset.on = String(state.smiling === true);
+		ui.secretCount.textContent = `${state.unlockedCards.length}/3`;
+		ui.secretPips.forEach((pip, index) => {
+			pip.dataset.on = String(index < state.unlockedCards.length);
+		});
 		const brightness = state.deadAir ? 0.58 : 0.68 + power * 0.48;
 		const saturate = state.deadAir ? 0.55 : 0.72 + power * 0.35;
 		const glow = state.deadAir ? 0.05 : 0.1 + power * 0.65;
@@ -123,8 +205,24 @@ export function mountSalesStage(root, show) {
 		el.style.setProperty("--lamp-glow-opacity", glow.toFixed(3));
 	}
 
-	const livewire = mountLivewirePanel({ onState: renderLivewireEffect });
-	el.querySelector(".pt-sales__buy").append(livewire.element);
+	const livewire = rehearsal
+		? null
+		: mountLivewirePanel({
+				onState: renderLivewireEffect,
+				onPitchAction(method) {
+					const action = actionFor(lastSnap, lastEff);
+					if (action?.method === method) ui.action.click();
+				},
+			});
+	if (livewire) {
+		const controls = el.querySelector(".pt-sales__controls");
+		controls.insertBefore(livewire.stopButton, ui.sound);
+		controls.insertBefore(livewire.launcher, livewire.stopButton);
+		el.querySelector(".pt-sales__art").insertBefore(livewire.cardsElement, ui.title);
+		el.append(livewire.element);
+	}
+
+	ui.trialBuy?.addEventListener("click", () => show.buy());
 
 	let disposed = false;
 	let lastQrKey = "";
@@ -196,11 +294,13 @@ export function mountSalesStage(root, show) {
 		return Math.max(0, Math.min(LIVE_SECONDS, Math.ceil((t - nowFor(snap)) / 1000)));
 	}
 
-	function phaseCue(eff) {
+	function phaseCue(eff, buyer) {
+		if (rehearsal && eff === "ready") return "Local rehearsal. Sell the mystery lot when you go on air.";
+		if (rehearsal && eff === "live") return buyer ? "Keep pitching. Make it work for your new buyers." : "Start selling. Your buyer is still a mystery.";
 		if (eff === "ready")
 			return "Choose a seller. Start the clock when they're ready.";
 		if (eff === "live")
-			return "Sell us the lamp. Buyers: tap when you're convinced.";
+			return "You are on air — sell the lamp now. Buyers: tap when you're convinced.";
 		if (eff === "closed") return "Time's up. Bring up the next seller.";
 		return "";
 	}
@@ -254,6 +354,25 @@ export function mountSalesStage(root, show) {
 		if (src === lastImg) return;
 		lastImg = src;
 		ui.img.src = src;
+	}
+
+	function renderRehearsal(snap, eff, title) {
+		const buyer = snap?.buyer;
+		if (ui.lotName.textContent !== title) ui.lotName.textContent = title;
+		const feature = snap?.product?.feature ?? "";
+		if (ui.title.textContent !== feature) ui.title.textContent = feature;
+		ui.buyerWait.hidden = !!buyer;
+		if (buyer) {
+			if (ui.buyerName.textContent !== buyer.name) ui.buyerName.textContent = buyer.name;
+			if (ui.buyerNeed.textContent !== buyer.need) ui.buyerNeed.textContent = buyer.need;
+		} else {
+			ui.buyerName.textContent = "";
+			ui.buyerNeed.textContent = "";
+		}
+		ui.buyerBrief.hidden = !buyer;
+		const bought = snap?.soldCount === 1;
+		ui.trialBuy.disabled = !buyer || eff !== "live" || bought;
+		ui.trialBuy.textContent = bought ? "Bought!" : "I'd buy it";
 	}
 
 	function actionFor(snap, eff) {
@@ -363,8 +482,8 @@ export function mountSalesStage(root, show) {
 			ui.sold.classList.remove("pt-sales__sold--settle");
 			ui.stamp.hidden = true;
 			errorContext = null;
-			livewire.reset();
-			if (sellerAdvanced) livewire.stop().catch(() => {});
+			livewire?.reset();
+			if (sellerAdvanced) livewire?.stop().catch(() => {});
 		}
 
 		const eff = effectivePhase(snap);
@@ -376,7 +495,7 @@ export function mountSalesStage(root, show) {
 		// render after the tab was hidden.
 		if (!fromResync && snap?.isHost === true && document.visibilityState !== "hidden") {
 			if (lastCueEff === "ready" && eff === "live") {
-				livewire.reset();
+				livewire?.reset();
 				audio.play("open");
 			} else if (lastCueEff === "live" && eff === "closed") audio.play("close");
 		}
@@ -395,18 +514,25 @@ export function mountSalesStage(root, show) {
 			typeof snap?.product?.title === "string" && snap.product.title.trim()
 				? snap.product.title
 				: DEFAULT_TITLE;
-		if (ui.title.textContent !== title) ui.title.textContent = title;
-		renderImage(snap);
-		renderQr(snap);
+		if (rehearsal) {
+			renderRehearsal(snap, eff, title);
+		} else {
+			if (ui.title.textContent !== title) ui.title.textContent = title;
+			renderImage(snap);
+			renderQr(snap);
+		}
 
 		const clockText = remaining === null ? "--" : String(remaining);
 		if (ui.clock.textContent !== clockText) ui.clock.textContent = clockText;
 		const label = phaseLabel(eff, remaining);
 		if (ui.phase.textContent !== label) ui.phase.textContent = label;
 		el.dataset.phase = eff;
-		const cue = phaseCue(eff);
+		ui.onair.hidden = eff !== "live";
+		ui.airborne.hidden = eff !== "live";
+		const cue = phaseCue(eff, snap?.buyer);
 		if (ui.cue.textContent !== cue) ui.cue.textContent = cue;
-		livewire.setScoringActive(eff === "live");
+		livewire?.setScoringActive(eff === "live");
+		livewire?.setGamePhase(eff);
 		paintControls();
 		syncSoundControl();
 
@@ -428,7 +554,7 @@ export function mountSalesStage(root, show) {
 	document.addEventListener("visibilitychange", resync);
 	window.addEventListener("pageshow", resync);
 
-	ui.img.addEventListener("error", () => {
+	ui.img?.addEventListener("error", () => {
 		if (!lastImg || lastImg === lampUrl) return;
 		imgBroken = lastImg;
 		lastImg = lampUrl;
@@ -446,7 +572,7 @@ export function mountSalesStage(root, show) {
 		window.removeEventListener("pageshow", resync);
 		if (typeof unsub === "function") unsub();
 		if (qrCleanup) qrCleanup();
-		livewire.dispose();
+		livewire?.dispose();
 		el.remove();
 	};
 }

@@ -132,6 +132,12 @@ real pitch deadlines, and does not alter an existing room.
   receipt intact, expiry, and `SELLER 02 / SOLD 0` without rescanning all
   passed. This wasn't a physical phone or a mobile-data test.
 
+The mystery-lot/buyer-reveal rehearsal at `?mode=sell&rehearse=1` is currently
+frontend-only and uses none of these tables or RPCs. Multiplayer mystery lots
+would need a future additive migration for the authoritative deal, reveal
+deadline and sale-window rule; do not treat the rehearsal as deployed room
+behavior.
+
 ## Showrunner room synchronization (deployed)
 
 Migration `20261211122000_sales_showrunner.sql` is additive. It extends

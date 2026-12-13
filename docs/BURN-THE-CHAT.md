@@ -1,14 +1,17 @@
 # Burn the Chat — AI showrunner direction
 
-**Status: deployed generated multiplayer room proof achieved; polish,
-automatic pregeneration and real-room playtest remain.** This document is the
+**Status: deployed generated multiplayer room proof achieved; next-show
+pregeneration, twist takeover/seller cue and the offline-safe demo arm are
+built (13 Dec); the submission kit is in
+[docs/BURN-SUBMISSION.md](BURN-SUBMISSION.md) and a real-room playtest
+remains.** This document is the
 design, architecture, prize strategy and evidence contract for adapting
 plotwist for the [Burn the Chat](https://www.burnthechat.com/) OpenUI
 buildathon. Real OpenUI Lang generation, per-pitch persistence and synchronized
 projector/phone state are now proven through the deployed backend. Do not
 overclaim the remaining evidence: there has not yet been a five-person
-physical playtest, Livewire camera telemetry is not wired into multiplayer
-rooms, and seller cues are visually role-hidden rather than cheat-proof.
+physical playtest, OpenUI showrunner rooms do not consume Livewire camera
+telemetry yet, and seller cues are visually role-hidden rather than cheat-proof.
 
 Entries close **20 December 2026 at 11:59 PM PT**. The primary target is the
 **Wildcard** track, with **Hottest Build** as a separate distribution effort.
@@ -319,7 +322,11 @@ criterion.
 ## Hottest Build plan
 
 Hottest Build is a distribution contest, not just a quality contest. Target
-at least **50 votes** rather than merely beating the current early leaderboard.
+as many votes as distribution can earn: by 13 Dec the overall leader was
+already at 225 votes, so treat Hottest Build as a blitz, not a threshold.
+The judged Wildcard prize (originality / real demo / audience reaction) is
+the winnable target; the paste-ready submission, film and vote plan is in
+[docs/BURN-SUBMISSION.md](BURN-SUBMISSION.md).
 
 - Submit around **15–16 December** if the demo is credible; do not wait until
   the deadline.
@@ -420,17 +427,23 @@ Multiplayer room evidence:
 
 Remaining limitations and non-claims:
 
-- The host must generate each seller's program while that pitch is ready.
-  Automatic next-round pregeneration is not built yet.
+- Next-show pregeneration is built (13 Dec): the host console streams the
+  next seller's program host-locally during the live pitch (automatically
+  after the twist reveal, or via “Pre-generate next show”) and arms it
+  automatically when the next pitch becomes ready. Manual generation while
+  a pitch is ready remains the fallback. A curated demo ShowScript can also
+  be armed offline-safe; it is labelled `demo-fixture` in the room UI and
+  must never be presented as live generation.
 - If no generated program is armed, the fixture keeps the broad flow visible
   but twist voting is degraded because the database has no generated twist
   ids to validate.
 - Seller cues are visually hidden by role surface, not cheat-proof: the full
   ShowScript is room state so every member can render the same program, and a
   technically inclined audience member could inspect it.
-- Livewire telemetry in multiplayer rooms is still offline/optional display
-  state. Scripted reducer replay is evidence for the component bridge only;
-  it is not live SmartSpectra camera evidence.
+- OpenUI showrunner rooms still do not consume live Livewire telemetry.
+  Scripted reducer replay is evidence for the generated component bridge only;
+  the separate classic-sales-board Stagehand first pass is not integrated here
+  and is not live SmartSpectra camera evidence.
 - There has been no five-person physical playtest, mobile-network test or
   audience-reaction recording yet.
 
@@ -469,11 +482,12 @@ but must not become a blocking dependency for the core entry.
    pitch, late joiners render the same program, generated actions write the
    real sales-room state, and deadline/purchase guarantees are preserved.
 4. **Complete loop — browser proof done, polish remains:** ready → twist
-   vote → pitch → twist reveal → buy → verdict works publicly. Next:
-   automatic next-round pregeneration, stronger fallback presentation and
-   room-flow polish.
-5. **Polish:** broadcast visual treatment, twist takeover, sound/haptics,
-   reduced-motion alternatives and phone performance.
+   vote → pitch → twist reveal → buy → verdict works publicly. Done since:
+   next-show pregeneration, the twist takeover/seller-cue moment and the
+   labelled demo-fixture arm (13 Dec). Next: stronger fallback presentation
+   and room-flow polish.
+5. **Polish:** broadcast visual treatment, sound/haptics, reduced-motion
+   alternatives and phone performance. (Twist takeover built 13 Dec.)
 6. **Playtest:** minimum five people; record friction and usable reaction
    footage.
 7. **Submission:** film, edit, publish the public post, submit early, then

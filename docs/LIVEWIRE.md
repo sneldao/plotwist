@@ -1,7 +1,8 @@
 # Livewire mode — SmartSpectra direction
 
-**Status: replay and Electron host spike implemented; live camera evidence is
-still missing.** This document is the design and evidence contract for turning
+**Status: Stagehand first pass, receipt statistics and SmartSpectra
+correctness fixes are implemented locally; live camera evidence is still
+missing.** This document is the design and evidence contract for turning
 plotwist into a Round Two Presage SmartSpectra entry. Do not describe the live
 SmartSpectra mechanics as validated until the matrix below has real entries.
 
@@ -43,7 +44,7 @@ consequential game state:
 | Talking | filament stays lit | silence timer resets |
 | Silence | lamp dims after a short grace window | warmth drains |
 | Happy/warm expression | warmth charges while pitching | secret cards unlock |
-| Poor framing/lighting/low frame rate | Livewire panel says what is wrong | classic mode remains available |
+| Poor framing/lighting/low frame rate | framing overlay says what is wrong | classic mode remains available |
 
 Pulse, HRV, and breathing rate are intentionally **not** required for the first
 spike. They are slow to stabilize in a moving, talking 30-second performance.
@@ -80,21 +81,22 @@ honestly.
 
 The party format is a legitimate foundation for sales practice: time pressure,
 audience feedback, improvisation, and repeated pitches are already there. The
-first practice feature should be a local, deterministic **post-pitch receipt**,
-not an AI persona:
+first practice feature is a local, deterministic **post-pitch receipt**, not an
+AI persona. The current first pass already reports peak warmth, dead-air count,
+longest dead-air stretch and secrets unlocked. The fuller receipt should add:
 
-- dead-air count and longest dead-air stretch;
-- peak warmth and time to first secret card;
+- time to first secret card;
 - whether Bright Idea was reached;
 - signal-loss/framing interruptions;
 - buyer verdict or sales outcome;
 - two or three explainable coaching notes derived from those facts.
 
-Design the reducer to emit a structured local event timeline — for example
-`pitchStarted`, `deadAirStarted`, `deadAirEnded`, `warmthThresholdReached`,
-`cardUnlocked`, `brightIdeaUnlocked`, `signalLost`, `signalRecovered`, and
-`pitchClosed`. That timeline is useful without audio, transcription, or a
-network service, and it is the right input if a later coach is ever added.
+The reducer does **not** yet emit the desired structured local event timeline —
+for example `pitchStarted`, `deadAirStarted`, `deadAirEnded`,
+`warmthThresholdReached`, `cardUnlocked`, `brightIdeaUnlocked`, `signalLost`,
+`signalRecovered`, and `pitchClosed`. That timeline is useful without audio,
+transcription, or a network service, and it is the right input if a later coach
+is ever added.
 
 ### AI coaching boundary
 
@@ -172,7 +174,22 @@ The Electron shell should load the same sales host UI, with these constraints:
 - camera permission limited to the bundled/local host page;
 - explicit shutdown of the SDK before window teardown;
 - no SmartSpectra API key committed;
-- replay/fixture mode clearly labelled and visually distinct from live capture.
+- replay/fixture mode clearly labelled and visually distinct from live capture;
+- the custom Electron preload chains the SmartSpectra preload and exposes only
+  the plotwist host bridge needed for Presage network prewarming;
+- context isolation remains enabled and Node integration remains disabled in
+  the renderer.
+
+## Presentation direction
+
+Research and design synthesis live in
+[docs/LIVEWIRE-PRESENTATION.md](LIVEWIRE-PRESENTATION.md). The first
+**Stagehand** pass is now implemented locally: a guided host-setup →
+seller-consent → framing → pitch-start sequence, followed by an in-pitch
+presentation where the overlay disappears and the lamp, compact scoreboard and
+secret cards carry the signal. A post-pitch receipt exists, but it is still a
+summary-statistics receipt rather than the full event-timeline/coaching receipt
+described above.
 
 ## Validation gate
 
@@ -209,15 +226,23 @@ recorded metrics-only replay fixture once the payload shape is proven.
 
 ## Implementation milestones
 
-1. **Reducer spike:** pure Livewire state machine, thresholds, decay, unlocks,
-   lost-signal behavior, node:test coverage.
-2. **Host shell:** Electron loads the sales host board; SmartSpectra starts
-   only after consent; replay mode can drive the same reducer.
-3. **Signal proof:** validation matrix with real camera observations and one
-   recorded fixture.
-4. **Game feel:** lamp warmth, dimming, secret-card reveal, Bright Idea moment,
-   accessible reduced-motion alternatives.
-5. **Judge path:** simple setup, public instructions, replay fallback, demo
+1. **Reducer spike — implemented:** pure Livewire state machine, thresholds,
+   decay, unlocks, lost-signal behavior, receipt statistics and node:test
+   coverage.
+2. **Host shell — implemented, live capture unproven:** Electron loads the
+   sales host board; SmartSpectra starts only after consent; replay mode can
+   drive the same reducer; host-arrival-time ordering and Presage prewarm are
+   implemented but still need a successful real-camera run.
+3. **Stagehand presentation — first pass implemented:** setup/consent/framing
+   overlay, compact live scoreboard, ON AIR transition, unlocked secret cards,
+   dead-air dimming and summary receipt. Browser/device visual review is still
+   needed.
+4. **Signal proof — not started:** validation matrix with real camera
+   observations, frame-rate measurements and one recorded fixture.
+5. **Game feel — partial:** lamp warmth, dimming, secret-card reveal and Bright
+   Idea state exist; reduced-motion and small-screen behavior need fresh visual
+   review.
+6. **Judge path:** simple setup, public instructions, replay fallback, demo
    video showing camera status and live cause/effect in one take.
 
 ## Non-goals for the first version

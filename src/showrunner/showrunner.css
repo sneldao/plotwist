@@ -930,3 +930,155 @@
 		flex-direction: column;
 	}
 }
+
+/* Twist takeover, seller cue and pregeneration controls */
+
+.sr-shell .sr-takeover {
+	margin-top: 14px;
+	border: 4px solid #e0641f;
+	background: #1d1812;
+	color: #f6c95e;
+	padding: clamp(14px, 2.5vw, 28px);
+	text-align: center;
+	box-shadow: 8px 8px 0 rgba(224, 100, 31, 0.55);
+}
+
+.sr-shell .sr-takeover span,
+.sr-shell .sr-twistcue span {
+	display: block;
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 900;
+	letter-spacing: 0.22em;
+	font-size: clamp(11px, 1.6vw, 15px);
+}
+
+.sr-shell .sr-takeover strong {
+	display: block;
+	margin-top: 6px;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(28px, 5vw, 54px);
+	line-height: 1.02;
+	letter-spacing: -0.02em;
+	color: #fff8e8;
+}
+
+.sr-shell .sr-twistcue {
+	border: 4px solid #1d1812;
+	background: #e0641f;
+	color: #1d1812;
+	padding: 16px;
+	box-shadow: 6px 6px 0 #1d1812;
+}
+
+.sr-shell .sr-twistcue strong {
+	display: block;
+	margin-top: 6px;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(22px, 4vw, 34px);
+	line-height: 1.05;
+}
+
+.sr-shell .sr-twistcue p {
+	margin: 8px 0 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.sr-shell .sr-stage__sold {
+	display: inline-block;
+}
+
+.sr-shell .sr-generator__actions {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+
+.sr-generator label.sr-generator__autopregen {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	text-transform: none;
+	letter-spacing: 0;
+	font-size: 13px;
+	color: #fff8e8;
+	cursor: pointer;
+}
+
+.sr-shell .sr-generator__pregen {
+	grid-column: 2;
+	border: 2px dashed rgba(255, 248, 232, 0.55);
+	padding: 10px 12px;
+	color: #fff8e8;
+	font-size: 13px;
+}
+
+.sr-shell .sr-generator__pregen pre {
+	max-height: 180px;
+	overflow: auto;
+	margin: 8px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	line-height: 1.45;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.sr-shell .sr-surface--projector .sr-program,
+.sr-shell .sr-surface--seller .sr-program {
+	display: flex;
+	flex-direction: column;
+}
+
+.sr-shell .sr-surface--projector .sr-takeover {
+	order: 1;
+}
+
+.sr-shell .sr-surface--projector .sr-telemetry {
+	order: 2;
+}
+
+.sr-shell .sr-surface--seller .sr-twistcue {
+	order: -1;
+}
+
+@media (max-width: 980px) {
+	.sr-generator__actions,
+	.sr-generator__pregen {
+		grid-column: auto;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.sr-takeover,
+	.sr-twistcue {
+		animation: sr-takeover-in 450ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+	}
+
+	.sr-stage__sold {
+		animation: sr-sold-pop 500ms ease-out both;
+	}
+}
+
+@keyframes sr-takeover-in {
+	from {
+		transform: scale(1.5) rotate(-1.5deg);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1) rotate(0deg);
+		opacity: 1;
+	}
+}
+
+@keyframes sr-sold-pop {
+	0% {
+		transform: scale(1.45);
+		color: #e0641f;
+	}
+	100% {
+		transform: scale(1);
+	}
+}

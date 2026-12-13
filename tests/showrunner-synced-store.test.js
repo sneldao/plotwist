@@ -81,6 +81,8 @@ test("synced store maps the persisted generated program and room state", () => {
 	const snap = store.snapshot;
 	assert.equal(snap.roomCode, "ABCDEFGH");
 	assert.equal(snap.programStatus, "generated");
+	// The curated fixture persisted verbatim stays labelled as a demo fixture.
+	assert.equal(snap.programSource, "demo-fixture");
 	assert.equal(snap.program, SHOWRUNNER_PROGRAM);
 	assert.deepEqual(snap.twistIds, ["crime", "ex"]);
 	assert.equal(snap.phase, "live");
@@ -129,6 +131,7 @@ test("arming a program persists it through the room adapter", async () => {
 	await store.armProgram(SHOWRUNNER_PROGRAM, { twistIds: ["crime", "ex"] });
 	assert.deepEqual(show.calls.at(-1), ["setShowscript", SHOWRUNNER_PROGRAM, ["crime", "ex"]]);
 	assert.equal(store.snapshot.programStatus, "generated");
+	assert.equal(store.snapshot.programSource, "demo-fixture");
 	store.dispose();
 });
 

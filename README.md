@@ -11,6 +11,18 @@ privacy contract, validation gates and implementation plan are in
 are explicitly deferred behind the scope conditions documented there. Classic
 plotwist remains playable without a camera.
 
+The [mystery-item and buyer-reveal plan](docs/PLOT-TWIST.md) covers the next
+version of the sales game. Try the single-device rehearsal at
+`?mode=sell&rehearse=1`. It is separate from OpenUI showrunner twist voting and
+currently has no backend or multiplayer state. The [single-player
+mode](docs/SINGLE-PLAYER.md) at `?mode=solo` is the solo game built from
+these surfaces — a simulated buyer with an explainable conviction model,
+tactic cards plus optional voice energy (or hold-to-project), practice
+receipts and 3-lot arcade runs, with opt-in live-generated lots (validated
+ShowScripts adapted to solo lots, curated deck as labelled fallback). Local
+gameplay: no camera or accounts; generated lots use the same Supabase Edge
+Function as showrunner rooms.
+
 **Burn the Chat direction** is the in-progress OpenUI buildathon concept:
 plotwist becomes an AI showrunner whose single generated program drives the
 projector, seller cue, audience twist vote, buyer action and verdict. The
@@ -18,9 +30,10 @@ synchronized room build is available at `?mode=showrunner`: the host generates
 a ShowScript, opens the projector/seller surfaces, and audience phones join by
 QR. Generated programs persist per pitch; twist votes, the deadline and the
 purchase ledger synchronize through Supabase. The older single-device renderer
-spike remains at `?mode=showrunner&spike=1`. Livewire camera telemetry is not
-yet wired into multiplayer rooms; the spike's telemetry is scripted reducer
-replay evidence only. The prize strategy, architecture, implementation
+spike remains at `?mode=showrunner&spike=1`. OpenUI showrunner rooms do not
+consume Livewire camera telemetry yet. The classic sales board has a separate
+Stagehand first pass, while generated rooms still use offline or scripted
+reducer state. The prize strategy, architecture, implementation
 evidence, milestones and validation gates are in
 [docs/BURN-THE-CHAT.md](docs/BURN-THE-CHAT.md). The camera remains optional:
 neither layer depends on the other.
@@ -47,7 +60,7 @@ doesn't make a second sale.
 1. **Host:** Open the [showrunner entry](https://sneldao.github.io/plotwist/?mode=showrunner), choose **Host a showrunner room**, then keep the host console private.
 2. **Projector:** Use the host console's **Open projector view** link on the big screen. Audience members never need that link.
 3. **Buyers/voters:** Scan the host console QR. Phones first choose a twist, then show the generated buy action after the twist reveal.
-4. **Each seller:** Generate a show while the pitch is ready, then start the clock. After advancing to the next seller, generate again; automatic pregeneration is not built yet.
+4. **Each seller:** Generate a show while the pitch is ready, then start the clock. During the pitch, the next show can pre-generate in the background (auto after the twist reveal) and arms automatically for the next seller; a curated demo show can also be armed offline-safe and is labelled as a demo fixture, never as live generation.
 
 ### Original channel game
 
@@ -93,7 +106,7 @@ npm run evaluate:showrunner -- --count 20  # requires local NEBIUS_API_KEY or TH
 The homepage sample runs locally; its counter never includes real buyers.
 It needs no keys. Live rooms need a Supabase URL and publishable
 key at build time; players join anonymously. Livewire also needs a
-SmartSpectra API key entered into the host consent card. For local
+SmartSpectra API key entered in host setup before seller consent. For local
 development only it may be supplied as `VITE_SMARTSPECTRA_API_KEY`; because
 Vite embeds `VITE_*` values in the client bundle, never use that variable in a
 public or production build. When running the Electron host from local files,

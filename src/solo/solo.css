@@ -1,0 +1,478 @@
+/* Single-player solo surface. Shares the showrunner/sales palette
+   (paper #f6ead0, ink #1d1812, ember #e0641f, blue #2446b8) so the solo
+   game reads as the same network, on one screen instead of four. */
+
+.solo-shell {
+	box-sizing: border-box;
+	width: min(100%, 1020px);
+	min-height: 100svh;
+	margin: 0 auto;
+	padding: clamp(14px, 3vw, 32px);
+	font-family: "Helvetica Neue", Arial, sans-serif;
+	color: #fff8e8;
+	background: #1d1812;
+}
+
+.solo-mast {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 18px;
+	border: 4px solid #fff8e8;
+	background: #f6ead0;
+	color: #1d1812;
+	padding: clamp(16px, 2.5vw, 28px);
+	box-shadow: 8px 8px 0 #e0641f;
+	margin-bottom: 18px;
+}
+
+.solo-eyebrow,
+.solo-clock span,
+.solo-meter__row span,
+.solo-buyer__tag,
+.solo-brief__tag,
+.solo-verdict__tag {
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 900;
+	letter-spacing: 0.16em;
+	font-size: 11px;
+}
+
+.solo-mast h1 {
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(28px, 5vw, 46px);
+	line-height: 0.98;
+	letter-spacing: -0.03em;
+	margin: 8px 0 8px;
+}
+
+.solo-runline {
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.solo-clock {
+	text-align: center;
+	border: 3px solid #1d1812;
+	background: #1d1812;
+	color: #f6c95e;
+	padding: 10px 18px;
+	min-width: 108px;
+}
+
+.solo-clock strong {
+	display: block;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: 44px;
+	line-height: 1;
+}
+
+.solo-stage {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr 1fr;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.solo-product,
+.solo-brief,
+.solo-buyer {
+	border: 3px solid #fff8e8;
+	background: rgba(246, 234, 208, 0.08);
+	padding: 16px;
+}
+
+.solo-product {
+	background: #f6ead0;
+	color: #1d1812;
+	border-color: #1d1812;
+	text-align: center;
+}
+
+.solo-motif {
+	font-size: 44px;
+	line-height: 1;
+}
+
+.solo-product h2 {
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(26px, 4vw, 38px);
+	margin: 8px 0 4px;
+	letter-spacing: -0.02em;
+}
+
+.solo-flaw {
+	margin: 0;
+	font-weight: 900;
+	color: #a52d16;
+}
+
+.solo-promise {
+	margin: 4px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 13px;
+}
+
+.solo-brief__tag,
+.solo-buyer__tag {
+	color: #f6c95e;
+}
+
+.solo-brief strong,
+.solo-buyer strong {
+	display: block;
+	margin: 8px 0;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: 22px;
+	line-height: 1.1;
+}
+
+.solo-brief dl {
+	margin: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.solo-brief dt {
+	font-family: "Courier New", Courier, monospace;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #f6c95e;
+}
+
+.solo-brief dd {
+	margin: 2px 0 0;
+	font-size: 14px;
+}
+
+.solo-buyer p {
+	margin: 4px 0;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.solo-buyer__objection {
+	color: #f6c95e;
+	font-style: italic;
+}
+
+.solo-meters {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.solo-meter {
+	border: 3px solid #fff8e8;
+	background: rgba(246, 234, 208, 0.06);
+	padding: 14px;
+}
+
+.solo-meter__row {
+	display: flex;
+	justify-content: space-between;
+	font-size: 12px;
+}
+
+.solo-meter__row strong {
+	font-size: 16px;
+}
+
+.solo-bar {
+	position: relative;
+	height: 22px;
+	border: 3px solid #1d1812;
+	background: #f6ead0;
+	margin-top: 8px;
+}
+
+.solo-bar > span {
+	display: block;
+	height: 100%;
+	width: 20%;
+	background: #e0641f;
+	transition: width 180ms linear;
+}
+
+.solo-bar > i {
+	position: absolute;
+	top: -5px;
+	bottom: -5px;
+	width: 4px;
+	background: #2446b8;
+}
+
+.solo-reaction {
+	margin: 8px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 13px;
+	font-weight: 700;
+	color: #f6c95e;
+	min-height: 1.2em;
+}
+
+.solo-energy-hint {
+	margin: 8px 0 10px;
+	font-size: 14px;
+	min-height: 2.4em;
+}
+
+.solo-energy-hint--danger {
+	color: #ff9d7a;
+	font-weight: 900;
+}
+
+.solo-energy-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.solo-shell button {
+	font: inherit;
+	cursor: pointer;
+	border: 3px solid #1d1812;
+	background: #fff8e8;
+	color: #1d1812;
+	padding: 11px 14px;
+	font-weight: 900;
+	box-shadow: 4px 4px 0 #1d1812;
+}
+
+.solo-shell button:disabled {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+.solo-hold {
+	background: #e0641f;
+	user-select: none;
+	touch-action: none;
+}
+
+.solo-hold:active:not(:disabled) {
+	transform: translate(2px, 2px);
+	box-shadow: 2px 2px 0 #1d1812;
+}
+
+.solo-mic-note {
+	margin: 10px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	opacity: 0.8;
+}
+
+.solo-action {
+	border: 3px solid #f6c95e;
+	background: rgba(246, 234, 208, 0.06);
+	padding: 16px;
+}
+
+.solo-start {
+	background: #e0641f;
+	font-size: 18px;
+	padding: 14px 22px;
+}
+
+.solo-action__hint {
+	font-size: 15px;
+	font-weight: 700;
+	margin: 12px 0 0;
+	min-height: 1.3em;
+}
+
+.solo-cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+	margin-top: 14px;
+}
+
+.solo-cards__heading {
+	grid-column: 1 / -1;
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 900;
+	letter-spacing: 0.16em;
+	font-size: 12px;
+	color: #f6c95e;
+}
+
+.solo-card {
+	text-align: left;
+	display: grid;
+	gap: 4px;
+	min-height: 96px;
+}
+
+.solo-card strong {
+	font-size: 17px;
+}
+
+.solo-card small {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.solo-card__key {
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	border: 2px solid #1d1812;
+	width: fit-content;
+	padding: 1px 6px;
+	background: #f6c95e;
+}
+
+.solo-card--chosen {
+	background: #2446b8;
+	color: #fff8e8;
+}
+
+.solo-source {
+	margin: 10px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.16em;
+	color: #2446b8;
+}
+
+.solo-source[data-source="generated"] {
+	color: #a52d16;
+}
+
+.solo-gen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	margin-top: 16px;
+	border-top: 3px dashed rgba(255, 248, 232, 0.4);
+	padding-top: 14px;
+}
+
+.solo-shell .solo-gen__toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 900;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.solo-gen__status {
+	flex-basis: 100%;
+	margin: 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	color: #f6c95e;
+	min-height: 1.2em;
+}
+
+.solo-gen__preview {
+	flex-basis: 100%;
+	border: 2px dashed rgba(255, 248, 232, 0.5);
+	padding: 10px 12px;
+	font-size: 13px;
+}
+
+.solo-gen__preview pre {
+	max-height: 180px;
+	overflow: auto;
+	margin: 8px 0 0;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	line-height: 1.45;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.solo-verdict {
+	margin-top: 14px;
+	border: 4px solid #e0641f;
+	background: #f6ead0;
+	color: #1d1812;
+	padding: clamp(16px, 3vw, 28px);
+	box-shadow: 8px 8px 0 #2446b8;
+}
+
+.solo-verdict h2 {
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: clamp(28px, 4vw, 40px);
+	margin: 6px 0 4px;
+}
+
+.solo-verdict__score {
+	font-weight: 900;
+	font-size: 18px;
+	margin: 0 0 10px;
+}
+
+.solo-verdict__breakdown {
+	margin: 0 0 8px;
+	padding-left: 20px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.solo-verdict__stats {
+	font-size: 13px;
+	margin: 0 0 14px;
+}
+
+.solo-verdict__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.solo-shell .solo-verdict__actions button {
+	background: #e0641f;
+}
+
+.solo-foot {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-top: 16px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+}
+
+.solo-foot a {
+	color: #f6c95e;
+	font-weight: 900;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.solo-bar > span {
+		transition: width 180ms linear;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.solo-bar > span {
+		transition: none;
+	}
+}
+
+@media (max-width: 880px) {
+	.solo-stage,
+	.solo-meters,
+	.solo-cards {
+		grid-template-columns: 1fr;
+	}
+
+	.solo-mast {
+		flex-direction: column;
+	}
+}

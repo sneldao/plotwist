@@ -5,193 +5,393 @@ import "./panel.css";
 
 const configuredKey = import.meta.env.VITE_SMARTSPECTRA_API_KEY ?? "";
 
-function signalLabel(state) {
-	if (state.mode === "replay") return "Replay";
-	if (state.signal === "starting") return "Starting";
-	if (state.signal === "ok") return "Live";
-	if (state.signal === "lost") return "Signal lost";
-	if (state.signal === "degraded") return "Degraded";
-	return "Off";
+function publicError(state) {
+	if (!state.error) return "";
+	if (state.mode === "replay") return "Replay unavailable — classic mode continues.";
+	return "Livewire unavailable — classic mode continues.";
 }
 
-function voiceLabel(state) {
-	if (!state.running) return "Camera off";
-	if (state.scoringActive === false) return "Waiting for pitch";
-	if (state.signal === "starting") return "Starting camera";
-	if (state.signal === "lost") return "Camera lost the seller";
-	if (state.deadAir) return "Dead air";
-	if (state.talking === true) return "Talking";
-	if (state.talking === false) return "Pause detected";
-	return "Listening";
+function framingMessage(state, gamePhase) {
+	if (state.mode === "replay") return "Scripted replay armed. This is a rehearsal signal, not live camera evidence.";
+	if (state.signal === "starting") return "Warming the camera and checking the Presage service.";
+	if (state.validation?.hint && state.validation.code !== 0) return state.validation.hint;
+	if (state.signal === "lost") return "The camera lost the seller. Face the host camera and check the lighting.";
+	if (state.signal === "degraded") return "Adjust the seller, lighting, or framing until the signal is steady.";
+	if (state.signal === "ok" && gamePhase !== "ready") return "Seller framed. Reset the pitch clock before starting.";
+	if (state.signal === "ok") return "Seller framed. Start when they are ready.";
+	return "Frame the seller in the outline.";
 }
 
-function warmthLabel(state) {
-	return `Warmth ${Math.round(state.warmth)}`;
+function receiptLine(state) {
+	if (state.mode === "replay") return "Replay rehearsal complete — use this to check the board, not as live evidence.";
+	if (state.brightIdeaUnlocked) return "Fully charged. The pitch reached Bright Idea.";
+	if (state.deadAirCount > 1) return "The lamp faded during silence — tighten the pace.";
+	if (state.deadAirCount === 1) return "One dead-air sag cost the lamp charge.";
+	if (state.unlockedCards.length === 0) return "The lamp never warmed — keep talking and smile through the details.";
+	return "The lamp warmed, but the next secret stayed out of reach.";
 }
 
-function validationText(state) {
-	if (state.error) return state.error;
-	if (state.validation?.hint) return state.validation.hint;
-	if (!state.running) return "Camera optional. Classic plotwist still works.";
-	if (state.mode === "replay" && state.scoringActive === false) {
-		return "Scripted replay armed — start the pitch to charge the lamp.";
-	}
-	if (state.scoringActive === false) return "Camera armed — warmth starts when the pitch does.";
-	if (state.mode === "replay") return "Scripted replay — not live evidence.";
-	if (state.signal === "lost") return "Face the host camera and check the lighting.";
-	return "Video stays on this host. Only game state is used.";
+function seconds(ms) {
+	return `${(ms / 1000).toFixed(1)}s`;
 }
 
-export function mountLivewirePanel({ onState } = {}) {
+export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 	const controller = createLivewireController();
 	const el = document.createElement("section");
 	el.className = "pt-livewire";
+	el.dataset.open = "false";
+	el.dataset.stage = "off";
 	el.innerHTML = `
-		<div class="pt-livewire__head">
-			<div>
-				<span class="pt-livewire__eyebrow">LIVEWIRE</span>
-				<h2>The lamp is listening</h2>
-			</div>
-			<span class="pt-livewire__signal">Off</span>
-		</div>
-		<div class="pt-livewire__body">
-			<div class="pt-livewire__meter-wrap">
-				<div class="pt-livewire__meter-labels"><span class="pt-livewire__voice">Classic mode</span><span class="pt-livewire__warmth-label">Warmth —</span></div>
-				<div class="pt-livewire__meter" role="meter" aria-label="Lamp warmth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-				<p class="pt-livewire__hint">Camera optional. Classic plotwist still works.</p>
-			</div>
-			<video class="pt-livewire__preview" muted playsinline hidden></video>
-		</div>
-		<div class="pt-livewire__cards" aria-live="polite"></div>
-		<div class="pt-livewire__controls">
-			<button type="button" class="pt-livewire__arm">Arm Livewire camera</button>
-			<button type="button" class="pt-livewire__replay">Replay signal</button>
-			<button type="button" class="pt-livewire__stop" hidden>Stop camera</button>
-		</div>
-		<form class="pt-livewire__consent" hidden>
-			<strong>Camera consent — read this with the seller</strong>
-			<p>SmartSpectra processes video locally on this host to detect talking and facial expression. No video, image, landmarks, or physiological time series are uploaded or stored by plotwist. Only lamp warmth, dead-air state, and unlocks are used. SDK telemetry is disabled; Presage is contacted to validate the API key. Declining leaves classic mode playable.</p>
-			<label>SmartSpectra API key <input class="pt-livewire__key" type="password" autocomplete="off" required /></label>
-			<div class="pt-livewire__consent-actions"><button type="submit">Seller agrees — start camera</button><button type="button" class="pt-livewire__cancel">Not now</button></div>
-		</form>`;
+		<div class="pt-livewire__sheet" role="dialog" aria-modal="true" aria-labelledby="pt-livewire-title">
+			<header class="pt-livewire__head">
+				<div>
+					<span class="pt-livewire__eyebrow">LIVEWIRE</span>
+					<h2 id="pt-livewire-title">Livewire setup</h2>
+				</div>
+				<span class="pt-livewire__badge">HOST SETUP</span>
+			</header>
+
+			<section class="pt-livewire__step pt-livewire__setup">
+				<p class="pt-livewire__lead">Operator setup stays backstage. Enter the SmartSpectra key once, then hand the flow to the seller.</p>
+				<label class="pt-livewire__key-label">SmartSpectra API key
+					<input class="pt-livewire__key" type="password" autocomplete="off" spellcheck="false" />
+				</label>
+				<p class="pt-livewire__privacy">Telemetry is disabled. Presage is contacted to validate the key and usage; plotwist uses only coarse game state.</p>
+				<p class="pt-livewire__error" role="alert" hidden></p>
+				<details class="pt-livewire__diagnostics" hidden><summary>Diagnostics</summary><pre></pre></details>
+				<p class="pt-livewire__desktop-note" hidden>Live camera mode needs the Livewire desktop host. Scripted replay remains available.</p>
+				<div class="pt-livewire__actions">
+					<button type="button" class="pt-livewire__primary pt-livewire__continue">Continue to seller check</button>
+					<button type="button" class="pt-livewire__secondary pt-livewire__replay">Use scripted replay</button>
+					<button type="button" class="pt-livewire__tertiary pt-livewire__close">Close</button>
+				</div>
+			</section>
+
+			<section class="pt-livewire__step pt-livewire__consent" hidden>
+				<p class="pt-livewire__lead">Read this aloud before the camera starts.</p>
+				<ul class="pt-livewire__consent-list">
+					<li>Camera video is processed on this computer to detect talking and facial expression.</li>
+					<li>plotwist does not upload or store video, images, landmarks, or physiological time series.</li>
+					<li>Only lamp warmth, dead-air state, and unlocks affect the game.</li>
+					<li>The camera can be stopped whenever it is armed.</li>
+				</ul>
+				<div class="pt-livewire__actions">
+					<button type="button" class="pt-livewire__primary pt-livewire__agree">Seller agrees — start camera</button>
+					<button type="button" class="pt-livewire__secondary pt-livewire__classic">Use classic mode</button>
+					<button type="button" class="pt-livewire__tertiary pt-livewire__back">Back</button>
+				</div>
+			</section>
+
+			<section class="pt-livewire__step pt-livewire__framing" hidden>
+				<div class="pt-livewire__framing-grid">
+					<div class="pt-livewire__frame">
+						<video class="pt-livewire__preview" muted playsinline hidden></video>
+						<div class="pt-livewire__outline" aria-hidden="true"></div>
+						<div class="pt-livewire__replay-visual" hidden>REPLAY<br/>SIGNAL</div>
+					</div>
+					<div class="pt-livewire__frame-copy">
+						<p class="pt-livewire__hint"></p>
+						<ul class="pt-livewire__checks">
+							<li class="pt-livewire__check-camera">Camera on</li>
+							<li class="pt-livewire__check-signal">Signal steady</li>
+							<li class="pt-livewire__check-pitch">Pitch clock ready</li>
+						</ul>
+						<div class="pt-livewire__actions pt-livewire__actions--stack">
+							<button type="button" class="pt-livewire__primary pt-livewire__start-pitch">Start 30-second pitch</button>
+							<button type="button" class="pt-livewire__secondary pt-livewire__stop-setup">Stop camera</button>
+							<button type="button" class="pt-livewire__tertiary pt-livewire__classic-framing">Use classic mode</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="pt-livewire__step pt-livewire__receipt" hidden>
+				<p class="pt-livewire__lead pt-livewire__receipt-line"></p>
+				<div class="pt-livewire__receipt-grid">
+					<div><span>Peak warmth</span><b class="pt-livewire__peak">0</b></div>
+					<div><span>Dead air</span><b class="pt-livewire__dead-count">0</b></div>
+					<div><span>Longest sag</span><b class="pt-livewire__dead-longest">0.0s</b></div>
+					<div><span>Secrets</span><b class="pt-livewire__secrets">0/3</b></div>
+				</div>
+				<div class="pt-livewire__actions">
+					<button type="button" class="pt-livewire__primary pt-livewire__next-seller">Next seller</button>
+					<button type="button" class="pt-livewire__secondary pt-livewire__stop-receipt">Stop camera</button>
+				</div>
+			</section>
+		</div>`;
+
+	const launcher = document.createElement("button");
+	launcher.type = "button";
+	launcher.className = "pt-livewire-launcher";
+	launcher.textContent = "Livewire setup";
+
+	const stopButton = document.createElement("button");
+	stopButton.type = "button";
+	stopButton.className = "pt-livewire-stop";
+	stopButton.hidden = true;
+	stopButton.textContent = "Camera off";
+
+	const cardsElement = document.createElement("div");
+	cardsElement.className = "pt-livewire-cards";
+	cardsElement.setAttribute("aria-live", "polite");
 
 	const ui = {
-		signal: el.querySelector(".pt-livewire__signal"),
-		voice: el.querySelector(".pt-livewire__voice"),
-		warmthLabel: el.querySelector(".pt-livewire__warmth-label"),
-		meter: el.querySelector(".pt-livewire__meter"),
-		meterFill: el.querySelector(".pt-livewire__meter span"),
-		hint: el.querySelector(".pt-livewire__hint"),
-		preview: el.querySelector(".pt-livewire__preview"),
-		cards: el.querySelector(".pt-livewire__cards"),
-		arm: el.querySelector(".pt-livewire__arm"),
-		replay: el.querySelector(".pt-livewire__replay"),
-		stop: el.querySelector(".pt-livewire__stop"),
+		title: el.querySelector("#pt-livewire-title"),
+		badge: el.querySelector(".pt-livewire__badge"),
+		setup: el.querySelector(".pt-livewire__setup"),
 		consent: el.querySelector(".pt-livewire__consent"),
+		framing: el.querySelector(".pt-livewire__framing"),
+		receipt: el.querySelector(".pt-livewire__receipt"),
 		key: el.querySelector(".pt-livewire__key"),
-		cancel: el.querySelector(".pt-livewire__cancel"),
+		error: el.querySelector(".pt-livewire__error"),
+		diagnostics: el.querySelector(".pt-livewire__diagnostics"),
+		diagnosticText: el.querySelector(".pt-livewire__diagnostics pre"),
+		desktopNote: el.querySelector(".pt-livewire__desktop-note"),
+		continue: el.querySelector(".pt-livewire__continue"),
+		replay: el.querySelector(".pt-livewire__replay"),
+		close: el.querySelector(".pt-livewire__close"),
+		agree: el.querySelector(".pt-livewire__agree"),
+		classic: el.querySelector(".pt-livewire__classic"),
+		back: el.querySelector(".pt-livewire__back"),
+		preview: el.querySelector(".pt-livewire__preview"),
+		outline: el.querySelector(".pt-livewire__outline"),
+		replayVisual: el.querySelector(".pt-livewire__replay-visual"),
+		hint: el.querySelector(".pt-livewire__hint"),
+		checkCamera: el.querySelector(".pt-livewire__check-camera"),
+		checkSignal: el.querySelector(".pt-livewire__check-signal"),
+		checkPitch: el.querySelector(".pt-livewire__check-pitch"),
+		startPitch: el.querySelector(".pt-livewire__start-pitch"),
+		stopSetup: el.querySelector(".pt-livewire__stop-setup"),
+		classicFraming: el.querySelector(".pt-livewire__classic-framing"),
+		receiptLine: el.querySelector(".pt-livewire__receipt-line"),
+		peak: el.querySelector(".pt-livewire__peak"),
+		deadCount: el.querySelector(".pt-livewire__dead-count"),
+		deadLongest: el.querySelector(".pt-livewire__dead-longest"),
+		secrets: el.querySelector(".pt-livewire__secrets"),
+		nextSeller: el.querySelector(".pt-livewire__next-seller"),
+		stopReceipt: el.querySelector(".pt-livewire__stop-receipt"),
 	};
 
 	ui.key.value = configuredKey;
+	ui.key.addEventListener("input", () => {
+		renderOverlay(latestState ?? controller.snapshot());
+	});
+	let stage = "off";
+	let gamePhase = "ready";
+	let latestState = null;
 	let lastStream = null;
+	let lastCardKey = "";
 	let disposed = false;
 	let busy = false;
 	const desktopBridge = typeof window !== "undefined" && !!window.__smartspectraBridge;
-	if (!desktopBridge) {
-		ui.arm.textContent = "Camera needs desktop host";
-		ui.arm.disabled = true;
+
+	function canStartPitch(state) {
+		if (!state?.running || gamePhase !== "ready") return false;
+		if (state.mode === "replay") return true;
+		return state.signal === "ok";
+	}
+
+	function syncStage(state) {
+		if (!state.running) {
+			if (stage !== "hostSetup" && stage !== "sellerConsent") stage = "off";
+			return;
+		}
+		if (gamePhase === "live") {
+			stage = "live";
+			return;
+		}
+		if (gamePhase === "closed" && (stage === "live" || stage === "ready" || stage === "framing" || stage === "starting")) {
+			stage = "receipt";
+			return;
+		}
+		if (gamePhase !== "ready") return;
+		if (state.mode === "replay" && stage !== "hostSetup" && stage !== "sellerConsent") {
+			stage = "ready";
+			return;
+		}
+		if (stage === "starting" && (state.stream || state.signal === "ok" || state.signal === "degraded")) {
+			stage = "framing";
+		}
+		if ((stage === "framing" || stage === "off") && state.signal === "ok") stage = "ready";
+		if (stage === "ready" && state.mode === "live" && state.signal !== "ok") stage = "framing";
 	}
 
 	function renderCards(state) {
-		ui.cards.replaceChildren();
-		if (state.unlockedCards.length) {
-			const item = document.createElement("div");
-			item.className = "pt-livewire__card";
+		const key = state.running ? state.unlockedCards.map((card) => card.id).join("|") : "";
+		if (key === lastCardKey) return;
+		lastCardKey = key;
+		cardsElement.replaceChildren();
+		if (!key) return;
+		state.unlockedCards.forEach((card, index) => {
+			const item = document.createElement("article");
+			item.className = "pt-livewire-card";
+			item.style.setProperty("--card-index", String(index));
 			const label = document.createElement("span");
-			label.textContent = state.unlockedCards.length === 1 ? "SECRET SELLING POINT" : "SECRET SELLING POINTS";
-			const list = document.createElement("ul");
-			for (const card of state.unlockedCards) {
-				const line = document.createElement("li");
-				line.textContent = card.title;
-				list.append(line);
-			}
-			if (state.nextCard) {
-				const locked = document.createElement("li");
-				locked.className = "pt-livewire__next";
-				locked.textContent = "Next secret still locked";
-				list.append(locked);
-			}
-			item.append(label, list);
-			ui.cards.append(item);
-		} else if (state.nextCard) {
-			const item = document.createElement("div");
-			item.className = "pt-livewire__card pt-livewire__card--locked";
-			item.innerHTML = `<span>LOCKED</span><b>Warm the lamp to reveal a secret selling point</b>`;
-			ui.cards.append(item);
-		}
-		el.classList.toggle("pt-livewire--bright", state.brightIdeaUnlocked);
-		if (state.brightIdeaUnlocked) {
-			const bright = document.createElement("div");
-			bright.className = "pt-livewire__bright";
-			bright.textContent = "BRIGHT IDEA — the lamp is fully charged";
-			ui.cards.append(bright);
-		}
+			label.textContent = `SECRET ${String(index + 1).padStart(2, "0")}`;
+			const title = document.createElement("b");
+			title.textContent = card.title;
+			item.append(label, title);
+			cardsElement.append(item);
+		});
 	}
 
-	function render(state) {
-		el.dataset.signal = state.signal;
-		el.dataset.mode = state.mode;
-		ui.signal.textContent = signalLabel(state);
-		ui.voice.textContent = voiceLabel(state);
-		ui.warmthLabel.textContent = warmthLabel(state);
-		ui.meter.setAttribute("aria-valuenow", String(Math.round(state.warmth)));
-		ui.meterFill.style.width = `${state.warmth}%`;
-		ui.hint.textContent = validationText(state);
-		ui.stop.hidden = !state.running;
-		ui.replay.hidden = state.running;
-		ui.arm.hidden = state.running;
+	function renderOverlay(state) {
+		const open = stage !== "off" && stage !== "live";
+		el.dataset.open = String(open);
+		el.dataset.stage = stage;
+		ui.setup.hidden = stage !== "hostSetup";
+		ui.consent.hidden = stage !== "sellerConsent";
+		ui.framing.hidden = !(stage === "starting" || stage === "framing" || stage === "ready");
+		ui.receipt.hidden = stage !== "receipt";
+
+		const titles = {
+			hostSetup: "Livewire setup",
+			sellerConsent: "Seller camera check",
+			starting: "Starting Livewire",
+			framing: "Frame the seller",
+			ready: state.mode === "replay" ? "Replay armed" : "Seller is live-ready",
+			receipt: "Pitch receipt",
+		};
+		ui.title.textContent = titles[stage] ?? "Livewire setup";
+		const badges = {
+			hostSetup: "HOST SETUP",
+			sellerConsent: "SELLER CHECK",
+			starting: "STARTING",
+			framing: "FRAMING",
+			ready: state.mode === "replay" ? "REPLAY" : "READY",
+			receipt: state.mode === "replay" ? "REPLAY RECEIPT" : "RECEIPT",
+		};
+		ui.badge.textContent = badges[stage] ?? "LIVEWIRE";
+
+		const errorText = publicError(state);
+		ui.error.hidden = !errorText;
+		ui.error.textContent = errorText;
+		ui.diagnostics.hidden = !state.error;
+		ui.diagnosticText.textContent = state.error ?? "";
+		ui.desktopNote.hidden = desktopBridge;
+		ui.continue.disabled = busy || !desktopBridge || !ui.key.value.trim();
 		ui.replay.disabled = busy || state.running;
-		ui.arm.disabled = busy || state.running || !desktopBridge;
+		ui.agree.disabled = busy || !desktopBridge;
+		ui.startPitch.disabled = busy || !canStartPitch(state);
+		ui.nextSeller.disabled = gamePhase !== "closed";
+
 		if (state.stream !== lastStream) {
 			lastStream = state.stream;
 			ui.preview.srcObject = state.stream;
-			ui.preview.hidden = !state.stream;
 			if (state.stream) ui.preview.play().catch(() => {});
 		}
+		const replayMode = state.mode === "replay";
+		ui.preview.hidden = !state.stream || replayMode;
+		ui.outline.hidden = replayMode;
+		ui.replayVisual.hidden = !replayMode;
+		ui.hint.textContent = framingMessage(state, gamePhase);
+		ui.checkCamera.dataset.ok = String(state.running);
+		ui.checkSignal.dataset.ok = String(replayMode || state.signal === "ok");
+		ui.checkPitch.dataset.ok = String(gamePhase === "ready");
+		ui.checkCamera.textContent = replayMode ? "Replay source" : state.running ? "Camera on" : "Camera off";
+		ui.checkSignal.textContent = replayMode ? "Scripted signal" : state.signal === "ok" ? "Signal steady" : "Signal not steady";
+		ui.checkPitch.textContent = gamePhase === "ready" ? "Pitch clock ready" : "Pitch clock not ready";
+		ui.stopSetup.textContent = replayMode ? "Stop replay" : "Stop camera";
+
+		ui.receiptLine.textContent = receiptLine(state);
+		ui.peak.textContent = String(Math.round(state.peakWarmth));
+		ui.deadCount.textContent = String(state.deadAirCount);
+		ui.deadLongest.textContent = seconds(state.longestDeadAirMs);
+		ui.secrets.textContent = `${state.unlockedCards.length}/3`;
+		ui.stopReceipt.textContent = replayMode ? "Stop replay" : "Stop camera";
+	}
+
+	function renderLauncher(state) {
+		launcher.hidden = state.running;
+		launcher.disabled = busy;
+		launcher.textContent = state.error ? "Livewire unavailable" : "Livewire setup";
+		stopButton.hidden = !state.running;
+		stopButton.textContent = state.mode === "replay" ? "Stop replay" : "Camera off";
+	}
+
+	function render(state) {
+		latestState = state;
+		syncStage(state);
+		el.dataset.signal = state.signal;
+		el.dataset.talking = state.talking === null ? "null" : String(state.talking);
+		el.dataset.happy = state.happy === null ? "" : state.happy.toFixed(2);
+		el.dataset.warmth = String(Math.round(state.warmth * 10) / 10);
+		el.dataset.activeCharge = String(state.activeCharge === true);
 		renderCards(state);
+		renderOverlay(state);
+		renderLauncher(state);
 		onState?.(state);
 	}
 
-	ui.arm.addEventListener("click", () => {
-		ui.consent.hidden = false;
+	async function startSource(source, readyStage) {
+		if (busy) return;
+		busy = true;
+		renderOverlay(latestState ?? controller.snapshot());
+		renderLauncher(latestState ?? controller.snapshot());
+		try {
+			await controller.start(source);
+			stage = readyStage;
+			renderOverlay(controller.snapshot());
+		} catch {
+			stage = "hostSetup";
+			renderOverlay(controller.snapshot());
+		} finally {
+			busy = false;
+			if (latestState) {
+				renderOverlay(latestState);
+				renderLauncher(latestState);
+			}
+		}
+	}
+
+	launcher.addEventListener("click", () => {
+		stage = "hostSetup";
+		if (latestState) renderOverlay(latestState);
 		ui.key.focus();
 	});
-	ui.cancel.addEventListener("click", () => {
-		ui.consent.hidden = true;
+	ui.close.addEventListener("click", () => {
+		stage = "off";
+		if (latestState) renderOverlay(latestState);
 	});
-	ui.consent.addEventListener("submit", async (event) => {
-		event.preventDefault();
-		if (busy) return;
-		busy = true;
-		try {
-			await controller.start(createSmartSpectraLivewireSource({ apiKey: ui.key.value.trim() }));
-			ui.consent.hidden = true;
-		} catch {
-			ui.consent.hidden = true;
-		} finally {
-			busy = false;
-		}
+	ui.continue.addEventListener("click", () => {
+		if (!ui.key.value.trim()) return;
+		stage = "sellerConsent";
+		if (latestState) renderOverlay(latestState);
 	});
-	ui.replay.addEventListener("click", async () => {
-		if (busy) return;
-		busy = true;
-		try {
-			await controller.start(createReplayLivewireSource());
-		} finally {
-			busy = false;
-		}
+	ui.back.addEventListener("click", () => {
+		stage = "hostSetup";
+		if (latestState) renderOverlay(latestState);
 	});
-	ui.stop.addEventListener("click", () => {
+	ui.agree.addEventListener("click", () => {
+		stage = "starting";
+		startSource(createSmartSpectraLivewireSource({ apiKey: ui.key.value.trim() }), "framing");
+	});
+	ui.replay.addEventListener("click", () => {
+		stage = "starting";
+		startSource(createReplayLivewireSource(), "ready");
+	});
+	ui.startPitch.addEventListener("click", () => {
+		onPitchAction?.("startPitch");
+	});
+	ui.nextSeller.addEventListener("click", () => {
+		onPitchAction?.("nextSeller");
+	});
+	ui.classic.addEventListener("click", () => {
+		stage = "off";
+		if (latestState) renderOverlay(latestState);
+	});
+	ui.classicFraming.addEventListener("click", () => {
+		controller.stop().catch(() => {});
+		stage = "off";
+		if (latestState) renderOverlay(latestState);
+	});
+	ui.stopSetup.addEventListener("click", () => {
+		controller.stop().catch(() => {});
+	});
+	ui.stopReceipt.addEventListener("click", () => {
+		controller.stop().catch(() => {});
+	});
+	stopButton.addEventListener("click", () => {
 		controller.stop().catch(() => {});
 	});
 
@@ -204,12 +404,19 @@ export function mountLivewirePanel({ onState } = {}) {
 
 	return {
 		element: el,
+		launcher,
+		stopButton,
+		cardsElement,
 		controller,
 		reset() {
 			controller.reset();
 		},
 		setScoringActive(active) {
 			controller.setScoringActive(active);
+		},
+		setGamePhase(phase) {
+			gamePhase = phase;
+			if (latestState) render(latestState);
 		},
 		stop() {
 			return controller.stop();
@@ -221,6 +428,9 @@ export function mountLivewirePanel({ onState } = {}) {
 			controller.stop().catch(() => {});
 			if (window.__plotwistShutdown) delete window.__plotwistShutdown;
 			el.remove();
+			launcher.remove();
+			stopButton.remove();
+			cardsElement.remove();
 		},
 	};
 }

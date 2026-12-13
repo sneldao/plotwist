@@ -73,7 +73,7 @@ function ShowrunnerRoom({ store, surface }) {
 				<div>
 					<span className="sr-hero__eyebrow">OPENUI SHOWRUNNER ROOM</span>
 					<h1>{title}</h1>
-					<p>Room {state.roomCode ?? "····"} · Seller {state.sellerNumber} · {state.programStatus === "generated" ? "generated ShowScript" : "fixture fallback"}</p>
+					<p>Room {state.roomCode ?? "····"} · Seller {state.sellerNumber} · {state.programSource === "generating" ? "generating ShowScript" : state.programSource === "demo-fixture" ? "curated demo ShowScript" : state.programStatus === "generated" ? "generated ShowScript" : "fixture fallback"}</p>
 				</div>
 				<div className="sr-hero__stamp">{state.phase?.toUpperCase() ?? "READY"}</div>
 			</header>

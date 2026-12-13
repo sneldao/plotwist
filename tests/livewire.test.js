@@ -126,3 +126,17 @@ test("inactive scoring updates inputs without charging or draining warmth", () =
 	assert.ok(snap.warmth > warmed);
 	assert.ok(snap.warmth < warmed + 12);
 });
+
+test("pitch receipt statistics track peak warmth and dead-air stretches", () => {
+	const machine = createLivewireMachine();
+	feed(machine, { start: 0, end: 4000, talking: true, happy: 0.9 });
+	assert.equal(machine.snapshot().peakWarmth, 40);
+	let snap = feed(machine, { start: 4100, end: 7500, talking: false, happy: 0.2 });
+	assert.equal(snap.deadAir, true);
+	assert.equal(snap.deadAirCount, 1);
+	assert.equal(snap.longestDeadAirMs, 1000);
+	feed(machine, { start: 7600, end: 7700, talking: true, happy: 0.9 });
+	snap = feed(machine, { start: 7800, end: 10300, talking: false, happy: 0.2 });
+	assert.equal(snap.deadAirCount, 2);
+	assert.equal(snap.longestDeadAirMs, 1000);
+});

@@ -1,5 +1,5 @@
 const path = require("node:path");
-const { app, BrowserWindow, session } = require("electron");
+const { app, BrowserWindow, ipcMain, session } = require("electron");
 
 if (app.isPackaged && !process.env.SMARTSPECTRA_CAPI_PATH) {
 	const lib = {
@@ -14,6 +14,38 @@ if (app.isPackaged && !process.env.SMARTSPECTRA_CAPI_PATH) {
 
 const { bindSmartSpectraIpc } = require("@smartspectra/node-sdk/main");
 
+
+const PRESAGE_ENDPOINTS = [
+	"https://api.physiology.presagetech.com",
+	"https://cont-api.physiology.presagetech.com",
+];
+
+async function prewarmPresageNetwork() {
+	const results = await Promise.all(
+		PRESAGE_ENDPOINTS.map(async (url) => {
+			const started = Date.now();
+			try {
+				const response = await fetch(url, {
+					method: "HEAD",
+					signal: AbortSignal.timeout(5000),
+				});
+				return { url, ok: true, status: response.status, latencyMs: Date.now() - started };
+			} catch (error) {
+				return {
+					url,
+					ok: false,
+					status: null,
+					latencyMs: Date.now() - started,
+					error: error instanceof Error ? error.message : "Network error",
+				};
+			}
+		}),
+	);
+	return { ok: results.some((result) => result.ok), endpoints: results };
+}
+
+ipcMain.handle("plotwist:prewarm-presage", () => prewarmPresageNetwork());
+
 function localUrl(url) {
 	return url.startsWith("file://") || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(?:\/|$)/.test(url);
 }
@@ -24,9 +56,9 @@ function createWindow() {
 		height: 920,
 		backgroundColor: "#f6ead0",
 		webPreferences: {
-			preload: require.resolve("@smartspectra/node-sdk/preload"),
+			preload: path.join(__dirname, "preload.cjs"),
 			contextIsolation: true,
-			sandbox: true,
+			sandbox: false,
 			nodeIntegration: false,
 		},
 	});

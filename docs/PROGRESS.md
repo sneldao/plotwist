@@ -647,3 +647,168 @@ ShowScript is delivered to every room member; Livewire telemetry in
 multiplayer rooms is still offline/optional display state rather than live
 SmartSpectra camera evidence; and there has been no five-person physical
 playtest, mobile-network test or audience-reaction recording yet.
+
+## 2026-12-11 — mystery-lot rehearsal and Stagehand first pass in the working tree
+
+The current working tree adds a single-device mystery-lot rehearsal at
+`?mode=sell&rehearse=1`, also linked as **Try the plot twist** on the sales
+homepage. It uses a local curated eight-lot deck, keeps the 30-second clock
+unchanged, reveals the buyer 10 seconds into the pitch (20 seconds remaining),
+enables one clearly labelled practice buy only after the reveal, and reshuffles
+without an immediate repeat. It has no backend, room code, QR, remote buyers,
+camera or real purchase state. `tests/sales-rehearsal.test.js` covers reveal
+timing, sale gating, duplicate taps, deck exhaustion, reshuffle behavior,
+next-seller reset and timer disposal. This rehearsal is a separate experiment
+from OpenUI showrunner twist voting.
+
+The same working tree also implements the first Livewire **Stagehand** pass on
+the classic sales board: host setup is separated from seller consent, the
+seller sees a framing/consent overlay, the pitch can be started from that
+flow, the overlay disappears while live, an ON AIR slam/tally marks the phase,
+a compact warmth/voice/smile/secrets scoreboard appears under the buyer QR,
+secret cards render near the lamp only when unlocked, and a post-pitch receipt
+reports peak warmth, dead-air count, longest dead-air stretch and secrets.
+Raw SmartSpectra errors are hidden behind host diagnostics and public copy
+falls back to “Livewire unavailable — classic mode continues.” Scripted replay
+is visibly labelled and remains evidence only for the reducer/UI path, not for
+live camera quality.
+
+SmartSpectra correctness work in the working tree: game-time ordering now uses
+host arrival time rather than acquisition timestamps that can predate a
+reducer reset; measurement time is retained only as diagnostic metadata; the
+reducer tracks receipt statistics; and the Electron host exposes a Presage
+endpoint prewarm bridge through a custom preload before `sdk.start()`. Context
+isolation remains enabled and Node integration remains disabled in the
+renderer. These are code/test mitigations, not yet proof of a successful live
+SmartSpectra capture.
+
+Verification in this working tree: `npm test` **45/45 passed**, `npm run lint`
+passed, and `npm run build` passed. No fresh browser/device visual review,
+real-camera validation-matrix entries, mobile-network test, or room playtest
+is recorded yet. These changes were still uncommitted and undeployed when this
+entry was written; the public GitHub Pages deployment remains the earlier
+showrunner/docs build and does not include the mystery-lot rehearsal or
+Stagehand first pass.
+
+## 2026-12-13 — Burn the Chat final-week build: pregeneration, twist moment, submission kit
+
+Research against the live site (13 Dec): Wildcard is judged on originality /
+real demo / audience reaction and must include video of it running on the
+real thing; entries close 20 Dec, voting closes 21 Dec, winners 22 Dec.
+Leaderboard snapshot: overall leader 225 votes (the old 50-vote Hottest
+target is obsolete); Wildcard vote leaders Splitwire 64, kui 62, then 19 —
+the judged Wildcard prize is the winnable target, Hottest Build needs a
+distribution blitz. Full kit (form copy, screens-only film shotlist, launch
+posts, day-by-day schedule, checklist): `docs/BURN-SUBMISSION.md`. Submit
+15–16 Dec.
+
+Built, showrunner-only (no schema/spec/migration changes):
+
+- **Next-show pregeneration** (`src/showrunner/pregen.js`, `generator.jsx`):
+  host-local streaming during the live pitch — automatically once per round
+  after the twist reveal (toggleable), or via “Pre-generate next show” —
+  validated, then auto-armed when the next pitch becomes ready. Pure
+  decision helpers covered by `tests/showrunner-pregen.test.js`.
+- **Offline-safe demo arm**: “Arm curated demo show” persists the curated
+  fixture with its twist ids so voting works without inference. Provenance
+  is explicit: synced store exposes `programSource`
+  (`generated` / `demo-fixture` / `fixture-fallback` / `generating`), the
+  room masthead and generator copy label it, and the fixture must never be
+  presented as live generation.
+- **Twist moment**: the winning `TwistOption` now renders a PLOT TWIST
+  takeover on the projector (directly under the stage, telemetry pushed
+  below) and a “SELL NOW” cue with its recovery line on the seller surface,
+  routed via `AudienceScene` after the reveal. SOLD counter pops on change.
+  All presentation-only; reduced-motion users get no animation.
+- Generator now reports arming provenance and generation time.
+
+Browser verification (spike, local dev): started a pitch, voted “ex”, at the
+10s reveal the projector takeover and seller cue both rendered with the
+correct twist; buying flipped the audience panel to LOCKED IN and SOLD to
+1. One auto-pregeneration attempt failed contract validation
+(`seller.persona` length) and correctly left the current show unaffected —
+manual pre-generation stays available. Browser session closed and verified
+gone per the agent-browser lifecycle rules.
+
+Verification: `npm test` **49/49 passed** (4 new pregen tests, synced-store
+provenance assertions), `npm run lint` clean, `npm run validate:showrunner`
+passed, `npm run build` passed. Not yet deployed: push `main` so GitHub
+Pages picks these up before filming (15 Dec). Still outstanding: the film
+itself, submission, and any physical playtest (filming is screens-only by
+choice; the room-mode cutaway in the shotlist is the device-sync proof).
+
+## 2026-12-13 (later) — docs audit; single-player direction designed
+
+Docs audit against the code: the only stale current-status claims were
+`AGENTS.md` (“no automatic next-round pregeneration”) and the BURN-THE-CHAT
+milestone list — both fixed, along with honest pre-generation/demo-fixture
+wording. Dated PROGRESS entries above are left as history; the entries after
+this one supersede them. `npm run generate:showrunner` re-run after the
+library.jsx presentation changes produced no spec/prompt diff (props and
+descriptions unchanged). No behaviour changes in this pass.
+
+Single-player is now designed in `docs/SINGLE-PLAYER.md` (design only, not
+built): a simulated buyer with a deterministic, explainable conviction model
+replaces the crowd's convince/interfere/react jobs; the rehearsal buyer
+reveal and the showrunner twist merge into one reveal; strategy comes from
+tactic cards (keyboard 1/2/3) and performance from optional local mic
+amplitude with a hold-to-project fallback at parity (no transcription, no
+upload); practice receipts reuse the Livewire stats idea; a 3-lot arcade
+run with ranks/local best is the retention loop and the funnel into hosting
+multiplayer rooms. Phased build: curated solo v1 (pure reducer + expanded
+deck) → mic energy → arcade run → generated lots → optional daily/Livewire.
+Open decisions default to: cards-only v1, threshold shown at reveal,
+curated deck before generated lots, arcade run as the landing default.
+
+## 2026-12-13 (later still) — single-player mode built (Phases 0–2)
+
+Implemented `?mode=solo` per `docs/SINGLE-PLAYER.md` (practice:
+`?mode=solo&practice=1`): `src/solo/deck.js` (8 curated lots expanded from
+the rehearsal tuples — persona brief, hidden flaw, forbidden claim, buyer
+archetype/need/objection/threshold, need/generic/forbidden pivots),
+`src/solo/machine.js` (pure reducer: conviction = 20 + opening + energy −
+dead-air penalty + pivot + closer; sale at threshold; explainable receipt;
+3-lot run score/rank Busker/Host/Closer/Legend; no consecutive lot repeats),
+`src/solo/panel.js` + `solo.css` (one-screen UI, cards on keys 1/2/3,
+optional local mic amplitude with no recording/transcription/upload,
+hold-to-project/SPACE fallback at parity, `localStorage` best, copyable
+score). Homepage gains a “Play solo — 3 lots” CTA. Generated lots (Phase 3)
+and daily lots remain unbuilt.
+
+Verification: `tests/solo.test.js` (7 tests, incl. a fairness floor proving
+every lot winnable with best play) — suite now **56/56**; lint clean;
+validate + build pass. Browser-verified end-to-end: start → opening card →
+hold-to-project energy → 10s buyer reveal → pivot → verdict receipt
+(`SOLD`, 88 conviction vs 79, breakdown printed); the scripted closer click
+landed outside the final window in that pass and correctly scored +0. A
+contrast bug found by screenshot (cream text on near-white panels) was
+fixed with the shell’s dark background. Browser session closed and verified
+gone. Not deployed yet — same pending push as the pregeneration build;
+filming/submission unchanged.
+
+## 2026-12-13 (later still) — single-player Phase 3: generated lots
+
+`src/solo/generated-lot.js` adapts validated generated ShowScripts into solo
+lots with **no schema change**: the panel’s buyer-theme brief (product seed,
+flaw seed, archetype/need/objection from the curated deck, ≤280 chars)
+streams through the existing Nebius/OpenUI pipeline, passes the real parser
++ game-contract inspection, then maps StageScene/SellerBrief fields onto
+the lot, TwistOption A/B onto the need/generic pivot cards and the
+forbidden claim onto the forbidden card. Buyer thresholds stay with the
+curated theme, so generation variance changes copy only, never fairness.
+`machine.js` gained `queueLot` (shape-checked) consumed by `nextLot`/
+`newRun`; snapshots expose `lot.source` (`curated`/`generated`) and
+`nextLotQueued`, and the panel badges GENERATED vs CURATED honestly. Panel:
+“Generated lots” toggle, streaming preview, cancel, auto-generation of the
+next lot during the pivot, curated fallback on any failure.
+
+Live browser verification initially caught a real bug: the first brief
+exceeded the Edge Function’s 280-char limit (`Brief must be 3 to 280
+characters`) — the fallback correctly kept the curated lot. Brief shortened
+and a per-theme length test added; retry then generated and dealt a coherent
+lot (“Single-Burst Fan” for Birthday party hosts, flaw “Only one burst per
+fan, ever”, generated pivot cards matched the buyer need at reveal).
+Verification: `tests/solo-generated.test.js` + queueLot tests — suite now
+**60/60**; lint clean; validate + build pass. Browser session closed and
+verified gone; all local dev servers stopped afterwards. Daily lots remain
+unbuilt (Phase 4, evidence-gated).

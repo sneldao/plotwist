@@ -20,6 +20,7 @@ function validGeneratedProgram(showscript, storedTwistIds) {
 		return {
 			program: SHOWRUNNER_PROGRAM,
 			programStatus: "fixture",
+			programSource: "fixture-fallback",
 			programError: null,
 			twistIds: FIXTURE_INSPECTION.twistIds,
 		};
@@ -33,6 +34,7 @@ function validGeneratedProgram(showscript, storedTwistIds) {
 		return {
 			program: SHOWRUNNER_PROGRAM,
 			programStatus: "fixture",
+			programSource: "fixture-fallback",
 			programError: `Stored ShowScript invalid: ${inspection.errors[0]}`,
 			twistIds: FIXTURE_INSPECTION.twistIds,
 		};
@@ -40,6 +42,9 @@ function validGeneratedProgram(showscript, storedTwistIds) {
 	return {
 		program: showscript,
 		programStatus: "generated",
+		// The curated fixture may be deliberately persisted as an offline-safe
+		// demo show; keep its provenance honest instead of calling it generated.
+		programSource: showscript.trim() === SHOWRUNNER_PROGRAM.trim() ? "demo-fixture" : "generated",
 		programError: null,
 		twistIds: ids,
 	};
@@ -101,6 +106,7 @@ export function createSyncedShowrunnerStore(show, {
 			joinUrl: latestShow?.joinUrl ?? null,
 			program: streaming ? generation.program : persisted.program,
 			programStatus: streaming ? "generating" : persisted.programStatus,
+			programSource: streaming ? "generating" : persisted.programSource,
 			programError: generation?.error ?? persisted.programError,
 			twistIds: streaming ? generation.twistIds : persisted.twistIds,
 			fallbackTwistId,
