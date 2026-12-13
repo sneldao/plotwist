@@ -920,6 +920,30 @@
 	width: min(760px, 100%);
 }
 
+/* Capture mode (?demo=1 on the spike): clean frame for filming demos. */
+
+.sr-shell--demo .sr-hero {
+	display: none;
+}
+
+.sr-shell--demo .sr-grid {
+	grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
+}
+
+.sr-shell--demo .sr-surface--projector .sr-surface__body {
+	min-height: 520px;
+}
+
+.sr-shell--demo .sr-source {
+	display: none;
+}
+
+@media (max-width: 880px) {
+	.sr-shell--demo .sr-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
 @media (max-width: 760px) {
 	.sr-share,
 	.sr-qr {

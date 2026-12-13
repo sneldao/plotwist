@@ -2,6 +2,13 @@
 
 **Prepared 13 Dec 2026. Entries close 20 Dec 2026; voting closes 21 Dec;
 winners announced 22 Dec.** Submit **15–16 Dec** (see schedule below).
+
+> **Bonus demo challenge (13 Dec):** post a short video on X tagging
+> @openuidev with the project link **before Sun 11:59 PM PT** for a chance
+> at Claude Max / ChatGPT Pro. The shot-by-shot viral plan, capture mode
+> (`?mode=showrunner&spike=1&demo=1`) and paste-ready post copy live in
+> [docs/BURN-DEMO.md](BURN-DEMO.md) — executing it today also brings the
+> submission itself forward.
 This file is the paste-ready kit: form copy, film shotlist, launch posts,
 and the vote plan. Design/evidence contract lives in
 [docs/BURN-THE-CHAT.md](BURN-THE-CHAT.md).

@@ -894,6 +894,24 @@ revisit only behind a header-capable host.
 Verification: 63/63 tests, lint clean, validate + build pass; OG screenshot
 captured and eyeballed; browser closed, dev server stopped.
 
+## 2026-12-13 (later still) — bonus demo challenge plan + capture mode
+
+Burn the Chat announced a bonus demo challenge: short X video tagging
+@openuidev with the project link before Sun 23:59 PT today, favourite
+demos win Claude Max / ChatGPT Pro. Plan in `docs/BURN-DEMO.md`: primitive
+“the room is the interface” (one prompt → synchronized projector/seller/
+phones + a live human reaction), 35–40s vertical cold-open-on-the-takeover
+edit that loops back to its first frame, generation beat shown streaming,
+seller performed to webcam, paste-ready post copy, and a today timeline
+that also pulls the entry submission forward to mint the project link.
+
+Built the capture primitive: spike `?demo=1` mode (`mount.jsx` DemoControls
++ `sr-shell--demo` CSS) — clean frame (no hero/fixture/source chrome) and a
+hands-free loop (start → vote “ex” 2.5s → reveal 10s → buy 12.5s) so the
+seller can perform instead of clicking. Browser-verified: loop produced
+the takeover (“The lamp belonged to your ex”) and SOLD 1 hands-free.
+63/63 tests, lint clean, build pass; browser closed, dev server stopped.
+
 ## 2026-12-13 (later still) — Tiiny mirror refreshed to current build
 
 `plotwist-playtest.tiiny.site` was a stale 10 Dec snapshot (`5b0badb`,
