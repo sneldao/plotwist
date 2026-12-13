@@ -247,13 +247,17 @@ Inference credentials must stay server-side. A Supabase Edge Function should:
 5. ensure late joiners render the same stored program rather than triggering
    fresh inference.
 
-The deployed provider is Nebius Token Factory because OpenUI Cloud BYOK does
-not support custom OpenAI-compatible base URLs. Nebius therefore supplies the
-model inference, while OpenUI supplies the language, component library,
-renderer and validation contract. OpenUI Gateway remains a fallback provider
-when only `THESYS_API_KEY` is configured, but direct Nebius inference does not
-receive Gateway correction. Do not expose either inference key in the static
-frontend.
+Provider order (updated 13 Dec, deployed): OpenUI Gateway is preferred
+whenever `THESYS_API_KEY` exists (streaming validation/correction), with
+Nebius Token Factory as fallthrough when Gateway is unconfigured or errors
+before the first output delta — including the in-stream
+`insufficient_balance` error this account currently gets for every Gateway
+model (no credits/BYOK yet; verified live, fallback keeps generation
+working and the response names the provider used in
+`x-showrunner-provider`). OpenUI Cloud BYOK does not support custom
+OpenAI-compatible base URLs, which is why Nebius runs as direct inference
+rather than behind Gateway. Do not expose either inference key in the
+static frontend.
 
 ### Latency strategy
 
@@ -267,7 +271,7 @@ Do not make a live room wait for inference at a tense moment.
 
 ### Safety and reliability
 
-- Constrain output with the component schema, the real OpenUI parser and strict game-contract validation; use Gateway correction only when the Gateway fallback is active.
+- Constrain output with the component schema, the real OpenUI parser and strict game-contract validation; Gateway correction applies whenever the Gateway attempt streams (Nebius fallthrough otherwise, per above).
 - Keep generated content PG-13 and suitable for a workplace party.
 - Avoid real people, real brands, medical claims and dangerous instructions.
 - Let the host regenerate or reject a script before it reaches the room.

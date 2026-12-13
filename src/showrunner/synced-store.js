@@ -99,6 +99,13 @@ export function createSyncedShowrunnerStore(show, {
 			endsAt: endsAtMs(),
 			clockOffsetMs: latestShow?.clockOffsetMs ?? 0,
 			twistWinner: twistRevealed ? winner : null,
+			twistCounts: twistRevealed
+				? Object.fromEntries(
+						Object.entries(latestShow?.twistCounts ?? {}).filter(
+							([id, count]) => typeof id === "string" && Number.isFinite(count) && count >= 0,
+						),
+					)
+				: {},
 			twistRevealed,
 			soldCount: latestShow?.soldCount ?? 0,
 			boughtByMe: latestShow?.boughtByMe === true,

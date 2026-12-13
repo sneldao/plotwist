@@ -5,14 +5,39 @@ const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Expose-Headers": "x-showrunner-generation",
+  "Access-Control-Expose-Headers": "x-showrunner-generation, x-showrunner-provider",
 };
 
-function inferenceConfig() {
+type InferenceConfig = {
+  name: string;
+  key: string;
+  url: string;
+  model: string;
+  cloud: boolean;
+  extra: Record<string, unknown>;
+};
+
+function inferenceConfigs(): InferenceConfig[] {
+  const configs: InferenceConfig[] = [];
+  // Judged runs prefer OpenUI Gateway: it validates/corrects OpenUI Lang
+  // as it streams. Nebius Token Factory (direct inference, lower latency,
+  // no correction) is the fallback when THESYS_API_KEY is absent, and a
+  // one-shot retry target if a Gateway attempt fails before streaming.
+  const thesysKey = Deno.env.get("THESYS_API_KEY");
+  if (thesysKey) {
+    configs.push({
+      name: "OpenUI Gateway",
+      key: thesysKey,
+      url: "https://api.thesys.dev/v1/responses",
+      model: Deno.env.get("OPENUI_MODEL") ?? "openai/gpt-5",
+      cloud: true,
+      extra: {},
+    });
+  }
   const nebiusKey = Deno.env.get("NEBIUS_API_KEY");
   if (nebiusKey) {
     const baseUrl = (Deno.env.get("NEBIUS_BASE_URL") ?? "https://api.tokenfactory.nebius.com/v1").replace(/\/$/, "");
-    return {
+    configs.push({
       name: "Nebius Token Factory",
       key: nebiusKey,
       url: `${baseUrl}/responses`,
@@ -23,19 +48,9 @@ function inferenceConfig() {
         reasoning: { effort: Deno.env.get("NEBIUS_REASONING_EFFORT") ?? "none" },
         chat_template_kwargs: { thinking: false },
       },
-    };
+    });
   }
-
-  const thesysKey = Deno.env.get("THESYS_API_KEY");
-  if (!thesysKey) return null;
-  return {
-    name: "OpenUI Gateway",
-    key: thesysKey,
-    url: "https://api.thesys.dev/v1/responses",
-    model: Deno.env.get("OPENUI_MODEL") ?? "openai/gpt-5",
-    cloud: true,
-    extra: {},
-  };
+  return configs;
 }
 
 function jsonResponse(message: string, status: number, extra: Record<string, string> = {}) {
@@ -66,8 +81,8 @@ Deno.serve(async (request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const inference = inferenceConfig();
-  if (!supabaseUrl || !supabaseAnonKey || !inference) return jsonResponse("Function configuration missing", 500);
+  const inferences = inferenceConfigs();
+  if (!supabaseUrl || !supabaseAnonKey || !inferences.length) return jsonResponse("Function configuration missing", 500);
 
   const token = authorization.slice("Bearer ".length);
   const authClient = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
@@ -88,30 +103,113 @@ Deno.serve(async (request) => {
 
   const upstreamAbort = new AbortController();
   request.signal.addEventListener("abort", () => upstreamAbort.abort(), { once: true });
-  const upstream = await fetch(inference.url, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${inference.key}`,
-      "content-type": "application/json",
-      accept: "text/event-stream",
-    },
-    body: JSON.stringify({
-      model: inference.model,
-      input: `Host brief: ${brief}\nChaos level: ${chaos}/10\nGenerate one ShowScript now.`,
-      instructions: inference.cloud ? SHOWRUNNER_CLOUD_SYSTEM_PROMPT : SHOWRUNNER_SYSTEM_PROMPT,
-      stream: true,
-      store: false,
-      ...inference.extra,
-    }),
-    signal: upstreamAbort.signal,
-  }).catch((error) => error instanceof Error ? error : new Error(String(error)));
 
-  if (upstream instanceof Error) {
-    return jsonResponse(upstream.name === "AbortError" ? "Generation cancelled" : `${inference.name} unreachable`, upstream.name === "AbortError" ? 499 : 502);
+  // Try providers in preference order; fall through only when an attempt
+  // fails before streaming starts (network error or non-200). Once a 200
+  // stream is returned it is passed through untouched.
+  let upstream: Response | null = null;
+  let usedProvider: InferenceConfig | null = null;
+  let lastFailure = "no provider configured";
+  for (const inference of inferences) {
+    if (upstreamAbort.signal.aborted) break;
+    let attempt: Response | Error;
+    try {
+      attempt = await fetch(inference.url, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${inference.key}`,
+          "content-type": "application/json",
+          accept: "text/event-stream",
+        },
+        body: JSON.stringify({
+          model: inference.model,
+          input: `Host brief: ${brief}\nChaos level: ${chaos}/10\nGenerate one ShowScript now.`,
+          instructions: inference.cloud ? SHOWRUNNER_CLOUD_SYSTEM_PROMPT : SHOWRUNNER_SYSTEM_PROMPT,
+          stream: true,
+          store: false,
+          ...inference.extra,
+        }),
+        signal: upstreamAbort.signal,
+      });
+    } catch (error) {
+      attempt = error instanceof Error ? error : new Error(String(error));
+    }
+    if (attempt instanceof Error) {
+      lastFailure = attempt.name === "AbortError" ? "Generation cancelled" : `${inference.name} unreachable`;
+      continue;
+    }
+    if (!attempt.ok) {
+      lastFailure = `${inference.name} rejected generation (${attempt.status})`;
+      await attempt.body?.cancel();
+      continue;
+    }
+    // Peek until the first output delta (or an error event): some
+    // providers (Gateway without credits/BYOK) answer 200, emit
+    // response.created, then stream an error. Buffering the peeked
+    // chunks lets a pre-output failure fall through to the next provider.
+    if (!attempt.body) {
+      lastFailure = `${inference.name} returned no stream body`;
+      continue;
+    }
+    const reader = attempt.body.getReader();
+    const buffered: Uint8Array[] = [];
+    const decoder = new TextDecoder();
+    let firstText = "";
+    let streamFailed = false;
+    for (let peekCount = 0; peekCount < 60; peekCount++) {
+      let step: ReadableStreamReadResult<Uint8Array>;
+      try {
+        step = await Promise.race([
+          reader.read(),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("peek timeout")), 15_000)),
+        ]);
+      } catch {
+        streamFailed = true;
+        break;
+      }
+      if (step.done) {
+        streamFailed = buffered.length === 0;
+        break;
+      }
+      if (step.value) buffered.push(step.value);
+      firstText += decoder.decode(step.value, { stream: true });
+      if (/"type"\s*:\s*"(error|response\.failed)"/.test(firstText) || /needs credits|insufficient_balance/.test(firstText)) {
+        streamFailed = true;
+        break;
+      }
+      if (firstText.includes("response.output_text.delta")) break;
+    }
+    if (streamFailed) {
+      lastFailure = `${inference.name} errored before streaming (possible missing credits/BYOK)`;
+      await reader.cancel().catch(() => {});
+      continue;
+    }
+    let bufferedIndex = 0;
+    const proxied = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        if (bufferedIndex < buffered.length) {
+          controller.enqueue(buffered[bufferedIndex]);
+          bufferedIndex += 1;
+          return;
+        }
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        if (value) controller.enqueue(value);
+      },
+      cancel() {
+        return reader.cancel();
+      },
+    });
+    upstream = new Response(proxied, { headers: attempt.headers });
+    usedProvider = inference;
+    break;
   }
-  if (!upstream.ok) {
-    await upstream.body?.cancel();
-    return jsonResponse(`${inference.name} rejected generation (${upstream.status})`, 502);
+  if (!upstream) {
+    const cancelled = lastFailure === "Generation cancelled";
+    return jsonResponse(lastFailure, cancelled ? 499 : 502);
   }
 
   return new Response(upstream.body, {
@@ -122,6 +220,7 @@ Deno.serve(async (request) => {
       "cache-control": "no-cache",
       "x-accel-buffering": "no",
       "x-showrunner-generation": String(generationId),
+      "x-showrunner-provider": usedProvider?.name ?? "unknown",
     },
   });
 });

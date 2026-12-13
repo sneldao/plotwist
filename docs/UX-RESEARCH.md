@@ -121,15 +121,38 @@ Page 3 is mostly WebGL spectacle; the machinery worth stealing:
   surfaced as a host strip (“Generated actions fired — …”). Covered by
   unit tests in both store suites.
 
+## Implemented 13 Dec (later still): counts, Flip, Gateway preference
+
+1. **Vote-tally BarChart:** migration `20261213160000_sales_twist_counts.sql`
+   adds aggregate `twistCounts` to `pt_sales_state` — members-only (existing
+   gate), aggregate-only, and **empty until reveal** so live tallies can't
+   bandwagon the open vote. Client + synced store sanitize and gate
+   identically; the projector renders the built-in BarChart (“THE ROOM
+   VOTED”) from reveal. Local spike store tracks switch-adjusted counts
+   with the same gating. (Not Tabs/Metric: those genericised the dials;
+   the bespoke ring/tally primitives tested better visually.)
+2. **Shared-element twist expansion (Flip):** in the single-device
+   spike/demo frame, the chosen audience twist card is tracked by rect
+   and a clone flies/expands into the projector takeover on reveal
+   (WAAPI, reduced-motion gated). Separate room devices can't share
+   geometry, so there the takeover slam carries the beat — documented
+   degradation, not a silent gap.
+3. **Gateway-over-Nebius for judged runs:** Edge Function now tries
+   Gateway first (when `THESYS_API_KEY` exists) with a pre-output peek:
+   it reads until the first output delta or an error event, so Gateway's
+   in-stream `insufficient_balance` (verified live — this account has no
+   Gateway credits/BYOK for any `c1-*` model) falls through to Nebius
+   instead of failing the show, and the response names the provider via
+   `x-showrunner-provider`. Adding credits/BYOK at console.thesys.dev
+   enables the correction path with no code change. Migration pushed and
+   function deployed 13 Dec; live generation re-verified through the
+   fallback (armed in ~2.6s). Nebius evaluation after tightening: **18/20
+   valid** (structural flakes only).
+
 ## Roadmap (still not done)
 
-1. **More built-in composition:** vote-tally BarChart once the room state
-   exposes aggregate twist counts (privacy-reviewed RPC change); Tabs for
-   host-console sections; Metric primitives for dials if the broadcast
-   styling can absorb them without genericising the surfaces.
-2. **Shared-element twist expansion** (GSAP Flip-style): the audience's
-   chosen twist card physically becomes the projector takeover.
-3. **Gateway correction path:** when `THESYS_API_KEY` is configured the
-   Edge Function already falls back to Gateway; prefer it for judged runs
-   if validity matters more than the Nebius latency win. Current Nebius
-   evaluation after tightening: **18/20 valid** (structural flakes only).
+1. **Tabs/Metric built-ins** for host console/dials if styling can absorb
+   them without genericising.
+2. **Cover-transition layer shared across room devices** beyond the
+   per-surface wipe (needs a broadcast clock/sync primitive).
+3. **Credits/BYOK decision** for Gateway correction on judged runs.

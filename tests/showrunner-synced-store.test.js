@@ -156,3 +156,13 @@ test("synced store counts fired generated actions for host telemetry", async () 
 	assert.deepEqual(store.snapshot.actionCounts, { vote: 1, buy: 1, start: 1, next: 1 });
 	store.dispose();
 });
+
+test("synced twist counts are gated until the reveal, then pass through", () => {
+	const at = 1_700_000_000_000;
+	const show = createMockShow({ ...liveSnapshot(at), twistCounts: { crime: 2, ex: 5 } });
+	const store = createSyncedShowrunnerStore(show, { now: () => at, autoTimer: false });
+	assert.deepEqual(store.snapshot.twistCounts, {}, "pre-reveal counts must not leak");
+	store.tick(at + 10_000);
+	assert.deepEqual(store.snapshot.twistCounts, { crime: 2, ex: 5 });
+	store.dispose();
+});

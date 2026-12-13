@@ -129,3 +129,14 @@ test("component telemetry counts fired generated actions once per success", asyn
 	);
 	store.dispose();
 });
+
+test("twist counts stay hidden until reveal, then publish the tally", async () => {
+	const store = createShowrunnerStore({ now: () => 5000, autoTimer: false });
+	await store.voteTwist("ex");
+	await store.startPitch();
+	assert.deepEqual(store.snapshot.twistCounts, {});
+	await store.tick(5000 + 10_000);
+	assert.deepEqual(store.snapshot.twistCounts, { crime: 0, ex: 1 });
+	assert.equal(store.snapshot.twistRevealed, true);
+	store.dispose();
+});

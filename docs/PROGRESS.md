@@ -974,3 +974,32 @@ mid-sweep across panels, action strip counting starts. `docs/UX-RESEARCH.md`
 roadmap updated (vote-tally chart pending a privacy-reviewed counts RPC;
 shared-element reveal and Gateway preference deferred). Dev server and
 browsers stopped.
+
+## 2026-12-13 (later still) — deferred trio done: counts RPC, Flip reveal, Gateway preference
+
+**Vote-tally BarChart.** Migration `20261213160000_sales_twist_counts.sql`
+pushed to production: `pt_sales_state` now returns aggregate `twistCounts`
+(members-only, no voter ids) **only after reveal** — empty before, so live
+tallies can't bandwagon the open vote. Client sanitizes and passes through;
+synced store gates identically; local spike store tracks switch-adjusted
+counts with the same reveal gate. Projector renders the built-in BarChart
+(“THE ROOM VOTED”) from reveal. Tests for both gates.
+
+**Shared-element twist expansion.** Spike/demo only (separate devices
+can't share geometry): the chosen audience twist card's rect is tracked
+while voting; on reveal a clone flies/expands via WAAPI into the projector
+takeover (650ms, reduced-motion gated). Browser-verified mid-flight
+(651×227 clone, correct label). Room surfaces keep the takeover slam.
+
+**Gateway-over-Nebius.** Edge Function now prefers Gateway when
+`THESYS_API_KEY` exists, with a pre-output peek (read until first delta or
+error event, 15s cap) falling through to Nebius. Live probing found this
+account has **no Gateway credits for any model** (`insufficient_balance`
+in-stream for gpt-5, c1 aliases, Gemini and Claude variants alike), which
+the first deploy exposed as a generation failure; the peek-fallback fixed
+it — redeployed and re-verified live (generation armed ~2.6s via fallback,
+`x-showrunner-provider` header added). Adding credits/BYOK at
+console.thesys.dev enables Gateway correction with no code change.
+Migration + function both deployed to production (Supabase CLI, `--yes`
+under the user's explicit direction). Suite **67/67**, lint/validate/build
+green, deno check pass; browsers closed, dev servers stopped.

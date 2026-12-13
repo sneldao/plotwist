@@ -1120,21 +1120,7 @@
 	position: relative;
 }
 
-.sr-shell.sr-shell--demo .sr-surface--projector::after {
-	content: "● LIVE";
-	position: absolute;
-	top: 54px;
-	right: 14px;
-	z-index: 5;
-	background: #c81f14;
-	color: #fff8e8;
-	border: 2px solid #1d1812;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 11px;
-	font-weight: 900;
-	letter-spacing: 0.14em;
-	padding: 3px 8px;
-}
+/* LIVE bug is now a StageScene component primitive (all surfaces); demo CSS duplicate removed. */
 
 .sr-shell.sr-shell--demo .sr-booth {
 	position: relative;
@@ -1490,4 +1476,39 @@
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	color: #f6c95e;
+}
+
+.sr-stage__tallychart {
+	margin-top: 12px;
+	border: 3px solid #1d1812;
+	background: #fff8e8;
+	padding: 10px 12px;
+}
+
+.sr-shell .sr-stage__tallylabel {
+	display: block;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	color: #2446b8;
+	margin-bottom: 6px;
+}
+
+.sr-shell .sr-flipclone {
+	position: fixed;
+	z-index: 70;
+	transform-origin: top left;
+	display: grid;
+	place-items: center;
+	background: #1d1812;
+	border: 3px solid #e0641f;
+	color: #fff3d6;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-weight: 900;
+	font-size: clamp(15px, 2.2vw, 24px);
+	text-align: center;
+	padding: 10px;
+	pointer-events: none;
+	box-shadow: 8px 8px 0 rgba(224, 100, 31, 0.6);
 }

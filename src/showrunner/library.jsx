@@ -121,6 +121,7 @@ const TwistOption = defineComponent({
 		return (
 			<button
 				type="button"
+				data-twist-option={props.id}
 				className={`sr-twist ${selected ? "sr-twist--selected" : ""}`}
 				aria-pressed={selected}
 				disabled={role === "host"}
@@ -259,6 +260,23 @@ const StageScene = defineComponent({
 						<strong>{state.twistRevealed ? state.twistWinner?.toUpperCase() : state.twistWinner ? "CHOSEN" : "VOTING"}</strong>
 					</div>
 				</div>
+				{state.twistRevealed && state.twistCounts && Object.values(state.twistCounts).some((n) => n > 0) ? (
+					<div className="sr-stage__tallychart">
+						<span className="sr-stage__tallylabel">THE ROOM VOTED</span>
+						<Suspense fallback={null}>
+							<BarChart
+								data={state.twistIds.map((id) => ({ id: id.toUpperCase(), votes: state.twistCounts[id] ?? 0 }))}
+								categoryKey="id"
+								height={96}
+								condensed
+								legend={false}
+								showYAxis={false}
+								grid={false}
+								customPalette={["#e0641f", "#2446b8"]}
+							/>
+						</Suspense>
+					</div>
+				) : null}
 			</section>
 		);
 	},
