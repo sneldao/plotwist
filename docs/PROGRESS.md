@@ -1102,3 +1102,18 @@ Deleted the standalone pilot `masky` Edge Function remotely (Supabase CLI
 the unified `avatar` function/client are the only path). Gates re-run
 green after deletion. The Masky provider secrets remain configured on the
 project and are used by the `avatar` function.
+
+## 2026-12-13 (later still) — demo video v4 re-recorded against current UI
+
+Re-recorded generation + loop takes against the Boiler Room skin with the
+promoted avatar booth (ego-browser frame sequences; generation streamed
+live to GENERATED via the Nebius fallthrough, avatar opening video live
+in booth during the generation segment; loop captured scrolled to panels
+with autopregen verified off). Assembled v4 on the v3 timeline/HyperFrames
+intro+end segments and retimed synth stings to the frame-index beats
+(reveal ≈idx28, buy ≈idx32; klaxon 21.8s, airhorn 23.4s) after finding
+capture wall-clock stamps drift from the pitch clock under screenshot
+load. Deliverables: `media/burn-demo-v4-16x9.mp4` and
+`burn-demo-v4-vertical.mp4` (27.1s), also copied to ~/Downloads for
+review. Key frames eyeballed (generation+avatar, sale moment). Browsers
+closed, dev servers stopped.
