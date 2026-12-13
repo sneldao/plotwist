@@ -58,6 +58,12 @@ function createWindow() {
 		webPreferences: {
 			preload: path.join(__dirname, "preload.cjs"),
 			contextIsolation: true,
+			// sandbox:false is required by @smartspectra/node-sdk: its preload
+			// does `require("@smartspectra/node-sdk/preload")`, which a
+			// sandboxed preload cannot load. Compensating controls: context
+			// isolation on, nodeIntegration off, window-open denied,
+			// navigation restricted to local URLs (below), and camera
+			// permission only for local origins.
 			sandbox: false,
 			nodeIntegration: false,
 		},

@@ -851,3 +851,45 @@ deck changes. Verified in-browser: ready screen shows nav/stepper/how-to;
 mid-pitch stepper sits on Pivot with Reveal done, mood/threshold label
 correct, sound toggles without error. 63/63 tests, lint clean, build pass;
 browser closed and dev server stopped.
+
+## 2026-12-13 (later still) — performance, metadata and security pass
+
+**Performance.** Bundle audit (`npm run build`): initial route is small
+(index 10kB / 4.3kB gzip, hashed lazy chunks per mode). The one real defect
+was solo Phase 3 statically importing the generator + adapter, dragging the
+Supabase client and OpenUI parser chunks (~450kB raw combined) into every
+solo visit. Fixed with dynamic `import()` inside `generateNextLot` — the
+solo chunk now statically imports only replay + shared index; generation
+chunks sit in the dynamic-import map and load on demand. Solo render loop
+gained text-write guards. Verified by inspecting the built solo chunk's
+static imports. Known remaining weight, accepted: showrunner surfaces load
+React + OpenUI renderer + parser (~70kB gzip each) because synced-store
+validates the fixture at module load; the route is lazy-loaded so this
+never touches classic/solo first paint.
+
+**Metadata.** `index.html` gained canonical/OG/Twitter large-card tags,
+`og:image` (`public/og-solo.jpg`, a real 1200×630 solo screenshot, 95kB),
+referrer + robots metas, apple-touch-icon, and `public/manifest.webmanifest`
+(standalone display, theme colours). Descriptions now mention solo play.
+Verified `og-solo.jpg` + manifest land in `dist/` and are referenced twice
+(og + twitter) in the built HTML.
+
+**Security.** `npm audit --omit=dev`: **0 vulnerabilities**.
+`gitleaks detect` on tracked history: **no leaks** (working-directory scan
+flags only the gitignored `.env.*.local` files, which are never committed;
+`.env.example` placeholders only). Client bundle contains only the public
+publishable Supabase key path (`VITE_SUPABASE_PUBLISHABLE_KEY`) and the
+documented local-dev-only `VITE_SMARTSPECTRA_API_KEY` fallback — no
+service-role or provider inference keys (those stay in the Edge Function).
+innerHTML audit: static templates/clears and vendored QR SVG only; all
+generated/user strings go through `textContent` or React. Electron:
+context isolation on, nodeIntegration off, window-open denied, navigation
+and camera permission restricted to local URLs; `sandbox: false` is
+documented in `electron/main.cjs` and `docs/LIVEWIRE.md` as required by the
+SmartSpectra preload's package require, with the compensating controls
+listed. No CSP meta added: GitHub Pages cannot set response headers, and a
+meta CSP tight enough to matter risks breaking Supabase/OpenUI streams —
+revisit only behind a header-capable host.
+
+Verification: 63/63 tests, lint clean, validate + build pass; OG screenshot
+captured and eyeballed; browser closed, dev server stopped.

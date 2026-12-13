@@ -178,7 +178,12 @@ The Electron shell should load the same sales host UI, with these constraints:
 - the custom Electron preload chains the SmartSpectra preload and exposes only
   the plotwist host bridge needed for Presage network prewarming;
 - context isolation remains enabled and Node integration remains disabled in
-  the renderer.
+  the renderer;
+- `sandbox: false` is a documented exception (13 Dec audit): the SmartSpectra
+  preload does `require("@smartspectra/node-sdk/preload")`, which sandboxed
+  preloads cannot load. Compensating controls in `electron/main.cjs`: window
+  opens denied, navigation restricted to local URLs, camera permission only
+  for local origins.
 
 ## Presentation direction
 
