@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ProgramGenerator } from "./generator.jsx";
 import { SHOWRUNNER_PROGRAM } from "./program.js";
 import { SurfacePanel, useStoreSnapshot } from "./react-shared.jsx";
-import { parseOpeningLine, parseTwistCue } from "./masky-lines.js";
+import { AvatarBooth } from "./avatar-booth.jsx";
 import { createShowrunnerStore } from "./store.js";
 import { createShowrunnerTelemetry } from "./telemetry.js";
 import "./showrunner.css";
@@ -63,24 +63,13 @@ function DemoControls({ store }) {
 	const state = useStoreSnapshot(store);
 	const timersRef = useRef([]);
 	const confettiRef = useRef(null);
-	const videoRef = useRef(null);
-	const streamRef = useRef(null);
 	const prevSoldRef = useRef(state.soldCount);
 	const prevRevealedRef = useRef(state.twistRevealed);
 	const [running, setRunning] = useState(false);
-	const [camOn, setCamOn] = useState(false);
-	const [camNote, setCamNote] = useState("Seller cam off — placeholder card shows in frame.");
-	const [avatarUrl, setAvatarUrl] = useState(null);
-	const [avatarBusy, setAvatarBusy] = useState(false);
-	const [avatarNote, setAvatarNote] = useState("Masky pilot idle — start the avatar seller to perform the cue card live.");
-	const avatarSessionRef = useRef(null);
-	const avatarPollRef = useRef(null);
 
 	useEffect(
 		() => () => {
-			if (avatarPollRef.current) clearInterval(avatarPollRef.current);
 			for (const timer of timersRef.current) clearTimeout(timer);
-			for (const track of streamRef.current?.getTracks() ?? []) track.stop();
 		},
 		[],
 	);
@@ -89,40 +78,9 @@ function DemoControls({ store }) {
 		document
 			.querySelector(".sr-shell--demo")
 			?.classList.toggle("sr-demo--alarm", state.twistRevealed && state.phase === "live");
-		if (state.twistRevealed && !prevRevealedRef.current) {
-			playKlaxon();
-			const session = avatarSessionRef.current;
-			const cue = session ? parseTwistCue(state.program, state.twistWinner) : null;
-			if (session && cue) {
-				void (async () => {
-					try {
-						const { injectMaskyTurn, fetchMaskyStatus } = await import("./masky-client.js");
-						await injectMaskyTurn(session.conversationId, cue);
-						setAvatarNote("Avatar reveal turn queued — audio lands in seconds, video follows.");
-						if (avatarPollRef.current) clearInterval(avatarPollRef.current);
-						let tries = 0;
-						avatarPollRef.current = setInterval(() => {
-							tries += 1;
-							void fetchMaskyStatus(session.shareSlug)
-								.then((status) => {
-									if (status.videoReady) {
-										setAvatarNote("Avatar reveal video is live in the booth.");
-										if (avatarPollRef.current) clearInterval(avatarPollRef.current);
-									} else if (status.audioReady) {
-										setAvatarNote("Avatar reveal audio is live — video still rendering.");
-									}
-									if (tries >= 12 && avatarPollRef.current) clearInterval(avatarPollRef.current);
-								})
-								.catch(() => {});
-						}, 2000);
-					} catch (error) {
-						setAvatarNote(`Avatar reveal turn failed: ${error instanceof Error ? error.message : String(error)}`);
-					}
-				})();
-			}
-		}
+		if (state.twistRevealed && !prevRevealedRef.current) playKlaxon();
 		prevRevealedRef.current = state.twistRevealed;
-	}, [state.twistRevealed, state.phase, state.program, state.twistWinner]);
+	}, [state.twistRevealed, state.phase]);
 
 	useEffect(() => {
 		if (state.soldCount <= prevSoldRef.current) return;
@@ -146,55 +104,6 @@ function DemoControls({ store }) {
 		}, 4000);
 		timersRef.current.push(clear);
 	}, [state.soldCount]);
-
-	async function toggleCam() {
-		if (streamRef.current) {
-			for (const track of streamRef.current.getTracks()) track.stop();
-			streamRef.current = null;
-			if (videoRef.current) videoRef.current.srcObject = null;
-			setCamOn(false);
-			setCamNote("Seller cam off — placeholder card shows in frame.");
-			return;
-		}
-		try {
-			const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-			streamRef.current = stream;
-			if (videoRef.current) videoRef.current.srcObject = stream;
-			setCamOn(true);
-			setCamNote("Seller cam live — perform to the cue card inside the frame.");
-		} catch {
-			setCamNote("Camera unavailable — placeholder card stays in frame (fine for screen-only cuts).");
-		}
-	}
-
-	async function toggleAvatar() {
-		if (avatarSessionRef.current) {
-			avatarSessionRef.current = null;
-			if (avatarPollRef.current) clearInterval(avatarPollRef.current);
-			setAvatarUrl(null);
-			setAvatarNote("Avatar seller stopped. (Conversation stays private on Masky; embed URL was memory-only.)");
-			return;
-		}
-		setAvatarBusy(true);
-		setAvatarNote("Starting avatar seller…");
-		try {
-			const { startMaskySellerSession, injectMaskyTurn } = await import("./masky-client.js");
-			const session = await startMaskySellerSession();
-			avatarSessionRef.current = session;
-			setAvatarUrl(session.liveUrl);
-			const opening = parseOpeningLine(state.program);
-			if (opening) {
-				await injectMaskyTurn(session.conversationId, opening);
-				setAvatarNote("Avatar seller live — opening turn queued (audio ~4s, video ~24s measured).");
-			} else {
-				setAvatarNote("Avatar seller live — no opening line parsed from the current program.");
-			}
-		} catch (error) {
-			setAvatarNote(`Avatar start failed: ${error instanceof Error ? error.message : String(error)}`);
-		} finally {
-			setAvatarBusy(false);
-		}
-	}
 
 	return (
 		<section className="sr-fixture sr-demo-controls" aria-label="Demo loop controls">
@@ -223,27 +132,7 @@ function DemoControls({ store }) {
 			>
 				{running ? "Loop playing…" : "Play demo loop"}
 			</button>
-			<div className="sr-booth">
-				{avatarUrl ? (
-					<iframe src={avatarUrl} title="Masky seller avatar (live)" allow="autoplay; encrypted-media; fullscreen" />
-				) : null}
-				<video ref={videoRef} autoPlay playsInline muted hidden={!camOn || avatarUrl !== null} />
-				{camOn || avatarUrl ? null : (
-					<div className="sr-booth__idle" aria-hidden="true">
-						<span className="sr-booth__lamp">◐</span>
-						<span>THE SELLER</span>
-					</div>
-				)}
-				<span className="sr-booth__plate">THE SELLER</span>
-			</div>
-			<button type="button" onClick={() => void toggleCam()}>
-				{camOn ? "Stop seller cam" : "Start seller cam"}
-			</button>
-			<button type="button" disabled={avatarBusy} onClick={() => void toggleAvatar()}>
-				{avatarUrl ? "Stop avatar seller" : "Start avatar seller (Masky pilot)"}
-			</button>
-			<span className="sr-demo-controls__note">{camNote}</span>
-			<span className="sr-demo-controls__note">{avatarNote}</span>
+			<AvatarBooth store={store} />
 			<div className="sr-confetti" ref={confettiRef} aria-hidden="true" />
 		</section>
 	);

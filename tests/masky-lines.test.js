@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseOpeningLine, parseSellerPersona, parseTwistCue } from "../src/showrunner/masky-lines.js";
+import { classifyAvatarError, parseOpeningLine, parseSellerPersona, parseTwistCue } from "../src/showrunner/masky-lines.js";
 import { SHOWRUNNER_PROGRAM } from "../src/showrunner/program.js";
 
 test("parsers extract persona, opening line and twist cues from a ShowScript", () => {
@@ -14,6 +14,14 @@ test("parsers extract persona, opening line and twist cues from a ShowScript", (
 		"Treat every feature like it might be read back in court.",
 	);
 	assert.equal(parseTwistCue(SHOWRUNNER_PROGRAM, "ex"), "Win them back through lighting choices.");
+});
+
+test("classifyAvatarError routes credits/unconfigured failures to fallbacks", () => {
+	assert.equal(classifyAvatarError(Object.assign(new Error("needs credits"), { status: 402 })), "insufficient credits");
+	assert.equal(classifyAvatarError(Object.assign(new Error("nope"), { code: "not_configured" })), "not configured");
+	assert.equal(classifyAvatarError(new Error("Masky is not configured")), "not configured");
+	assert.match(classifyAvatarError(new Error("socket hang up")), /socket/);
+	assert.equal(classifyAvatarError(null), "unavailable");
 });
 
 test("parsers degrade to null on missing or malformed programs", () => {
