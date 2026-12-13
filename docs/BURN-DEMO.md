@@ -144,3 +144,26 @@ Rebuild: regenerate HyperFrames segment (`media-src`, `npm run render`),
 re-capture frames, re-run the ffmpeg assembly from the timeline above
 (intro 2.2s → hook takeover crop 3s → generation 6s → loop 13.3s → end
 card 2.2s; captions burned with drawtext).
+
+## v4 re-cut (13 Dec, later — Boiler Room skin + avatar booth)
+
+After the judge-feedback redesigns (Boiler Room control-panel skin,
+tally BarChart, Flip reveal, promoted Masky/Tavus/local avatar booth),
+the video was re-recorded against current UI and re-edited on the same
+timeline/audio beats:
+
+- **`media/burn-demo-v4-16x9.mp4`** (1280×720, 27.1s) and
+  **`media/burn-demo-v4-vertical.mp4`** (1080×1920 branded frame) —
+  supersede v3 in the repo; v3 remains only in local Downloads copies.
+- Generation segment now shows chips/slider brief control, live streaming
+  to GENERATED, and the Masky avatar live in the booth (“Avatar opening
+  video is live in the booth”) while generation streams.
+- Loop segment shows the boiler skin throughout: valve countdown ring,
+  LIVE bug, clipped twist levers, Flip-ready takeover, tally chart,
+  confetti sale — no cream dashboard surfaces remain.
+- Capture note: ego-browser frame-sequence timestamps drift vs the pitch
+  clock under screenshot load, so the loop segment is assembled by frame
+  index (vote ≈idx20, reveal ≈idx28, buy ≈idx32) with synth stings
+  retimed to match (klaxon 21.8s, airhorn 23.4s).
+- Known imperfections: sold caption partially overlays the dials strip;
+  UI motion is ~3fps frame-sampled (HyperFrames segments are 30fps).
