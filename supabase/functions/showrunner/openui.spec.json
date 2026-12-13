@@ -152,12 +152,12 @@
           "productName": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 72
+            "maxLength": 40
           },
           "productPromise": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 110
+            "maxLength": 56
           },
           "visualMotif": {
             "type": "string",
@@ -176,7 +176,7 @@
           "countdownLabel": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 24
+            "maxLength": 20
           }
         },
         "required": [
@@ -195,22 +195,22 @@
           "persona": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 64
+            "maxLength": 40
           },
           "hiddenFlaw": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 120
+            "maxLength": 72
           },
           "forbiddenClaim": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 120
+            "maxLength": 72
           },
           "recoveryLine": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 120
+            "maxLength": 80
           }
         },
         "required": [
@@ -234,12 +234,12 @@
           "buyerActionLabel": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 32
+            "maxLength": 24
           },
           "buyerConfirmation": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 64
+            "maxLength": 52
           },
           "buy": {
             "$ref": "#/$defs/ActionExpression"
@@ -265,12 +265,12 @@
           "label": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 64
+            "maxLength": 44
           },
           "sellerCue": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 140
+            "maxLength": 84
           },
           "select": {
             "$ref": "#/$defs/ActionExpression"
@@ -347,22 +347,22 @@
           "voiceLabel": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 24
+            "maxLength": 16
           },
           "warmthLabel": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 24
+            "maxLength": 16
           },
           "deadAirLabel": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 24
+            "maxLength": 16
           },
           "brightIdea": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 90
+            "maxLength": 64
           }
         },
         "required": [
@@ -409,17 +409,17 @@
           "soldOutLine": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 90
+            "maxLength": 60
           },
           "flopLine": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 90
+            "maxLength": 60
           },
           "nextSellerCue": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 110
+            "maxLength": 64
           }
         },
         "required": [

@@ -218,6 +218,137 @@
 	font-variant-numeric: tabular-nums;
 }
 
+.sr-stage__mast .sr-stage__live {
+	display: inline-block;
+	background: #c81f14;
+	color: #fff8e8;
+	padding: 2px 8px;
+	margin-left: 10px;
+	letter-spacing: 0.14em;
+}
+
+.sr-stage__ringwrap {
+	position: relative;
+	width: 68px;
+	height: 68px;
+	margin: 2px auto 0;
+}
+
+.sr-stage__ring {
+	width: 68px;
+	height: 68px;
+	transform: rotate(-90deg);
+}
+
+.sr-stage__ring circle {
+	fill: none;
+	stroke-width: 5;
+}
+
+.sr-stage__ring-bg {
+	stroke: rgba(29, 24, 18, 0.16);
+}
+
+.sr-stage__ring-fg {
+	stroke: #e0641f;
+	stroke-linecap: round;
+	transition: stroke-dasharray 300ms linear;
+}
+
+.sr-stage__ringwrap strong {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: clamp(24px, 3vw, 34px);
+}
+
+.sr-program .sr-stage__dials .sr-stage__tally {
+	color: #e0641f;
+	font-size: clamp(13px, 1.6vw, 20px);
+	letter-spacing: 0.1em;
+	min-height: 1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.sr-stage__product > * {
+		animation: sr-line-in 480ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+	}
+
+	.sr-stage__product > *:nth-child(2) {
+		animation-delay: 70ms;
+	}
+
+	.sr-stage__product > *:nth-child(3) {
+		animation-delay: 140ms;
+	}
+
+	.sr-stage__product > *:nth-child(4) {
+		animation-delay: 210ms;
+	}
+
+	.sr-stage__ring-fg {
+		transition: stroke-dasharray 300ms linear;
+	}
+}
+
+@keyframes sr-line-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+		filter: blur(3px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+/* Seller cue card: tape + progressive tripwire disclosure */
+
+.sr-seller {
+	position: relative;
+}
+
+.sr-seller::before {
+	content: "";
+	position: absolute;
+	top: -12px;
+	left: 50%;
+	width: 110px;
+	height: 24px;
+	transform: translateX(-50%) rotate(-2deg);
+	background: rgba(246, 201, 94, 0.55);
+	border-left: 2px dashed rgba(29, 24, 18, 0.25);
+	border-right: 2px dashed rgba(29, 24, 18, 0.25);
+}
+
+.sr-seller__locked {
+	font-family: "Courier New", Courier, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	border: 2px dashed rgba(255, 248, 232, 0.5);
+	padding: 8px 10px;
+}
+
+.sr-seller__cornered {
+	margin-top: 10px;
+	border: 2px dashed rgba(255, 248, 232, 0.5);
+	padding: 8px 10px;
+}
+
+.sr-seller__cornered summary {
+	cursor: pointer;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: #f6c95e;
+}
+
 /* Telemetry */
 
 .sr-telemetry {
@@ -527,9 +658,33 @@
 
 .sr-generator form {
 	display: grid;
-	grid-template-columns: minmax(220px, 1fr) 86px auto;
+	grid-template-columns: minmax(220px, 1fr) 190px auto;
 	gap: 10px;
 	align-items: end;
+}
+
+.sr-generator__chips {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.sr-shell .sr-generator .sr-chip {
+	padding: 6px 12px;
+	font-size: 12px;
+	border-radius: 999px;
+	background: #2446b8;
+	color: #fff8e8;
+}
+
+.sr-generator input[type="range"] {
+	width: 100%;
+	accent-color: #e0641f;
 }
 
 .sr-generator label {
@@ -941,6 +1096,147 @@
 @media (max-width: 880px) {
 	.sr-shell--demo .sr-grid {
 		grid-template-columns: 1fr;
+	}
+}
+
+/* Broadcast demo layer (v2): marquee, LIVE bug, seller booth, alarm, confetti. */
+
+.sr-shell.sr-shell--demo .sr-marquee {
+	background: linear-gradient(180deg, #f03a22, #c81f14);
+	border: 3px solid #1d1812;
+	color: #fff3d6;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	text-align: center;
+	font-size: clamp(13px, 2vw, 20px);
+	padding: 10px 14px;
+	margin-bottom: 14px;
+	box-shadow: 6px 6px 0 rgba(224, 100, 31, 0.55);
+}
+
+.sr-shell.sr-shell--demo .sr-surface--projector {
+	position: relative;
+}
+
+.sr-shell.sr-shell--demo .sr-surface--projector::after {
+	content: "● LIVE";
+	position: absolute;
+	top: 54px;
+	right: 14px;
+	z-index: 5;
+	background: #c81f14;
+	color: #fff8e8;
+	border: 2px solid #1d1812;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.14em;
+	padding: 3px 8px;
+}
+
+.sr-shell.sr-shell--demo .sr-booth {
+	position: relative;
+	width: 248px;
+	aspect-ratio: 16 / 9;
+	border: 3px solid #f6c95e;
+	background: radial-gradient(circle at 50% 30%, #3a2c1c, #1d1812 75%);
+	overflow: hidden;
+	flex: none;
+}
+
+.sr-shell.sr-shell--demo .sr-booth video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transform: scaleX(-1);
+}
+
+.sr-shell.sr-shell--demo .sr-booth__idle {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 2px;
+	color: #f6c95e;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.2em;
+}
+
+.sr-shell.sr-shell--demo .sr-booth__lamp {
+	font-size: 34px;
+	line-height: 1;
+}
+
+.sr-shell.sr-shell--demo .sr-booth__plate {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: #c81f14;
+	color: #fff8e8;
+	font-family: "Courier New", Courier, monospace;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	text-align: center;
+	padding: 3px 0;
+}
+
+.sr-shell.sr-shell--demo .sr-demo-controls__note {
+	flex-basis: 100%;
+}
+
+.sr-shell.sr-shell--demo .sr-confetti {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 60;
+}
+
+.sr-shell.sr-shell--demo .sr-confetti-piece {
+	position: absolute;
+	top: -16px;
+	width: 9px;
+	height: 15px;
+	opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.sr-shell.sr-shell--demo.sr-demo--alarm .sr-surface--projector {
+		animation: sr-alarm-pulse 480ms ease-in-out infinite alternate;
+	}
+
+	.sr-shell.sr-shell--demo .sr-confetti-piece {
+		animation-name: sr-confetti-fall;
+		animation-timing-function: linear;
+		animation-fill-mode: forwards;
+	}
+}
+
+@keyframes sr-alarm-pulse {
+	from {
+		box-shadow: 0 0 0 4px rgba(240, 58, 34, 0.2), 0 18px 50px rgba(0, 0, 0, 0.34);
+	}
+	to {
+		box-shadow: 0 0 0 10px rgba(240, 58, 34, 0.75), 0 18px 50px rgba(0, 0, 0, 0.34);
+	}
+}
+
+@keyframes sr-confetti-fall {
+	to {
+		transform: translateY(110vh) rotate(720deg);
+	}
+}
+
+@media (max-width: 880px) {
+	.sr-shell.sr-shell--demo .sr-booth {
+		width: 100%;
+		max-width: 320px;
 	}
 }
 

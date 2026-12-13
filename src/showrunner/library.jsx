@@ -83,8 +83,8 @@ const TwistOption = defineComponent({
 	description: "One audience-selectable plot twist. Label is public; sellerCue is private.",
 	props: z.object({
 		id: z.string().regex(/^[a-z0-9-]{2,24}$/),
-		label: z.string().min(3).max(64),
-		sellerCue: z.string().min(3).max(140),
+		label: z.string().min(3).max(44),
+		sellerCue: z.string().min(3).max(84),
 		select: action(),
 	}),
 	component: ({ props }) => {
@@ -133,10 +133,10 @@ const PerformanceTelemetry = defineComponent({
 	name: "PerformanceTelemetry",
 	description: "Coarse seller performance instrumentation supplied locally by Livewire.",
 	props: z.object({
-		voiceLabel: z.string().min(2).max(24),
-		warmthLabel: z.string().min(2).max(24),
-		deadAirLabel: z.string().min(2).max(24),
-		brightIdea: z.string().min(3).max(90),
+		voiceLabel: z.string().min(2).max(16),
+		warmthLabel: z.string().min(2).max(16),
+		deadAirLabel: z.string().min(2).max(16),
+		brightIdea: z.string().min(3).max(64),
 	}),
 	component: ({ props }) => {
 		const role = useRole();
@@ -175,11 +175,11 @@ const StageScene = defineComponent({
 	name: "StageScene",
 	description: "Public projector scene for the product pitch.",
 	props: z.object({
-		productName: z.string().min(3).max(72),
-		productPromise: z.string().min(3).max(110),
+		productName: z.string().min(3).max(40),
+		productPromise: z.string().min(3).max(56),
 		visualMotif: z.string().min(1).max(8),
 		palette: z.enum(["ember", "cobalt", "verdant", "bone"]),
-		countdownLabel: z.string().min(2).max(24),
+		countdownLabel: z.string().min(2).max(20),
 	}),
 	component: ({ props }) => {
 		const role = useRole();
@@ -190,6 +190,7 @@ const StageScene = defineComponent({
 			<section className="sr-stage" data-palette={props.palette} data-phase={state.phase}>
 				<div className="sr-stage__mast">
 					<span>SHOPPING NETWORK</span>
+					{state.phase === "live" ? <span className="sr-stage__live">● LIVE</span> : null}
 					<b>SELLER {state.sellerNumber}</b>
 				</div>
 				<div className="sr-stage__product">
@@ -200,11 +201,26 @@ const StageScene = defineComponent({
 				<div className="sr-stage__dials">
 					<div>
 						<span>{props.countdownLabel}</span>
-						<strong>{remaining ?? "--"}</strong>
+						<div className="sr-stage__ringwrap">
+							<svg className="sr-stage__ring" viewBox="0 0 44 44" aria-hidden="true">
+								<circle className="sr-stage__ring-bg" cx="22" cy="22" r="19" />
+								<circle
+									className="sr-stage__ring-fg"
+									cx="22"
+									cy="22"
+									r="19"
+									strokeDasharray={`${Math.max(0, Math.min(1, (remaining ?? 30) / 30)) * 119.4} 119.4`}
+								/>
+							</svg>
+							<strong>{remaining ?? "--"}</strong>
+						</div>
 					</div>
 					<div>
 						<span>SOLD</span>
 						<strong key={state.soldCount} className="sr-stage__sold">{state.soldCount}</strong>
+						<span className="sr-stage__tally" aria-hidden="true">
+							{"▎".repeat(Math.min(state.soldCount, 10))}{state.soldCount > 10 ? `+${state.soldCount - 10}` : ""}
+						</span>
 					</div>
 					<div>
 						<span>TWIST</span>
@@ -220,23 +236,37 @@ const SellerBrief = defineComponent({
 	name: "SellerBrief",
 	description: "Private cue card for the human seller.",
 	props: z.object({
-		persona: z.string().min(3).max(64),
-		hiddenFlaw: z.string().min(3).max(120),
-		forbiddenClaim: z.string().min(3).max(120),
-		recoveryLine: z.string().min(3).max(120),
+		persona: z.string().min(3).max(40),
+		hiddenFlaw: z.string().min(3).max(72),
+		forbiddenClaim: z.string().min(3).max(72),
+		recoveryLine: z.string().min(3).max(80),
 	}),
 	component: ({ props }) => {
 		const role = useRole();
+		const state = useShowrunnerState();
 		if (!visibleTo("seller", role)) return null;
+		// Progressive disclosure: persona first, flaw when live, tripwires
+		// (forbidden claim + recovery) only inside the cornered cue card.
 		return (
 			<section className="sr-seller">
 				<span className="sr-seller__secret">SELLER ONLY</span>
 				<h2>{props.persona}</h2>
-				<dl>
-					<div><dt>Hidden flaw</dt><dd>{props.hiddenFlaw}</dd></div>
-					<div><dt>Never claim</dt><dd>{props.forbiddenClaim}</dd></div>
-					<div><dt>If cornered</dt><dd>{props.recoveryLine}</dd></div>
-				</dl>
+				{state.phase === "ready" ? (
+					<p className="sr-seller__locked">Flaw + tripwires unlock when you go live.</p>
+				) : (
+					<>
+						<dl>
+							<div><dt>Hidden flaw</dt><dd>{props.hiddenFlaw}</dd></div>
+						</dl>
+						<details className="sr-seller__cornered">
+							<summary>Cornered? Open the tripwires</summary>
+							<dl>
+								<div><dt>Never claim</dt><dd>{props.forbiddenClaim}</dd></div>
+								<div><dt>If cornered</dt><dd>{props.recoveryLine}</dd></div>
+							</dl>
+						</details>
+					</>
+				)}
 			</section>
 		);
 	},
@@ -248,8 +278,8 @@ const AudienceScene = defineComponent({
 	props: z.object({
 		twistA: TwistOption.ref,
 		twistB: TwistOption.ref,
-		buyerActionLabel: z.string().min(2).max(32),
-		buyerConfirmation: z.string().min(2).max(64),
+		buyerActionLabel: z.string().min(2).max(24),
+		buyerConfirmation: z.string().min(2).max(52),
 		buy: action(),
 	}),
 	component: ({ props, renderNode }) => {
@@ -281,7 +311,7 @@ const AudienceScene = defineComponent({
 				<section className="sr-audience">
 					<span className="sr-audience__eyebrow">AUDIENCE CONTROL</span>
 					<h2>Pick the twist.</h2>
-					<p>One tap. Then watch the seller improvise.</p>
+					<p>Tap one — it locks at the reveal.</p>
 					<div className="sr-audience__choices">{renderNode(props.twistA)}{renderNode(props.twistB)}</div>
 				</section>
 			);
@@ -335,19 +365,19 @@ const VerdictCard = defineComponent({
 	name: "VerdictCard",
 	description: "Closing verdict and next seller handoff.",
 	props: z.object({
-		soldOutLine: z.string().min(3).max(90),
-		flopLine: z.string().min(3).max(90),
-		nextSellerCue: z.string().min(3).max(110),
+		soldOutLine: z.string().min(3).max(60),
+		flopLine: z.string().min(3).max(60),
+		nextSellerCue: z.string().min(3).max(64),
 	}),
 	component: ({ props }) => {
 		const role = useRole();
 		const state = useShowrunnerState();
 		if (!visibleTo("projector", role)) return null;
-		if (state.phase !== "closed" && role !== "host") return null;
+		if (state.phase !== "closed") return null;
 		const sold = state.soldCount > 0;
 		return (
-			<section className={`sr-verdict ${state.phase === "closed" ? "sr-verdict--closed" : ""}`}>
-				<span>{state.phase === "closed" ? "FINAL VERDICT" : "QUEUED VERDICT"}</span>
+			<section className="sr-verdict sr-verdict--closed">
+				<span>FINAL VERDICT</span>
 				<strong>{sold ? props.soldOutLine : props.flopLine}</strong>
 				<p>{props.nextSellerCue}</p>
 			</section>

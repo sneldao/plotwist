@@ -22,38 +22,150 @@ function FixtureControls({ telemetry }) {
 }
 
 /**
- * Capture-mode loop for demo filming: one click plays the whole causal
- * chain hands-free (start → twist vote at 2.5s → reveal at 10s → buy at
- * 12.5s) while the seller performs to webcam. See docs/BURN-DEMO.md.
+ * Broadcast capture rig for demo filming (docs/BURN-DEMO.md v2):
+ * hands-free loop (start -> vote "ex" 2.5s -> reveal 10s -> buy 12.5s),
+ * a seller-cam booth (local getUserMedia video, placeholder card when no
+ * camera), confetti + airhorn on sale, klaxon + alarm frame on reveal.
  */
+let demoAudioCtx = null;
+function demoTone(freq, { dur = 0.15, type = "sine", gain = 0.05, delay = 0 } = {}) {
+	try {
+		demoAudioCtx ??= new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+		if (demoAudioCtx.state === "suspended") void demoAudioCtx.resume();
+		const at = demoAudioCtx.currentTime + delay;
+		const osc = demoAudioCtx.createOscillator();
+		const env = demoAudioCtx.createGain();
+		osc.type = type;
+		osc.frequency.value = freq;
+		env.gain.setValueAtTime(gain, at);
+		env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+		osc.connect(env).connect(demoAudioCtx.destination);
+		osc.start(at);
+		osc.stop(at + dur + 0.03);
+	} catch {
+		// Audio is garnish for the recording; absence is fine.
+	}
+}
+function playKlaxon() {
+	for (let i = 0; i < 3; i++) {
+		demoTone(392, { dur: 0.16, type: "sawtooth", gain: 0.05, delay: i * 0.34 });
+		demoTone(523, { dur: 0.16, type: "sawtooth", gain: 0.05, delay: i * 0.34 + 0.17 });
+	}
+}
+function playAirhorn() {
+	demoTone(466, { dur: 0.55, type: "sawtooth", gain: 0.045 });
+	demoTone(622, { dur: 0.55, type: "sawtooth", gain: 0.045 });
+	demoTone(784, { dur: 0.4, type: "triangle", gain: 0.05, delay: 0.1 });
+}
+
 function DemoControls({ store }) {
+	const state = useStoreSnapshot(store);
 	const timersRef = useRef([]);
+	const confettiRef = useRef(null);
+	const videoRef = useRef(null);
+	const streamRef = useRef(null);
+	const prevSoldRef = useRef(state.soldCount);
+	const prevRevealedRef = useRef(state.twistRevealed);
 	const [running, setRunning] = useState(false);
-	useEffect(() => () => {
-		for (const timer of timersRef.current) clearTimeout(timer);
-	}, []);
-	if (running) return null;
+	const [camOn, setCamOn] = useState(false);
+	const [camNote, setCamNote] = useState("Seller cam off — placeholder card shows in frame.");
+
+	useEffect(
+		() => () => {
+			for (const timer of timersRef.current) clearTimeout(timer);
+			for (const track of streamRef.current?.getTracks() ?? []) track.stop();
+		},
+		[],
+	);
+
+	useEffect(() => {
+		document
+			.querySelector(".sr-shell--demo")
+			?.classList.toggle("sr-demo--alarm", state.twistRevealed && state.phase === "live");
+		if (state.twistRevealed && !prevRevealedRef.current) playKlaxon();
+		prevRevealedRef.current = state.twistRevealed;
+	}, [state.twistRevealed, state.phase]);
+
+	useEffect(() => {
+		if (state.soldCount <= prevSoldRef.current) return;
+		prevSoldRef.current = state.soldCount;
+		playAirhorn();
+		const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+		const host = confettiRef.current;
+		if (reduced || !host) return;
+		const colours = ["#f03a22", "#ffb03a", "#fff3d6", "#2446b8", "#e0641f"];
+		for (let i = 0; i < 70; i++) {
+			const piece = document.createElement("span");
+			piece.className = "sr-confetti-piece";
+			piece.style.left = `${Math.random() * 100}%`;
+			piece.style.background = colours[i % colours.length];
+			piece.style.animationDelay = `${Math.random() * 0.5}s`;
+			piece.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+			host.append(piece);
+		}
+		const clear = setTimeout(() => {
+			host.innerHTML = "";
+		}, 4000);
+		timersRef.current.push(clear);
+	}, [state.soldCount]);
+
+	async function toggleCam() {
+		if (streamRef.current) {
+			for (const track of streamRef.current.getTracks()) track.stop();
+			streamRef.current = null;
+			if (videoRef.current) videoRef.current.srcObject = null;
+			setCamOn(false);
+			setCamNote("Seller cam off — placeholder card shows in frame.");
+			return;
+		}
+		try {
+			const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+			streamRef.current = stream;
+			if (videoRef.current) videoRef.current.srcObject = stream;
+			setCamOn(true);
+			setCamNote("Seller cam live — perform to the cue card inside the frame.");
+		} catch {
+			setCamNote("Camera unavailable — placeholder card stays in frame (fine for screen-only cuts).");
+		}
+	}
+
 	return (
-		<section className="sr-fixture" aria-label="Demo loop controls">
+		<section className="sr-fixture sr-demo-controls" aria-label="Demo loop controls">
 			<div>
 				<strong>DEMO LOOP</strong>
 				<span>Plays start → vote “ex” → reveal → buy hands-free. Perform to the seller cue.</span>
 			</div>
 			<button
 				type="button"
+				disabled={running}
 				onClick={() => {
 					for (const timer of timersRef.current) clearTimeout(timer);
 					timersRef.current = [];
 					setRunning(true);
 					void store.startPitch().catch(() => {});
 					const after = (ms, fn) => timersRef.current.push(setTimeout(fn, ms));
-					after(2_500, () => void store.voteTwist("ex").catch(() => {}));
-					after(12_500, () => void store.buyIn().catch(() => {}));
-					after(15_000, () => setRunning(false));
+					after(2500, () => void store.voteTwist("ex").catch(() => {}));
+					after(12500, () => void store.buyIn().catch(() => {}));
+					after(15000, () => setRunning(false));
 				}}
 			>
-				Play demo loop
+				{running ? "Loop playing…" : "Play demo loop"}
 			</button>
+			<div className="sr-booth">
+				<video ref={videoRef} autoPlay playsInline muted hidden={!camOn} />
+				{camOn ? null : (
+					<div className="sr-booth__idle" aria-hidden="true">
+						<span className="sr-booth__lamp">◐</span>
+						<span>THE SELLER</span>
+					</div>
+				)}
+				<span className="sr-booth__plate">THE SELLER</span>
+			</div>
+			<button type="button" onClick={() => void toggleCam()}>
+				{camOn ? "Stop seller cam" : "Start seller cam"}
+			</button>
+			<span className="sr-demo-controls__note">{camNote}</span>
+			<div className="sr-confetti" ref={confettiRef} aria-hidden="true" />
 		</section>
 	);
 }
@@ -64,6 +176,7 @@ function ShowrunnerSpike({ store, telemetry, demo = false }) {
 	const isStreaming = state.programStatus === "generating";
 	return (
 		<main className={demo ? "sr-shell sr-shell--demo" : "sr-shell"}>
+			{demo ? (<div className="sr-marquee" aria-hidden="true"><span>★ SHOPPING NETWORK ★ LIVE ★ ONE PROMPT · EVERY SCREEN ★</span></div>) : null}
 			<header className="sr-hero">
 				<div>
 					<span className="sr-hero__eyebrow">OPENUI SHOWRUNNER SPIKE</span>

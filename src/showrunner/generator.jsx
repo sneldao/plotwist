@@ -15,6 +15,20 @@ import { inspectShowrunnerProgram } from "./validate.js";
 const DEMO_TWIST_IDS = inspectShowrunnerProgram(SHOWRUNNER_PROGRAM).twistIds;
 const IDLE_PREGEN = { status: "idle", text: "", twistIds: [], error: null, ms: null, forRoundId: null };
 
+const BRIEF_PRESETS = [
+	{ label: "Office party", brief: "Office Christmas party. Cursed smart-home objects." },
+	{ label: "Wedding chaos", brief: "Wedding reception. The cake is sentient and the best man is nervous." },
+	{ label: "Space station", brief: "Space station yard sale. Gravity is negotiable." },
+	{ label: "Family reunion", brief: "Family reunion talent show. Uncle is about to do the speech." },
+];
+
+function chaosWord(value) {
+	if (value <= 3) return "Mild";
+	if (value <= 6) return "Rowdy";
+	if (value <= 8) return "Unhinged";
+	return "Lawless";
+}
+
 function secondsLabel(ms) {
 	return ms === null || ms === undefined ? "" : ` in ${(ms / 1000).toFixed(1)}s`;
 }
@@ -232,15 +246,34 @@ export function ProgramGenerator({ store }) {
 				<span>{statusCopy}</span>
 			</div>
 			<form onSubmit={submit}>
+				<fieldset className="sr-generator__chips" aria-label="Brief presets">
+					{BRIEF_PRESETS.map((preset) => (
+						<button
+							key={preset.label}
+							type="button"
+							className="sr-chip"
+							disabled={generating}
+							onClick={() => setBrief(preset.brief)}
+						>
+							{preset.label}
+						</button>
+					))}
+				</fieldset>
 				<label>
 					Party brief
 					<textarea value={brief} onChange={(event) => setBrief(event.target.value)} rows={2} maxLength={280} disabled={generating} />
 				</label>
 				<label>
-					Chaos
-					<select value={chaos} onChange={(event) => setChaos(Number(event.target.value))} disabled={generating}>
-						{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => <option key={value} value={value}>{value}</option>)}
-					</select>
+					Chaos · {chaosWord(chaos)} {chaos}
+					<input
+						type="range"
+						min={1}
+						max={10}
+						step={1}
+						value={chaos}
+						onChange={(event) => setChaos(Number(event.target.value))}
+						disabled={generating}
+					/>
 				</label>
 				{generating ? (
 					<button type="button" onClick={() => abortRef.current?.abort()}>Cancel</button>
