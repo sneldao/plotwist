@@ -893,3 +893,16 @@ revisit only behind a header-capable host.
 
 Verification: 63/63 tests, lint clean, validate + build pass; OG screenshot
 captured and eyeballed; browser closed, dev server stopped.
+
+## 2026-12-13 (later still) — Tiiny mirror refreshed to current build
+
+`plotwist-playtest.tiiny.site` was a stale 10 Dec snapshot (`5b0badb`,
+channel-game homepage). Updated via the logged-in dashboard (ego-browser,
+space closed afterwards): fresh `dist/` at `000c8ac` zipped with
+`index.html` at the root, Update → Update files → Publish. Dashboard
+reported success and Modified 13 Dec 26. Live verification: served index
+references the identical hashed bundle as local `dist/`
+(`index-CnsVU0qb.js`); `og-solo.jpg` and `manifest.webmanifest` return 200.
+Mirror remains a manual snapshot (not auto-deployed) on the same Supabase
+project with origin-local sessions; GitHub Pages stays canonical — see
+`docs/TIINY-PLAYTEST.md`.
