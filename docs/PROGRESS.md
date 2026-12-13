@@ -924,3 +924,33 @@ references the identical hashed bundle as local `dist/`
 Mirror remains a manual snapshot (not auto-deployed) on the same Supabase
 project with origin-local sessions; GitHub Pages stays canonical — see
 `docs/TIINY-PLAYTEST.md`.
+
+## 2026-12-13 (later still) — judge-feedback UX pass: research + redesign
+
+Early judge shots came back: too verbose, too generic, weak progressive
+disclosure and visual primitives vs the standard chat box. Researched via
+Tavily (OpenUI infra: typed library → generated prompt → streaming render;
+built-in `@openuidev/react-ui` primitives + ThemeProvider; generative-UI
+patterns: intent-driven selection, progressive streaming with partial
+states, predictable envelopes, steering, fallbacks, telemetry) and
+Codrops hub page 3 via ego-browser (Interlude cover transitions, GSAP Flip
+shared-element transitions, smear/blur motion, material tactility in paper/
+glass demos; repos cloned and skimmed). Full synthesis in
+`docs/UX-RESEARCH.md`.
+
+Implemented: tighter copy contracts across `library.jsx` + `validate.js`
+(promise ≤56, persona ≤40, sellerCue ≤84, lifecycle labels ≤16, verdict
+≤60/64, countdown relaxed to 20 and confirmation to 52 after eval showed
+length failures) with brevity rules in the generation instructions; spec
+regenerated; **fresh Nebius evaluation 18/20 valid** (remaining failures
+are structural flakes, not length). Progressive disclosure: tiered
+SellerBrief (persona → flaw at live → tripwires in a “Cornered?” cue),
+verdict only at closed, shorter audience hint. Visual primitives:
+countdown ring, SOLD tally marks, ● LIVE mast bug, staggered blur-in
+product lines, taped cue card. Host brief became preset chips + chaos
+slider (Mild→Lawless) instead of a chat-style textarea-first form.
+Deferred honestly in UX-RESEARCH.md: react-ui composition/ThemeProvider,
+per-component partial-stream states, cover transitions, component
+telemetry. Browser-verified ready/live/reveal states. Video production
+paused at judge redirection; rendered cuts exist locally under `media/`
+(uncommitted) and can be re-cut against the new surfaces.
