@@ -82,6 +82,7 @@ export function createSoloGame({
 	let pivotChoice = null;
 	let closerChoice = null;
 	let voicedMs = 0;
+	let happyMs = 0;
 	let deadStreakMs = 0;
 	let deadExcessMs = 0;
 	let deadAirCount = 0;
@@ -105,6 +106,13 @@ export function createSoloGame({
 		return Math.min(ENERGY_CAP_POINTS, Math.round((ENERGY_CAP_POINTS * voicedMs) / elapsed));
 	}
 
+	/** Warmth bonus from sustained happy+voiced telemetry (Livewire-shaped). */
+	function warmthPoints() {
+		if (happyMs >= 10_000) return 10;
+		if (happyMs >= 5_000) return 5;
+		return 0;
+	}
+
 	function pivotPoints() {
 		return pivotChoice ? pivotChoice.points : 0;
 	}
@@ -118,6 +126,7 @@ export function createSoloGame({
 			BASE_CONVICTION +
 			openingPoints(lot, openingChoice) +
 			energyPoints(at) +
+			warmthPoints() +
 			pivotPoints() +
 			closerPoints() -
 			deadAirPenalty();
@@ -136,6 +145,7 @@ export function createSoloGame({
 		const breakdown = {
 			openingPoints: openingPoints(lot, openingChoice),
 			energyPoints: energyPoints(endAt),
+			warmthPoints: warmthPoints(),
 			pivotPoints: pivotPoints(),
 			closerPoints: closerPoints(),
 			deadAirPenalty: deadAirPenalty(),
@@ -144,6 +154,7 @@ export function createSoloGame({
 		const raw =
 			breakdown.openingPoints +
 			breakdown.energyPoints +
+			breakdown.warmthPoints +
 			breakdown.pivotPoints +
 			breakdown.closerPoints -
 			breakdown.deadAirPenalty;
@@ -159,6 +170,7 @@ export function createSoloGame({
 				deadAirCount,
 				longestDeadMs,
 				timeToPivotMs,
+				happyMs,
 				voicedFraction: elapsedAt(endAt) > 0 ? voicedMs / elapsedAt(endAt) : 0,
 			},
 			forbiddenUsed: pivotChoice?.kind === "forbidden",
@@ -223,6 +235,8 @@ export function createSoloGame({
 				voicedFraction: elapsed > 0 ? voicedMs / elapsed : 0,
 				deadStreakMs,
 				deadAirPenalty: deadAirPenalty(),
+				happyMs,
+				warmthBonusPoints: warmthPoints(),
 			},
 			result: finalized,
 			nextLotQueued: pendingLot !== null,
@@ -243,6 +257,7 @@ export function createSoloGame({
 		pivotChoice = null;
 		closerChoice = null;
 		voicedMs = 0;
+		happyMs = 0;
 		deadStreakMs = 0;
 		deadExcessMs = 0;
 		deadAirCount = 0;
@@ -273,13 +288,14 @@ export function createSoloGame({
 			publish(at);
 			return true;
 		},
-		tick(at = now(), voiced = false) {
+		tick(at = now(), voiced = false, happy = 0) {
 			if (startedAt === null || finalized || runComplete) return snapshot(at);
 			const dt = Math.max(0, at - (lastTickAt ?? at));
 			if (voiced) {
 				if (deadStreakMs > DEAD_AIR_GRACE_MS) deadAirCount += 1;
 				deadStreakMs = 0;
 				voicedMs += dt;
+				if (happy >= 0.6) happyMs += dt;
 			} else {
 				const before = deadStreakMs;
 				deadStreakMs += dt;

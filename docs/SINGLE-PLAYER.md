@@ -1,7 +1,7 @@
 # Single-player direction — sell to the simulated buyer
 
-**Status: Phases 0–3 built 13 Dec at `?mode=solo` (practice:
-`?mode=solo&practice=1`).** This
+**Status: Phases 0–4 built 13 Dec at `?mode=solo` (practice:
+`?mode=solo&practice=1`, daily: `?mode=solo&daily=1`).** This
 document records the design and what shipped. It uses only pieces that
 already existed: the mystery-lot rehearsal (`?mode=sell&rehearse=1`), the
 single-device showrunner spike (`?mode=showrunner&spike=1`), the `ShowScript`
@@ -148,8 +148,20 @@ legibility to one player.
    `queueLot`, badged `GENERATED`, curated fallback on any failure. Buyer
    themes stay deterministic (from the curated deck) so generation variance
    cannot move thresholds — only copy varies.
-4. **Optional polish:** daily seeded lot, Livewire telemetry bridge. Both
-   only on retention evidence.
+4. **Daily lot + Livewire telemetry bridge**: ✅ built 13 Dec.
+   - **Daily** (`src/solo/daily.js`): one curated lot per UTC date
+     (FNV hash of `YYYY-MM-DD` into the deck), single-lot run at
+     `?mode=solo&daily=1`, labelled with the date in the run line and the
+     copyable score. Curated-only on purpose — generated copy differs per
+     player, so it cannot be a shared daily target.
+   - **Telemetry bridge** (`src/solo/telemetry.js`): accepts Livewire-shaped
+     samples `{talking, happy, signal}` from the scripted replay fixture
+     (`src/livewire/replay.js`, labelled “scripted fixture, not camera
+     evidence”) or from `plotwist:telemetry` CustomEvents. Talking feeds
+     voice energy; sustained happy while voiced charges a warmth bonus
+     (+5 at 5s, +10 at 10s, receipted in the breakdown). Samples stale after
+     1.5s and are ignored. The browser path captures no camera; a future
+     Electron SmartSpectra host could publish the same event shape.
 
 ## Validation gates
 

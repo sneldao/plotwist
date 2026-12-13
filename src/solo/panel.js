@@ -1,6 +1,9 @@
+import { createReplayLivewireSource } from "../livewire/replay.js";
 import { generateShowrunnerProgram } from "../showrunner/generate.js";
+import { dailyLotForDate, utcDateKey } from "./daily.js";
 import { adaptShowScriptToSoloLot, briefForTheme, pickTheme } from "./generated-lot.js";
 import { createSoloGame } from "./machine.js";
+import { createTelemetryBridge, TELEMETRY_EVENT } from "./telemetry.js";
 import "./solo.css";
 
 const BEST_KEY = "plotwist-solo-best";
@@ -28,10 +31,14 @@ function rememberScore(score) {
 	}
 }
 
-export function mountSolo(root, { practice = false } = {}) {
+export function mountSolo(root, { practice = false, daily = false } = {}) {
 	root.textContent = "";
 	root.classList.add("solo-route");
-	const game = createSoloGame({ runLength: practice ? 1 : 3 });
+	const dailyKey = daily ? utcDateKey() : null;
+	const game = createSoloGame({
+		runLength: daily || practice ? 1 : 3,
+		lots: daily ? [dailyLotForDate(dailyKey)] : undefined,
+	});
 
 	const panel = el(`
 		<main class="solo-shell">
@@ -97,6 +104,10 @@ export function mountSolo(root, { practice = false } = {}) {
 						<button type="button" class="solo-mic" data-mic>Enable microphone (optional)</button>
 					</div>
 					<p class="solo-mic-note" data-mic-note>Mic level only, processed locally. Nothing is recorded or uploaded.</p>
+					<div class="solo-tele-actions">
+						<button type="button" class="solo-tele-replay" data-tele-replay>Start Livewire replay (scripted)</button>
+					</div>
+					<p class="solo-mic-note" data-tele-note>Livewire bridge: none — mic/hold only.</p>
 				</div>
 			</section>
 
@@ -123,6 +134,7 @@ export function mountSolo(root, { practice = false } = {}) {
 
 			<footer class="solo-foot">
 				<a href="./">Back to plotwist</a>
+				<a href="?mode=solo&daily=1" data-daily-link>Daily lot</a>
 				<span>Simulated buyer — deterministic, no AI judging your words.</span>
 			</footer>
 		</main>`);
@@ -152,6 +164,9 @@ export function mountSolo(root, { practice = false } = {}) {
 		hold: panel.querySelector("[data-hold]"),
 		mic: panel.querySelector("[data-mic]"),
 		micNote: panel.querySelector("[data-mic-note]"),
+		teleReplay: panel.querySelector("[data-tele-replay]"),
+		teleNote: panel.querySelector("[data-tele-note]"),
+		dailyLink: panel.querySelector("[data-daily-link]"),
 		start: panel.querySelector("[data-start]"),
 		actionHint: panel.querySelector("[data-action-hint]"),
 		cards: panel.querySelector("[data-cards]"),
@@ -298,6 +313,32 @@ export function mountSolo(root, { practice = false } = {}) {
 
 	const isVoiced = () => holdActive || (analyser ? readMicVoiced() : false);
 
+	// --- Livewire-shaped telemetry bridge (replay fixture or external events) ---
+	const bridge = createTelemetryBridge();
+	let replaySource = null;
+	const onExternalTelemetry = (event) => bridge.ingest(event.detail, Date.now(), "external");
+	addEventListener(TELEMETRY_EVENT, onExternalTelemetry);
+	refs.teleReplay.addEventListener("click", async () => {
+		if (replaySource) {
+			await replaySource.stop();
+			replaySource = null;
+			bridge.reset();
+			refs.teleReplay.textContent = "Start Livewire replay (scripted)";
+			return;
+		}
+		replaySource = createReplayLivewireSource({ intervalMs: 200 });
+		refs.teleReplay.textContent = "Stop Livewire replay";
+		await replaySource.start({
+			now: () => Date.now(),
+			signal: () => {},
+			emit: (sample) => bridge.ingest(sample, Date.now(), "replay"),
+		});
+	});
+	if (daily) {
+		refs.dailyLink.href = "?mode=solo";
+		refs.dailyLink.textContent = "All solo lots";
+	}
+
 	refs.mic.addEventListener("click", () => void toggleMic());
 	for (const eventName of ["pointerdown"]) {
 		refs.hold.addEventListener(eventName, (event) => {
@@ -388,7 +429,9 @@ export function mountSolo(root, { practice = false } = {}) {
 			}
 			refs.verdict.querySelector("[data-again]").addEventListener("click", () => game.newRun());
 			refs.verdict.querySelector("[data-copy]").addEventListener("click", async (event) => {
-				const text = `plotwist solo — SOLD ${soldCount}/${snap.runLength} · ${snap.runScore} pts · Rank: ${snap.rank}`;
+				const text = daily
+					? `plotwist solo daily ${dailyKey} — SOLD ${soldCount}/${snap.runLength} · ${snap.runScore} pts · Rank: ${snap.rank}`
+					: `plotwist solo — SOLD ${soldCount}/${snap.runLength} · ${snap.runScore} pts · Rank: ${snap.rank}`;
 				try {
 					await navigator.clipboard.writeText(text);
 					event.currentTarget.textContent = "Copied!";
@@ -418,6 +461,7 @@ export function mountSolo(root, { practice = false } = {}) {
 		const rows = [
 			`Opening tactic +${b.openingPoints}`,
 			`Voice energy +${b.energyPoints}`,
+			`Warmth bonus +${b.warmthPoints ?? 0}`,
 			`Pivot ${b.pivotPoints >= 0 ? "+" : ""}${b.pivotPoints}${result.forbiddenUsed ? " (forbidden claim!)" : ""}`,
 			`Closer +${b.closerPoints}`,
 			`Dead air −${b.deadAirPenalty}`,
@@ -440,7 +484,7 @@ export function mountSolo(root, { practice = false } = {}) {
 		lastSnapshot = snap;
 		const best = bestScore();
 		refs.runline.textContent =
-			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${practice ? " · Practice" : ""}`;
+			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${daily ? ` · DAILY ${dailyKey} (UTC)` : ""}${practice ? " · Practice" : ""}`;
 		refs.clock.textContent = String(snap.secondsLeft);
 		refs.clockLabel.textContent = snap.phase === "ready" ? "SECONDS IN PITCH" : "SECONDS LEFT";
 
@@ -491,6 +535,14 @@ export function mountSolo(root, { practice = false } = {}) {
 					: "Silent so far — speak aloud, enable the mic, or hold to project.";
 		refs.energyHint.classList.toggle("solo-energy-hint--danger", live && snap.energy.deadStreakMs > 2000);
 
+		const tele = bridge.read(Date.now());
+		refs.teleNote.textContent =
+			tele.source === "none"
+				? "Livewire bridge: none — mic/hold only."
+				: tele.signal === "stale"
+					? `Livewire bridge: stale (${tele.source}) — ignored, mic/hold still work.`
+					: `Livewire bridge (${tele.source}): ${tele.talking ? "talking" : "silent"} · happy ${tele.happy ?? "—"} · warmth bonus +${snap.energy.warmthBonusPoints} pts${tele.source === "replay" ? " · scripted fixture, not camera evidence" : ""}`;
+
 		refs.start.hidden = snap.phase !== "ready";
 		refs.actionHint.textContent =
 			snap.phase === "ready"
@@ -518,7 +570,8 @@ export function mountSolo(root, { practice = false } = {}) {
 	const driver = setInterval(() => {
 		const snap = lastSnapshot;
 		if (snap.phase === "opening" || snap.phase === "pivot") {
-			game.tick(Date.now(), isVoiced());
+			const tele = bridge.read(Date.now());
+			game.tick(Date.now(), isVoiced() || tele.talking === true, tele.happy ?? 0);
 		}
 		maybeAutoGenerate(lastSnapshot);
 	}, 200);
@@ -544,6 +597,9 @@ export function mountSolo(root, { practice = false } = {}) {
 	return () => {
 		clearInterval(driver);
 		genAbort?.abort();
+		removeEventListener(TELEMETRY_EVENT, onExternalTelemetry);
+		void replaySource?.stop();
+		bridge.reset();
 		removeEventListener("keydown", onKeyDown);
 		removeEventListener("keyup", onKeyUp);
 		stopMic();
