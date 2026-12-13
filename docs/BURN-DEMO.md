@@ -110,3 +110,37 @@ distrust edited-in generation claims).
 4. Deadline approaches → post what exists by 20:00 PT and reply with the
    improved cut later; an on-time good demo beats a perfect late one (late
    simply does not count).
+
+## v3 production (executed 13 Dec, after the judge-feedback pass)
+
+Direction changed after judge feedback (“over the top, built for social” —
+mirroring burnthechat.com's own red/flame/sticker iconography, generically:
+no copied mascot or logo). The v3 cuts are rendered and in `media/`:
+
+- **`media/burn-demo-v3-16x9.mp4`** (1280×720, 26.8s, 1.3MB) and
+  **`media/burn-demo-v3-vertical.mp4`** (1080×1920, same audio) — post-ready.
+- **HyperFrames layer** (`media-src/index.html`, GSAP timeline): a literal
+  chat-wall card that ignites (flames rise, glow builds) as
+  **BURN THE CHAT** slams in with a white-flash cut; end card
+  “IT CHANGED THE ROOM” in chunky offset-shadow type. Rendered to
+  `hf-segment.mp4` and sliced into intro/outro segments.
+- **Live footage:** fresh frame-sequence takes against current UI —
+  generation take (real Nebius-fallback stream, `WILDCARD / GENERATED`)
+  and the hands-free demo loop scrolled to the panels, capturing the
+  countdown ring, LIVE bug, Flip-ready takeover, tally BarChart, and
+  confetti at the sale. (agent-browser's recorder encoder fell behind in
+  this environment; ego-browser timestamped frames + ffmpeg concat are
+  the capture path.)
+- **Sound design:** fully synthesized track (whoosh, boom, generation
+  ticks, vote blip, reveal klaxon, sale airhorn + applause burst, end
+  sting) timed to the edit beats; no copyrighted audio.
+- **Seller cam caveat:** takes were captured headless, so the booth shows
+  its designed placeholder card. To use a real performance: record
+  yourself with `?demo=1` + Start seller cam on your machine, then swap
+  the booth region (or re-run the loop capture) — the edit timeline and
+  audio beats in this file's production notes map 1:1.
+
+Rebuild: regenerate HyperFrames segment (`media-src`, `npm run render`),
+re-capture frames, re-run the ffmpeg assembly from the timeline above
+(intro 2.2s → hook takeover crop 3s → generation 6s → loop 13.3s → end
+card 2.2s; captions burned with drawtext).
