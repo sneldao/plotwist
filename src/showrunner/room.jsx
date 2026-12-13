@@ -78,6 +78,11 @@ function ShowrunnerRoom({ store, surface }) {
 				<div className="sr-hero__stamp">{state.phase?.toUpperCase() ?? "READY"}</div>
 			</header>
 
+			{surface === "host" && state.actionCounts && state.actionCounts.vote + state.actionCounts.buy + state.actionCounts.start + state.actionCounts.next > 0 ? (
+				<p className="sr-actioncounts">
+					Generated actions fired — Twist votes ×{state.actionCounts.vote} · Starts ×{state.actionCounts.start} · Buys ×{state.actionCounts.buy} · Next seller ×{state.actionCounts.next}
+				</p>
+			) : null}
 			{surface === "host" ? <RoomShare state={state} /> : null}
 			{surface === "host" ? <ProgramGenerator store={store} /> : null}
 			{surface === "host" && state.programStatus !== "generated" ? (

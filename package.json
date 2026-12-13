@@ -23,6 +23,7 @@
   "dependencies": {
     "@openuidev/lang-core": "1.2.1",
     "@openuidev/react-lang": "1.2.1",
+    "@openuidev/react-ui": "^0.20.3",
     "@smartspectra/node-sdk": "3.5.0",
     "@supabase/supabase-js": "2.120.0",
     "react": "19.3.1",

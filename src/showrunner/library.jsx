@@ -1,4 +1,4 @@
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
 	action,
 	createLibrary,
@@ -6,6 +6,11 @@ import {
 	defineComponent,
 	useTriggerAction,
 } from "@openuidev/react-lang";
+// Lazy react-ui primitives: the validator imports this library for its
+// schema, so static react-ui imports would drag the charting graph into
+// every showrunner surface load. Dynamic chunks load on first use.
+const BarChart = lazy(() => import("@openuidev/react-ui").then((mod) => ({ default: mod.BarChart })));
+const UiButton = lazy(() => import("@openuidev/react-ui").then((mod) => ({ default: mod.Button })));
 import { z } from "zod/v4";
 
 const ShowrunnerContext = createContext(null);
@@ -141,10 +146,22 @@ const PerformanceTelemetry = defineComponent({
 	component: ({ props }) => {
 		const role = useRole();
 		const state = useShowrunnerState();
-		if (!visibleTo("projector", role)) return null;
 		const telemetry = state.telemetry;
 		const warmth = Math.max(0, Math.min(100, telemetry.warmth));
 		const active = telemetry.signal !== "offline";
+		// Warmth history for the built-in BarChart primitive (react-ui).
+		const [history, setHistory] = useState([]);
+		const tickRef = useRef(0);
+		useEffect(() => {
+			if (!active) return;
+			setHistory((prev) => {
+				const last = prev.at(-1);
+				if (last && Math.abs(last.warmth - Math.round(warmth)) < 3) return prev;
+				tickRef.current += 1;
+				return [...prev.slice(-23), { tick: String(tickRef.current), warmth: Math.round(warmth) }];
+			});
+		}, [active, warmth]);
+		if (!visibleTo("projector", role)) return null;
 		return (
 			<aside className={`sr-telemetry ${active ? "sr-telemetry--active" : ""}`} data-signal={telemetry.signal}>
 				<div className="sr-telemetry__row">
@@ -156,9 +173,24 @@ const PerformanceTelemetry = defineComponent({
 					<strong>{active ? `${Math.round(warmth)}%` : "OPTIONAL"}</strong>
 				</div>
 				<meter className="sr-telemetry__nativemeter" min={0} max={100} value={warmth}>Lamp warmth {Math.round(warmth)}%</meter>
-				<div className="sr-telemetry__meter" aria-hidden="true">
-					<span style={{ width: `${warmth}%` }} />
-				</div>
+				{active && history.length > 2 ? (
+					<Suspense fallback={null}>
+						<BarChart
+							data={history}
+							categoryKey="tick"
+							height={84}
+							condensed
+							legend={false}
+							showYAxis={false}
+							grid={false}
+							customPalette={["#e0641f"]}
+						/>
+					</Suspense>
+				) : (
+					<div className="sr-telemetry__meter" aria-hidden="true">
+						<span style={{ width: `${warmth}%` }} />
+					</div>
+				)}
 				<div className="sr-telemetry__row">
 					<span>{props.deadAirLabel}</span>
 					<strong>{active && telemetry.deadAir ? "DRAINING" : "—"}</strong>
@@ -352,8 +384,12 @@ const ControlRoom = defineComponent({
 			<section className="sr-control">
 				<span>DIRECTOR CONTROLS</span>
 				<div>
-					<button type="button" disabled={state.phase !== "ready"} onClick={() => triggerAction(props.startLabel, undefined, props.start)}>{props.startLabel}</button>
-					<button type="button" disabled={state.phase !== "closed"} onClick={() => triggerAction(props.nextLabel, undefined, props.next)}>{props.nextLabel}</button>
+					<Suspense fallback={<button type="button" disabled={state.phase !== "ready"} onClick={() => triggerAction(props.startLabel, undefined, props.start)}>{props.startLabel}</button>}>
+						<UiButton variant="primary" size="large" disabled={state.phase !== "ready"} onClick={() => triggerAction(props.startLabel, undefined, props.start)}>{props.startLabel}</UiButton>
+					</Suspense>
+					<Suspense fallback={<button type="button" disabled={state.phase !== "closed"} onClick={() => triggerAction(props.nextLabel, undefined, props.next)}>{props.nextLabel}</button>}>
+						<UiButton variant="secondary" size="large" disabled={state.phase !== "closed"} onClick={() => triggerAction(props.nextLabel, undefined, props.next)}>{props.nextLabel}</UiButton>
+					</Suspense>
 				</div>
 				{state.error ? <p role="status">{state.error}</p> : null}
 			</section>

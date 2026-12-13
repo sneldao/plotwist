@@ -66,6 +66,8 @@ export function createSyncedShowrunnerStore(show, {
 	let state = null;
 	let timer = null;
 	let revealRefreshPitch = null;
+	// Component-level telemetry (host-local): generated actions fired.
+	const actionCounts = { vote: 0, buy: 0, start: 0, next: 0 };
 	const listeners = new Set();
 
 	function serverNow(at = now()) {
@@ -107,6 +109,7 @@ export function createSyncedShowrunnerStore(show, {
 			program: streaming ? generation.program : persisted.program,
 			programStatus: streaming ? "generating" : persisted.programStatus,
 			programSource: streaming ? "generating" : persisted.programSource,
+			actionCounts: { ...actionCounts },
 			programError: generation?.error ?? persisted.programError,
 			twistIds: streaming ? generation.twistIds : persisted.twistIds,
 			fallbackTwistId,
@@ -185,15 +188,19 @@ export function createSyncedShowrunnerStore(show, {
 			return () => listeners.delete(listener);
 		},
 		startPitch() {
+			actionCounts.start += 1;
 			return perform(() => show.startPitch());
 		},
 		nextSeller() {
+			actionCounts.next += 1;
 			return perform(() => show.nextSeller());
 		},
 		buyIn() {
+			actionCounts.buy += 1;
 			return perform(() => show.buy());
 		},
 		voteTwist(twistId) {
+			actionCounts.vote += 1;
 			return perform(() => show.voteTwist(twistId));
 		},
 		refresh() {
