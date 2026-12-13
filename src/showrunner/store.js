@@ -46,6 +46,7 @@ export function createShowrunnerStore({
 		program,
 		programStatus,
 		programError: null,
+		actionCounts: { vote: 0, buy: 0, start: 0, next: 0 },
 		twistIds,
 		fallbackTwistId: twistIds[0] ?? null,
 	};
@@ -63,6 +64,10 @@ export function createShowrunnerStore({
 	function remainingMs(at = now()) {
 		if (!state.endsAt) return null;
 		return Math.max(0, state.endsAt - at);
+	}
+
+	function bumpAction(key) {
+		setState({ actionCounts: { ...state.actionCounts, [key]: (state.actionCounts?.[key] ?? 0) + 1 } });
 	}
 
 	function setState(patch) {
@@ -121,6 +126,7 @@ export function createShowrunnerStore({
 				return Promise.reject(new Error(state.error));
 			}
 			const at = now();
+			bumpAction("start");
 			setState({
 				phase: "live",
 				startedAt: at,
@@ -139,6 +145,7 @@ export function createShowrunnerStore({
 				setState({ error: "The twist is already fixed" });
 				return Promise.reject(new Error(state.error));
 			}
+			bumpAction("vote");
 			setState({ twistWinner: twistId, myTwistVote: twistId, error: null });
 			return Promise.resolve(snapshot());
 		},
@@ -148,6 +155,7 @@ export function createShowrunnerStore({
 				return Promise.reject(new Error(state.error));
 			}
 			if (state.boughtByMe) return Promise.resolve(snapshot());
+			bumpAction("buy");
 			setState({
 				soldCount: state.soldCount + 1,
 				boughtByMe: true,
@@ -162,7 +170,8 @@ export function createShowrunnerStore({
 			}
 			stopTimer();
 			const sellerNumber = state.sellerNumber + 1;
-			setState({ ...initialRound(sellerNumber), error: null });
+			bumpAction("next");
+			setState({ ...initialRound(sellerNumber), error: null, actionCounts: state.actionCounts });
 			return Promise.resolve(snapshot());
 		},
 		tick,

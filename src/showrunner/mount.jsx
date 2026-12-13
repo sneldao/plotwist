@@ -200,6 +200,11 @@ function ShowrunnerSpike({ store, telemetry, demo = false }) {
 				<SurfacePanel surface="host" title="Host console" note="all sections + controls" store={store} program={program} isStreaming={isStreaming} />
 			</div>
 
+			{state.actionCounts && state.actionCounts.vote + state.actionCounts.buy + state.actionCounts.start + state.actionCounts.next > 0 ? (
+				<p className="sr-actioncounts">
+					Generated actions fired — Twist votes ×{state.actionCounts.vote} · Starts ×{state.actionCounts.start} · Buys ×{state.actionCounts.buy} · Next seller ×{state.actionCounts.next}
+				</p>
+			) : null}
 			{demo ? null : <FixtureControls telemetry={telemetry} />}
 
 			<details className="sr-source">

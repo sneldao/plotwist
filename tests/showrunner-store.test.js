@@ -109,3 +109,23 @@ test("generated twist ids replace fixture voting and abstention fallback", async
 	assert.equal(fallbackStore.snapshot.twistWinner, "mirror-oracle");
 	fallbackStore.dispose();
 });
+
+test("component telemetry counts fired generated actions once per success", async () => {
+	const store = createShowrunnerStore({ now: () => 1000, autoTimer: false });
+	assert.deepEqual(store.snapshot.actionCounts, { vote: 0, buy: 0, start: 0, next: 0 });
+	await store.voteTwist("ex");
+	await store.voteTwist("crime");
+	assert.equal(store.snapshot.actionCounts.vote, 2, "pre-reveal vote switches are successful fired actions");
+	await store.startPitch();
+	await store.tick(1000 + 10_000);
+	await store.buyIn();
+	await store.buyIn();
+	assert.equal(store.snapshot.actionCounts.buy, 1);
+	await store.tick(1000 + 30_000);
+	await store.nextSeller();
+	assert.deepEqual(
+		{ start: store.snapshot.actionCounts.start, buy: store.snapshot.actionCounts.buy, next: store.snapshot.actionCounts.next },
+		{ start: 1, buy: 1, next: 1 },
+	);
+	store.dispose();
+});

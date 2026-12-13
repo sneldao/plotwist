@@ -143,3 +143,16 @@ test("invalid stored ShowScript falls back to the fixture visibly", () => {
 	assert.match(store.snapshot.programError, /Stored ShowScript invalid/);
 	store.dispose();
 });
+
+test("synced store counts fired generated actions for host telemetry", async () => {
+	const at = 1_700_000_000_000;
+	const show = createMockShow(liveSnapshot(at));
+	const store = createSyncedShowrunnerStore(show, { now: () => at, autoTimer: false });
+	await store.voteTwist("crime");
+	await store.buyIn();
+	await store.startPitch();
+	await store.nextSeller();
+	store.tick(at);
+	assert.deepEqual(store.snapshot.actionCounts, { vote: 1, buy: 1, start: 1, next: 1 });
+	store.dispose();
+});

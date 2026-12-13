@@ -99,19 +99,37 @@ Page 3 is mostly WebGL spectacle; the machinery worth stealing:
 - **Host control:** brief preset chips + chaos range slider with word
   labels (Mild/Rowdy/Unhinged/Lawless).
 
-## Roadmap (not done — needs its own pass)
+## Implemented 13 Dec (bold pass)
 
-1. **Compose with `@openuidev/react-ui`:** install it, wrap Renderer in
-   its ThemeProvider with broadcast tokens, and use built-ins where they
-   are genuinely primitives (vote tally BarChart once counts are exposed
-   by the room state; Tabs for host-console sections). Constraint: keep
-   the `ShowScript` contract/root stable for validation.
-2. **Partial-stream states per component:** designed skeleton/partial
-   rendering while streaming instead of error dumps in host preview.
-3. **Cover transitions between phases** (Interlude-style wipe layer) and
-   shared-element twist expansion (GSAP Flip-style) for reveal.
-4. **Component-level telemetry:** log which generated components render,
-   get acted on, or get regenerated — the metric judges will ask about.
-5. **Gateway correction path:** when `THESYS_API_KEY` is configured the
+- **Composed with `@openuidev/react-ui` for real:** `ThemeProvider`
+  (broadcast accent tokens) wraps every Renderer in `react-shared.jsx`;
+  `BarChart` renders live warmth history inside `PerformanceTelemetry`;
+  `Button` (primary/secondary) drives `ControlRoom`. Both primitives are
+  lazy-loaded (`React.lazy` dynamic chunks) because `validate.js` imports
+  the library for its schema — a static import ballooned the validator
+  chunk to 2MB; lazy keeps it at ~226KB while the chart code loads only
+  when telemetry is active. Installed version `@openuidev/react-ui@0.20.3`;
+  its CSS is imported in `react-shared.jsx` (showrunner chunk only).
+- **Partial-stream states:** skeleton shimmer overlays while streaming;
+  parse errors are suppressed until the stream completes instead of
+  flashing transient failures in the host preview.
+- **Cover transitions:** synchronized wipe sweep across all surfaces on
+  the two broadcast beats (pitch start, twist reveal), Interlude-style,
+  reduced-motion gated.
+- **Component telemetry:** both stores count fired generated actions
+  (vote/buy/start/next — successes locally, attempts in synced rooms),
+  surfaced as a host strip (“Generated actions fired — …”). Covered by
+  unit tests in both store suites.
+
+## Roadmap (still not done)
+
+1. **More built-in composition:** vote-tally BarChart once the room state
+   exposes aggregate twist counts (privacy-reviewed RPC change); Tabs for
+   host-console sections; Metric primitives for dials if the broadcast
+   styling can absorb them without genericising the surfaces.
+2. **Shared-element twist expansion** (GSAP Flip-style): the audience's
+   chosen twist card physically becomes the projector takeover.
+3. **Gateway correction path:** when `THESYS_API_KEY` is configured the
    Edge Function already falls back to Gateway; prefer it for judged runs
-   if validity matters more than the Nebius latency win.
+   if validity matters more than the Nebius latency win. Current Nebius
+   evaluation after tightening: **18/20 valid** (structural flakes only).

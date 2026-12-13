@@ -954,3 +954,23 @@ per-component partial-stream states, cover transitions, component
 telemetry. Browser-verified ready/live/reveal states. Video production
 paused at judge redirection; rendered cuts exist locally under `media/`
 (uncommitted) and can be re-cut against the new surfaces.
+
+## 2026-12-13 (later still) — bold deepening: react-ui composition, transitions, telemetry
+
+Installed `@openuidev/react-ui@0.20.3` and composed it into the showrunner
+surfaces: broadcast-token `ThemeProvider` wraps every Renderer; built-in
+**BarChart** renders live warmth history inside `PerformanceTelemetry`;
+built-in **Button** (primary/secondary) drives `ControlRoom`. Both are
+`React.lazy` dynamic imports — a static import ballooned the validator
+chunk to 2,038KB (it imports `library.jsx` for its schema); lazy keeps it
+at ~226KB and loads charts only when telemetry is active. Partial-stream
+skeleton overlays replace transient parse-error flashes (errors now show
+only after streaming completes). Synchronized cover-wipe sweeps all
+surfaces on pitch-start and twist-reveal beats (reduced-motion gated).
+Both stores count fired generated actions (vote/buy/start/next) surfaced
+in a host telemetry strip; unit-tested in both suites (65/65 total).
+Browser-verified: warmth BarChart animating from replay samples, wipe
+mid-sweep across panels, action strip counting starts. `docs/UX-RESEARCH.md`
+roadmap updated (vote-tally chart pending a privacy-reviewed counts RPC;
+shared-element reveal and Gateway preference deferred). Dev server and
+browsers stopped.
