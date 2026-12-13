@@ -1092,3 +1092,13 @@ now-duplicate demo-scoped booth CSS (specificity lint). 70/70 tests
 (+fallback classifier), lint/validate/build/deno green; browsers closed,
 dev servers stopped (one stale Vite from an earlier session identified
 by PID and cleared).
+
+## 2026-12-13 (later still) — cleanup: legacy masky pilot removed
+
+Deleted the standalone pilot `masky` Edge Function remotely (Supabase CLI
+`functions delete masky --yes`, confirmed) and locally (`git rm` of
+`supabase/functions/masky/index.ts` and the now-dead
+`src/showrunner/masky-client.js`; grep verified no remaining references —
+the unified `avatar` function/client are the only path). Gates re-run
+green after deletion. The Masky provider secrets remain configured on the
+project and are used by the `avatar` function.

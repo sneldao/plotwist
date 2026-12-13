@@ -224,6 +224,8 @@ three-deep provider chain so credits can never kill the booth:
    `TAVUS_PERSONA_ID` secrets enable Daily-embed conversations; without
    them it reports `not_configured` and the chain falls through).
    Researched pricing: free dev tier 20 min/mo, paid from ~$22/mo.
+   (The pilot's standalone `masky` function/client were deleted after
+   promotion — remote function deleted via CLI, local files git-rm'd.)
    HeyGen LiveAvatar was the other candidate researched (~$99/mo
    Essential, WebRTC SDK integration) — heavier; not wired unless Tavus
    proves insufficient.
