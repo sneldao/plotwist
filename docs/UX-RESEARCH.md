@@ -149,6 +149,37 @@ Page 3 is mostly WebGL spectacle; the machinery worth stealing:
    fallback (armed in ~2.6s). Nebius evaluation after tightening: **18/20
    valid** (structural flakes only).
 
+## Codrops page 4 + Boiler Room redesign (13 Dec, later)
+
+Judges repeated the feedback after the first redesign: still not compact,
+concise or differentiated enough, and not drawing enough on Codrops.
+Perused hub page 4 in ego-browser (titles/repos extracted; live demos
+visited). Most of page 4 is WebGL spectacle; the transferable systems are
+**Interlude/Barba-style cover transitions**, **GSAP MotionPath/Flip
+shared-element motion**, **clip-path menus** (EaseReverse Clip Menu), and
+material/atmosphere craft.
+
+The page's exemplar is **The Boiler Room** (isaac-mason/the-boiler-room):
+a Gaussian-splat furnace world — copper/ember glow, dark steel and wood,
+valve wheels, drawer-grid walls, sketchy ink outlines. The 3D tech doesn't
+transfer to a DOM party game; the *control-room language* does. Implemented
+as the “Boiler Room control panel” skin over all showrunner surfaces:
+
+- Dark steel panels with furnace-glow radial light, corner rivets,
+  hazard-amber dials strip; cream paper surfaces retired except the
+  seller cue card (kept as the one paper artifact, taped).
+- Product name as huge uppercase stencil type; promise demoted to a small
+  amber tagline; countdown ring gained valve spokes.
+- Twist choices became clipped parallelogram levers (clip-path) that
+  slide on hover/select — EaseReverse-style intentional motion via
+  cubic-bezier transitions.
+- Copy further compressed (“YOUR CALL”, “TWIST LIVE”, “Unlocks live.”);
+  surface bodies tightened (min-height 280→200px) for density.
+
+Screenshot-verified live (loop run): steel/furnace stage, valve ring,
+tally chart, confetti sale — visually unrelated to the previous cream
+dashboard. Solo surfaces unchanged (already compact/differentiated).
+
 ## Roadmap (still not done)
 
 1. **Tabs/Metric built-ins** for host console/dials if styling can absorb
