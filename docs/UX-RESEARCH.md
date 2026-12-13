@@ -180,6 +180,37 @@ Screenshot-verified live (loop run): steel/furnace stage, valve ring,
 tally chart, confetti sale — visually unrelated to the previous cream
 dashboard. Solo surfaces unchanged (already compact/differentiated).
 
+## Masky avatar pilot (13 Dec, measured)
+
+Evaluated Synthesia vs Masky for avatars (user logged into both in
+ego-browser; Synthesia = async 1–15min renders, ~160 credits/min, paid
+API plan, corporate-generic — wrong shape for a live 30s loop). Masky is
+live-interactive: conversations with injected `speak` turns render
+audio+video and expose a private live-embed URL. Pilot built spike-only:
+
+- **Edge Function `masky`** (deployed): Supabase-session-gated actions
+  `session` (create conversation with configured avatar), `turn`
+  (verbatim speak turn ≤500 chars), `status` (poll readiness). API key
+  and avatar/owner ids are Supabase secrets; the tokenized liveUrl is a
+  capability secret returned only to the requesting host and kept in
+  memory — never persisted or put in room state.
+- **Client**: demo booth embeds the live viewer; opening turn
+  (persona + promise parsed from the ShowScript) injected at start;
+  reveal turn (winning twist's sellerCue) injected at the reveal beat
+  with status polling. Human seller still drives/performing alongside —
+  the avatar is a puppet/co-host, not a replacement seller.
+- **Measured live** (account avatar “Emissary — nuncio”, device-OAuth
+  connected with explicit user approval in ego-browser): conversation
+  create 1.68s, turn accept 1.12s, **audio ready ~3.9s, video ready
+  ~23.5s, cost 0.187 credits** for a short video turn. Reveal audio
+  therefore lands inside the remaining pitch window; video lands around
+  the verdict. Opening turn should be injected during ready/pregen.
+- **Verdict:** viable as a demo-surface enhancement (booth/co-host),
+  not yet a room-critical path: per-turn render latency and per-show
+  credit spend need a cost ceiling (≤4 turns/show) and the embed token
+  handling needs care before any multiplayer surface shows it. Synthesia
+  not pursued.
+
 ## Roadmap (still not done)
 
 1. **Tabs/Metric built-ins** for host console/dials if styling can absorb
