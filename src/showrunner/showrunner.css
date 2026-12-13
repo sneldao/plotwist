@@ -1512,3 +1512,184 @@
 	pointer-events: none;
 	box-shadow: 8px 8px 0 rgba(224, 100, 31, 0.6);
 }
+
+/* Boiler Room control panel — compact industrial broadcast system (13 Dec). */
+
+.sr-shell .sr-surface {
+	position: relative;
+	background:
+		radial-gradient(ellipse at 50% 88%, rgba(224, 100, 31, 0.26), transparent 55%),
+		linear-gradient(180deg, #2b2119, #171310);
+	border-color: #0c0a08;
+}
+
+.sr-surface::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(circle at 13px 13px, #a97c46 3px, transparent 4px),
+		radial-gradient(circle at calc(100% - 13px) 13px, #a97c46 3px, transparent 4px),
+		radial-gradient(circle at 13px calc(100% - 13px), #a97c46 3px, transparent 4px),
+		radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #a97c46 3px, transparent 4px);
+	background-repeat: no-repeat;
+	z-index: 3;
+}
+
+.sr-shell .sr-surface .sr-surface__body {
+	min-height: 200px;
+	padding: 10px;
+}
+
+.sr-shell .sr-stage {
+	background:
+		radial-gradient(ellipse at 50% 82%, rgba(255, 138, 28, 0.38), transparent 58%),
+		linear-gradient(180deg, #2a2016, #171310);
+	border-color: #0c0a08;
+	color: #fff3d6;
+	min-height: 420px;
+}
+
+.sr-stage__mast {
+	color: #f6a93a;
+	border-bottom-color: #0c0a08;
+}
+
+.sr-shell .sr-stage h1 {
+	font-family: "Arial Black", Arial, sans-serif;
+	text-transform: uppercase;
+	color: #fff3d6;
+	letter-spacing: -0.015em;
+	font-size: clamp(34px, 4.6vw, 72px);
+}
+
+.sr-shell .sr-stage__product p {
+	color: #f6a93a;
+	font-size: clamp(12px, 1.2vw, 17px);
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+.sr-stage__motif {
+	border-color: #0c0a08;
+	box-shadow: 0 0 0 3px rgba(246, 169, 58, 0.35), 0 0 64px rgba(255, 122, 26, 0.5);
+}
+
+.sr-stage__dials {
+	background: linear-gradient(180deg, #241a12, #120e0a);
+	border-color: #0c0a08;
+	border-top: 7px solid #f6a93a;
+	color: #fff3d6;
+}
+
+.sr-shell .sr-program .sr-stage__dials span {
+	color: #f6a93a;
+}
+
+.sr-shell .sr-stage__dials strong {
+	color: #fff3d6;
+}
+
+.sr-stage__ring-fg {
+	stroke: #ffb03a;
+}
+
+.sr-stage__ring-bg {
+	stroke: rgba(255, 243, 214, 0.18);
+}
+
+.sr-stage__ring-spoke {
+	stroke: rgba(255, 243, 214, 0.5);
+	stroke-width: 2.5;
+}
+
+.sr-twist {
+	background: #241a12;
+	color: #fff3d6;
+	border-color: #0c0a08;
+	clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+	text-align: left;
+	padding-left: 18px;
+	transition: transform 350ms cubic-bezier(0.6, 0, 0.2, 1), background 250ms ease;
+}
+
+.sr-twist:hover:not(:disabled) {
+	transform: translateX(6px);
+}
+
+.sr-twist--selected {
+	background: linear-gradient(90deg, #f03a22, #e0641f);
+	transform: translateX(8px);
+}
+
+.sr-twist__kicker {
+	color: #f6a93a;
+}
+
+.sr-twist--selected .sr-twist__kicker {
+	color: #fff3d6;
+}
+
+.sr-audience {
+	background: #171310;
+	border-color: #0c0a08;
+	color: #fff3d6;
+}
+
+.sr-audience__eyebrow {
+	color: #f6a93a;
+}
+
+.sr-shell .sr-buy {
+	background: linear-gradient(180deg, #f0562a, #d9481c);
+	border-color: #0c0a08;
+	color: #fff8e8;
+	box-shadow: 5px 5px 0 #0c0a08;
+}
+
+.sr-seller h2 {
+	font-family: "Arial Black", Arial, sans-serif;
+	text-transform: uppercase;
+	font-size: clamp(21px, 2.4vw, 30px);
+	letter-spacing: 0.01em;
+}
+
+.sr-shell .sr-surface .sr-telemetry {
+	background: #171310;
+	border-color: #0c0a08;
+	color: #fff3d6;
+}
+
+.sr-shell .sr-telemetry .sr-telemetry__row span {
+	color: #f6a93a;
+}
+
+.sr-verdict {
+	background:
+		radial-gradient(ellipse at 50% 90%, rgba(255, 138, 28, 0.32), transparent 60%),
+		#1d1712;
+	border-color: #0c0a08;
+	color: #fff3d6;
+}
+
+.sr-generator {
+	background: linear-gradient(180deg, #241a12, #171310);
+	border-color: #f6a93a;
+}
+
+.sr-shell .sr-generator .sr-chip {
+	background: #241a12;
+	border-color: #f6a93a;
+	color: #fff3d6;
+	box-shadow: 3px 3px 0 #0c0a08;
+}
+
+.sr-stage__tallychart {
+	background: #120e0a;
+	border-color: #0c0a08;
+}
+
+.sr-shell .sr-stage__tallylabel {
+	color: #f6a93a;
+}

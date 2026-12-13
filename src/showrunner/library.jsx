@@ -237,6 +237,8 @@ const StageScene = defineComponent({
 						<div className="sr-stage__ringwrap">
 							<svg className="sr-stage__ring" viewBox="0 0 44 44" aria-hidden="true">
 								<circle className="sr-stage__ring-bg" cx="22" cy="22" r="19" />
+								<line className="sr-stage__ring-spoke" x1="22" y1="4" x2="22" y2="40" />
+								<line className="sr-stage__ring-spoke" x1="4" y1="22" x2="40" y2="22" />
 								<circle
 									className="sr-stage__ring-fg"
 									cx="22"
@@ -302,7 +304,7 @@ const SellerBrief = defineComponent({
 				<span className="sr-seller__secret">SELLER ONLY</span>
 				<h2>{props.persona}</h2>
 				{state.phase === "ready" ? (
-					<p className="sr-seller__locked">Flaw + tripwires unlock when you go live.</p>
+					<p className="sr-seller__locked">Unlocks live.</p>
 				) : (
 					<>
 						<dl>
@@ -359,7 +361,7 @@ const AudienceScene = defineComponent({
 		if (!state.twistRevealed) {
 			return (
 				<section className="sr-audience">
-					<span className="sr-audience__eyebrow">AUDIENCE CONTROL</span>
+					<span className="sr-audience__eyebrow">YOUR CALL</span>
 					<h2>Pick the twist.</h2>
 					<p>Tap one — it locks at the reveal.</p>
 					<div className="sr-audience__choices">{renderNode(props.twistA)}{renderNode(props.twistB)}</div>
@@ -368,7 +370,7 @@ const AudienceScene = defineComponent({
 		}
 		return (
 			<section className="sr-audience sr-audience--buy">
-				<span className="sr-audience__eyebrow">THE TWIST IS LIVE</span>
+				<span className="sr-audience__eyebrow">TWIST LIVE</span>
 				<h2>{state.boughtByMe ? props.buyerConfirmation : "Convinced?"}</h2>
 				<button
 					type="button"

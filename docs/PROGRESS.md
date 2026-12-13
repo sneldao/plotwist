@@ -1027,3 +1027,23 @@ console.thesys.dev enables Gateway correction with no code change.
 Migration + function both deployed to production (Supabase CLI, `--yes`
 under the user's explicit direction). Suite **67/67**, lint/validate/build
 green, deno check pass; browsers closed, dev servers stopped.
+
+## 2026-12-13 (later still) — Boiler Room redesign (judge round 2)
+
+Judges repeated: not compact/concise/differentiated enough, not enough
+Codrops inspiration. Perused Codrops hub page 4 in ego-browser (titles +
+repos extracted; EaseReverse Clip Menu and Interlude/Barba transition
+techniques noted) and visited The Boiler Room live demo (Gaussian-splat
+furnace world: copper glow, steel, valve wheels, drawer grids), cloning
+its repo to confirm stack/atmosphere. Translated that language into a
+“Boiler Room control panel” skin for all showrunner surfaces: dark steel
++ furnace-glow panels with corner rivets, hazard-amber dials strip,
+huge uppercase stencil product type, small amber tagline, valve-spoke
+countdown ring, clipped parallelogram twist levers with slide motion,
+compact surface bodies (min-height 280→200), and compressed surface
+copy (“YOUR CALL”, “TWIST LIVE”, “Unlocks live.”). Cream dashboard cards
+retired except the taped seller cue card. Screenshot-verified live via
+ego-browser (loop run: ring/tally/LIVE/confetti all firing in new skin).
+agent-browser's daemon wedged mid-session; verification used ego-browser
+instead and its space was finished cleanly. 67/67 tests, lint/validate/
+build green; dev servers stopped. Details in `docs/UX-RESEARCH.md`.
