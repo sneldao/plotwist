@@ -1,7 +1,7 @@
 # Fiber Network Product Hackathon — paid live-action enhancement memo
 
 **Date:** 2026-12-14  
-**Status:** payment spike, end-to-end testnet enhancement and public Fiber-branch deployment passed; eligibility and video unresolved
+**Status:** payment spike, end-to-end testnet enhancement, public Fiber-branch deployment and eligibility confirmation passed; video unresolved
 **Hackathon:** [Show Me the Use Case: Fiber Network Product Hackathon](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371)  
 **Deadline:** 2026-12-18 23:59 UTC
 
@@ -36,11 +36,10 @@ Submission-grade technical blockers cleared:
 5. Submission copy and a demo-video script are drafted in `docs/FIBER-SUBMISSION.md`.
 6. A public static Fiber-branch interface is deployed at <https://plotwist-fiber.tiiny.site/> without disturbing the Burn the Chat GitHub Pages build. The deployment was rebuilt from `fiber-paid-applause` and verified to include the paid-applause/payment-orchestration chunks; the deployed copy does not claim that no money changes hands, and QR/join URLs use the Tiiny deployment origin.
 
-Still blocking a prize-safe submission:
+Still blocking a complete submission:
 
-1. Await/confirm organiser answers to the eligibility questions below (the questions have been sent).
-2. Record the polished two-device/screen demo.
-3. Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
+1. Record the polished two-device/screen demo.
+2. Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
 
 ## Enhancement wedge
 
@@ -133,7 +132,7 @@ If this cannot be demonstrated, do not continue with the hackathon entry.
 
 ## Organiser questions
 
-These questions have been sent to the organisers. Treat the entry as prize-eligible only if the answers are favourable:
+These questions were sent to the organisers. The project owner has since confirmed that the entry is eligible; continue to disclose the enhancement boundary clearly in the submission. The original questions are retained here for context:
 
 1. Plotwist began during the hackathon window but was not originally Fiber-specific. Can it become eligible if the Fiber-native payment functionality and submitted user journey are built during the hackathon?
 2. What level of pre-existing code reuse is acceptable?
