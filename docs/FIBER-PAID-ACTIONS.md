@@ -1,6 +1,6 @@
 # Fiber paid actions — implementation design
 
-**Status:** first build implemented locally; hosted migration still needs to be applied  
+**Status:** implemented and end-to-end verified on testnet; submission assets still in progress
 **Date:** 2026-12-14  
 **Payment evidence:** see `docs/FIBER-SPIKE.md`
 
@@ -28,18 +28,26 @@ Completed after the first local build:
 - applied `20261214093000_sales_fiber_payments.sql` to hosted Supabase project `tuuovvoleibwwmlpownk`;
 - extended hosted `tests/sales-live.mjs` passed, including payment-request, host-only invoice attachment, final status and applause aggregation;
 - ran the complete Electron host room flow against the hosted database: room `579223CB` created a real 0.01 CKB invoice through the host node, node 2 paid it, and the projector changed to `PAID APPLAUSE 1` / `0.01` testnet CKB even while the host document reported itself hidden;
-- fixed the important operational bug found by that test: payment finality polling is now independent of browser document visibility, because the normal room poll pauses while hidden.
+- fixed the important operational bug found by that test: payment finality polling is now independent of browser document visibility, because the normal room poll pauses while hidden;
+- added a repeatable opt-in proof runner, `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`, which creates a fresh hosted room through Electron, attaches a real host invoice, pays it from the payer node and verifies both projector and buyer receipt state.
 
-Payment hash for the end-to-end room smoke payment:
+Payment hash for the first end-to-end room smoke payment:
 
 ```text
 0x35d598b992269e8a87c35e6b0004b440a7117be50aac2333a305ac4976b5404f
 ```
 
+Payment hash for the repeatable-runner proof on 2026-12-14:
+
+```text
+0x07bef06111ab50c08918c86abdd8ca10180cc7dda87d6d326d6d920a74a2f22f
+```
+
 Still outstanding:
 
 - organiser confirmation on enhancement eligibility;
-- polished two-device video recording and submission copy.
+- public fiber-branch demo URL;
+- polished two-device video recording and final submission copy (`docs/FIBER-SUBMISSION.md` is the internal draft).
 
 ## Product slice
 
