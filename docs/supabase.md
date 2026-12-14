@@ -116,6 +116,21 @@ hosted smoke test after migrations have propagated to the API:
 node --env-file=.env.local tests/sales-live.mjs --project-ref <project-ref>
 ```
 
+The hosted smoke test also exercises the Fiber payment-request migration:
+buyer request creation, host-only invoice attachment, host-only final status,
+current-pitch and room-wide paid applause aggregation, and premature-payment rejection. It uses synthetic
+invoice metadata only; real Fiber settlement is proven separately by the local
+spike and Electron host bridge.
+
+### Fiber payment requests
+
+Migration `20261214093000_sales_fiber_payments.sql` is additive. It adds
+`pt_sales_payment_requests`, room payment defaults, payment-only RPCs and the
+payment-request table to Realtime. Apply it after the earlier sales migrations.
+The buyer-facing request RPC requires the current pitch id like the other sales
+writes; host-only attach/finalize RPCs derive the current pitch server-side.
+No service-role key or Fiber preimage is stored in Supabase.
+
 The hosted check creates three anonymous identities, a new sales room and a
 separate legacy room. It uses only the publishable key, waits through two
 real pitch deadlines, and does not alter an existing room.

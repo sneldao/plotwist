@@ -13,6 +13,11 @@ if (app.isPackaged && !process.env.SMARTSPECTRA_CAPI_PATH) {
 }
 
 const { bindSmartSpectraIpc } = require("@smartspectra/node-sdk/main");
+const {
+	fiberCreateInvoice,
+	fiberGetInvoice,
+	fiberNodeInfo,
+} = require("./fiber-rpc.cjs");
 
 
 const PRESAGE_ENDPOINTS = [
@@ -45,6 +50,15 @@ async function prewarmPresageNetwork() {
 }
 
 ipcMain.handle("plotwist:prewarm-presage", () => prewarmPresageNetwork());
+ipcMain.handle("plotwist:fiber-node-info", () =>
+	fiberNodeInfo({ rpcUrl: process.env.FIBER_RPC_URL }),
+);
+ipcMain.handle("plotwist:fiber-create-invoice", (_event, args) =>
+	fiberCreateInvoice({ ...(args ?? {}), rpcUrl: process.env.FIBER_RPC_URL }),
+);
+ipcMain.handle("plotwist:fiber-get-invoice", (_event, paymentHash) =>
+	fiberGetInvoice({ rpcUrl: process.env.FIBER_RPC_URL, paymentHash }),
+);
 
 function localUrl(url) {
 	return url.startsWith("file://") || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(?:\/|$)/.test(url);
