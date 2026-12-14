@@ -31,13 +31,11 @@ export function shouldAutoPregenerate({
 	phase,
 	twistRevealed,
 	roundId,
-	armedRoundId,
 	pregenStatus,
 	pregenForRoundId,
 } = {}) {
 	if (!autoEnabled || !roundId) return false;
 	if (phase !== "live" || twistRevealed !== true) return false;
-	if (roundId === armedRoundId) return false;
 	if (pregenStatus === "generating" || pregenStatus === "ready") return false;
 	// One attempt per round: a failed generation must not retry-loop mid-pitch.
 	if (pregenForRoundId === roundId) return false;

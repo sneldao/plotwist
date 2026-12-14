@@ -22,12 +22,15 @@ test("curated fixture is recognised and never labelled live-generated", () => {
 });
 
 test("auto-pregeneration starts once per live round after the twist reveal", () => {
+	// armedRoundId mirrors the host console's effectiveArmedRoundId, which is
+	// always the current round once a show is armed — auto-pregen must still
+	// fire on real generated rounds.
 	const base = {
 		autoEnabled: true,
 		phase: "live",
 		twistRevealed: true,
 		roundId: "pitch-2",
-		armedRoundId: "pitch-1",
+		armedRoundId: "pitch-2",
 		pregenStatus: "idle",
 		pregenForRoundId: null,
 	};
@@ -35,9 +38,9 @@ test("auto-pregeneration starts once per live round after the twist reveal", () 
 	assert.equal(shouldAutoPregenerate({ ...base, twistRevealed: false }), false);
 	assert.equal(shouldAutoPregenerate({ ...base, phase: "ready" }), false);
 	assert.equal(shouldAutoPregenerate({ ...base, autoEnabled: false }), false);
-	assert.equal(shouldAutoPregenerate({ ...base, armedRoundId: "pitch-2" }), false);
 	assert.equal(shouldAutoPregenerate({ ...base, pregenStatus: "generating" }), false);
 	assert.equal(shouldAutoPregenerate({ ...base, pregenStatus: "ready" }), false);
+	assert.equal(shouldAutoPregenerate({ ...base, pregenForRoundId: "pitch-2" }), false);
 	// A failed attempt for this round must not loop.
 	assert.equal(shouldAutoPregenerate({ ...base, pregenStatus: "failed", pregenForRoundId: "pitch-2" }), false);
 	// ...but a failure from an earlier round does not block this round.
