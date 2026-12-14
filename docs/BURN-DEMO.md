@@ -1,10 +1,20 @@
 # Burn the Chat bonus demo — viral video plan
 
-**Deadline: TODAY, Sunday 13 Dec, 11:59 PM PT** (= 07:59 GMT Mon). Post a
+> **Status (updated 13 Dec, post-competitive review):** The screens-only spike
+> cuts below (`v3`, `v4`) were produced for the 13 Dec short bonus-demo sprint
+> and are **superseded for the main Wildcard submission** by the physical-room
+> 60-second film plan in [docs/BURN-SUBMISSION.md](BURN-SUBMISSION.md). Review
+> of `v4` against Wildcard competitors (Splitwire, kui, Wat, Clamshell, E-ink
+> Riddle) showed four clear gaps: no real human reaction, no physical-room
+> proof, the canonical lamp making generation look hard-coded, and the avatar
+> booth distracting from the human performer. Keep `v4` only as an honest short
+> social teaser if posting for the 13 Dec bonus window; build `v5` in real room
+> mode (`?mode=showrunner`) after the UX compression pass.
+
+**Bonus deadline: Sunday 13 Dec, 11:59 PM PT** (= 07:59 GMT Mon). Post a
 short video on X, tag **@openuidev**, include the project link. Favourite
-demo(s) win a month of Claude Max / ChatGPT Pro. This plan is built to be
-executed today, screens-only, with the new capture mode
-(`?mode=showrunner&spike=1&demo=1`).
+demo(s) win a month of Claude Max / ChatGPT Pro. The historical sprint plan
+below used `?mode=showrunner&spike=1&demo=1`.
 
 ## The primitive (why this can stand out)
 

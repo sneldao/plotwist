@@ -163,6 +163,9 @@ const PerformanceTelemetry = defineComponent({
 			});
 		}, [active, warmth]);
 		if (!visibleTo("projector", role)) return null;
+		// A dead camera card adds noise on the public projector; only surfaces
+		// that can run Livewire (host) or an actually-live feed render it.
+		if (role === "projector" && !active) return null;
 		return (
 			<aside className={`sr-telemetry ${active ? "sr-telemetry--active" : ""}`} data-signal={telemetry.signal}>
 				<div className="sr-telemetry__row">
@@ -232,7 +235,7 @@ const StageScene = defineComponent({
 					<p>{props.productPromise}</p>
 				</div>
 				<div className="sr-stage__dials">
-					<div>
+					<div className="sr-stage__dial">
 						<span>{props.countdownLabel}</span>
 						<div className="sr-stage__ringwrap">
 							<svg className="sr-stage__ring" viewBox="0 0 44 44" aria-hidden="true">
@@ -250,14 +253,14 @@ const StageScene = defineComponent({
 							<strong>{remaining ?? "--"}</strong>
 						</div>
 					</div>
-					<div>
+					<div className="sr-stage__dial sr-stage__dial--sold">
 						<span>SOLD</span>
 						<strong key={state.soldCount} className="sr-stage__sold">{state.soldCount}</strong>
 						<span className="sr-stage__tally" aria-hidden="true">
 							{"▎".repeat(Math.min(state.soldCount, 10))}{state.soldCount > 10 ? `+${state.soldCount - 10}` : ""}
 						</span>
 					</div>
-					<div>
+					<div className="sr-stage__dial">
 						<span>TWIST</span>
 						<strong>{state.twistRevealed ? state.twistWinner?.toUpperCase() : state.twistWinner ? "CHOSEN" : "VOTING"}</strong>
 					</div>
@@ -363,7 +366,6 @@ const AudienceScene = defineComponent({
 				<section className="sr-audience">
 					<span className="sr-audience__eyebrow">YOUR CALL</span>
 					<h2>Pick the twist.</h2>
-					<p>Tap one — it locks at the reveal.</p>
 					<div className="sr-audience__choices">{renderNode(props.twistA)}{renderNode(props.twistB)}</div>
 				</section>
 			);
@@ -380,7 +382,7 @@ const AudienceScene = defineComponent({
 				>
 					{state.boughtByMe ? "LOCKED IN" : props.buyerActionLabel}
 				</button>
-				<p>{state.boughtByMe ? "Look up. The room knows." : "One tap per seller. No payment."}</p>
+				{state.boughtByMe ? <p>Look up. The room knows.</p> : null}
 			</section>
 		);
 	},

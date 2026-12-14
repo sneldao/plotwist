@@ -61,8 +61,8 @@ doesn't make a second sale.
 ### AI showrunner rooms
 
 1. **Host:** Open the [showrunner entry](https://sneldao.github.io/plotwist/?mode=showrunner), choose **Host a showrunner room**, then keep the host console private.
-2. **Projector:** Use the host console's **Open projector view** link on the big screen. Audience members never need that link.
-3. **Buyers/voters:** Scan the host console QR. Phones first choose a twist, then show the generated buy action after the twist reveal.
+2. **Projector:** Use the host console's **Open projector view** link on the big screen. Audience members never need that link; the projector displays a ready-phase join QR and hides offline camera telemetry.
+3. **Buyers/voters:** Scan the projector (or host console) QR. Phones first choose a twist, then show the generated buy action after the twist reveal.
 4. **Each seller:** Generate a show while the pitch is ready, then start the clock. During the pitch, the next show can pre-generate in the background (auto after the twist reveal) and arms automatically for the next seller; a curated demo show can also be armed offline-safe and is labelled as a demo fixture, never as live generation.
 
 ### Original channel game

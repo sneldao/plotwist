@@ -1117,3 +1117,40 @@ load. Deliverables: `media/burn-demo-v4-16x9.mp4` and
 `burn-demo-v4-vertical.mp4` (27.1s), also copied to ~/Downloads for
 review. Key frames eyeballed (generation+avatar, sale moment). Browsers
 closed, dev servers stopped.
+
+## 2026-12-13 (strategy pivot + Phase 1 UX compression pass)
+
+Reviewed `v4` against Burn the Chat leaders (Splitwire, kui, Wat, Clamshell,
+E-ink Riddle) and full paginated leaderboard data (141 accepted projects, 17
+Wildcard). Aligned `docs/BURN-THE-CHAT.md`, `docs/BURN-SUBMISSION.md`,
+`docs/BURN-DEMO.md`, and `docs/UX-RESEARCH.md` on the sharper positioning
+(**AI-generated infomercial sabotage** — physical-room social proof over
+Electron/heart-rate or extra aesthetic chrome) and executed Phase 1 UX
+compression across `?mode=showrunner`:
+
+- **Non-host chrome removed:** `SurfacePanel` (`react-shared.jsx`) gained
+  `hideHeader`; `room.jsx` keeps `sr-room__mast` on `host` only, uses a
+  single-line `sr-room__compactbar` on `audience`/`seller`, omits the mast on
+  `projector`, and gates `AvatarBooth` behind `?avatar=1` (excluded from the
+  default room path; spike untouched).
+- **Projector stage compression:** `PerformanceTelemetry` returns `null` on
+  `projector` when `signal === "offline"`; `sr-takeover` moves to `order: -1`
+  with emergency-broadcast styling and `:has(.sr-takeover)` compact sizing so
+  takeover + product + dials (`SECONDS LEFT`, enlarged glowing `SOLD`, `TWIST`)
+  fit inside 1280×720 with zero clipping; inline `sr-projector-qr` displays
+  during `phase === "ready"` with zero overlap.
+- **Audience remote + seller cue + host provenance:** stripped voting/buy
+  boilerplate in `AudienceScene`, centered mobile phone controls with
+  high-contrast amber-bordered twist levers and a 96px buy button, improved
+  tripwires disclosure contrast on the cream seller card, fixed `RoomShare`
+  caption overlap on host console, and added an auto-visible
+  `sr-generator__stream` OpenUI Lang feed inside `ProgramGenerator` while
+  generating or after a live generated arm.
+
+Verified: `npm test` 70/70, `npm run lint` clean (0 warnings),
+`npm run validate:showrunner` valid, `npm run build` clean,
+`deno check supabase/functions/showrunner/index.ts` clean,
+`npm run generate:showrunner` zero diff (schemas unchanged). Visually verified
+in a real live Supabase room across desktop (1280×720 projector/host) and
+mobile (390×844 audience/seller) screenshots in `/tmp/plotwist-phase1-shots/`.
+Dev server stopped and browser closed.

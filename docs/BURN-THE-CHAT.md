@@ -21,40 +21,46 @@ early valid-entry OpenUI credits.
 
 ## Premise
 
-> **plotwist is an AI showrunner that turns one prompt into a synchronized,
-> room-scale game show.**
+> **AI generated the product. Your friends chose the plot twist. Now sell it.**
 
-The important claim is not that AI writes a funny product description. The
-important claim is that one generated OpenUI program becomes several
-role-specific interfaces at once:
+plotwist is **AI-generated infomercial sabotage**: a 30-second live party game
+where one prompt becomes a synchronized game show across a physical room.
 
-- the projector becomes the public game-show board;
-- the seller receives a secret performance brief;
-- audience phones become twist controls, then buyer remotes;
-- the host receives a showrunner console;
+The technical claim underneath the social hook is that one generated OpenUI
+program becomes several role-specific interfaces at once:
+
+- the projector becomes the public stage (not a dashboard);
+- the seller receives a 3-line confidential cue card;
+- audience phones become stark single-action remotes (twist vote, then buy);
+- the host receives a private showrunner console with live OpenUI Lang
+  provenance;
 - the verdict and handoff are generated as part of the same show;
-- when Livewire is armed, the consenting seller's voice and expression animate
-  the generated interface live.
+- if Livewire camera validation passes independently, the consenting seller's
+  talking and expression can optionally animate the generated telemetry without
+  ever becoming a requirement.
 
-The memorable synthesis is:
+The public positioning is **social sabotage first, generative UI second**:
 
-> **One prompt composes the interface. The seller's body animates it.**
+> **One prompt turns a room full of people into the interface.**
 
-The seller is the input device. Most generative interfaces respond to typing
-or clicks; this one can respond to a person performing in physical space.
+Most generative interfaces answer one person on one screen. Even multi-screen
+entries like Splitwire coordinate two consoles. plotwist's wedge is that the
+generated interface coordinates a **physical crowd** and forces a **live human
+performer** to improvise mid-sentence.
 
-The demo must make the causal chain visible:
+The demo must make the human payoff and causal chain visible immediately:
 
 ```text
-party brief
-  -> OpenUI Lang streams
-  -> generated interfaces appear
-  -> synchronized room state changes
-  -> real people react physically
+human twist reaction (cold open)
+  -> wide room proof (projector + seller + phones)
+  -> party brief -> OpenUI Lang streams
+  -> generated interfaces appear across real devices
+  -> crowd picks twist -> projector slams -> seller improvises
+  -> phone taps move SOLD live mid-sentence
 ```
 
-If the result looks like an ordinary party game with AI-generated copy, it is
-not strong enough to enter.
+If the result looks like an ordinary web dashboard or a screens-only spike with
+AI-generated copy, it is not strong enough to win Wildcard.
 
 ## The round: Sell the Twist
 
@@ -83,52 +89,69 @@ interference that made the original plotwist concept distinctive.
 The audience has one action per phase: first choose a twist, then buy. Do not
 make players vote and buy at the same time.
 
-## Optional Livewire instrumentation
+## Optional Livewire instrumentation (conditional amplifier, not the pivot)
 
-SmartSpectra is an optional enhancement, not a requirement for Burn the Chat.
-The core showrunner must work in a normal browser with no camera, no Electron
-host and no SmartSpectra key. When the consenting seller does arm Livewire,
-the pitch gains performance instrumentation:
+SmartSpectra is an optional enhancement, not a requirement — and **Electron +
+heart rate is explicitly not the Burn the Chat pivot**. The core showrunner
+must work in a normal browser with no camera, no Electron host and no
+SmartSpectra key.
 
-- talking keeps the lamp filament alive;
-- dead air visibly drains it;
-- sustained warm expression charges it;
-- warmth thresholds unlock generated secret selling points;
-- the projector displays coarse broadcast telemetry such as `VOICE`,
-  `DEAD AIR`, `LAMP CHARGE` and `SIGNAL`.
+Livewire may appear in the Burn the Chat film (4–6 seconds max) **only if** all
+of these hold:
 
-This should feel like a game-show input meter, not a medical dashboard. Use
-physiology to give the performer powers, not to expose them. Do not infer or
-display stress, nervousness, honesty, attraction or health.
+1. real-camera validation passes the talking/expression matrix in
+   [docs/LIVEWIRE.md](LIVEWIRE.md);
+2. the signal is visibly stable while a seller talks naturally at room
+   distance;
+3. the generated `PerformanceTelemetry` component consumes live snapshots
+   cleanly;
+4. one clean cause/effect beat (smiling/talking charges warmth; silence drains
+   dead air) can be filmed in a single take without displacing physical-room
+   proof.
 
-SmartSpectra's pulse, breathing and HRV outputs are poor fits for the core
-mechanic: pulse is a delayed 12-second average under constrained conditions,
-breathing uses a 30-second window and is not expected to work while talking,
-and HRV requires an even longer window. Pulse may later become explicit,
-consented, confidence-gated visual garnish. Breathing and HRV stay out of the
-30-second pitch version.
+If validation is shaky, omit Livewire from the Burn the Chat cut entirely. A
+clean physical-room social demo beats a fragile camera demo.
+
+When Livewire is off (standard browser room mode), the projector should **not**
+render an offline telemetry placeholder box — remove dead chrome from the stage.
+
+SmartSpectra's pulse, breathing and HRV outputs remain excluded from the
+30-second pitch: pulse is a delayed 12-second average under constrained
+conditions, breathing uses a 30-second window and fails while talking, and HRV
+requires an even longer window. Do not infer or display stress, nervousness,
+honesty, attraction or health.
 
 ## Why this is the strongest form
 
-The current Wildcard field rewards unusual interface mappings. Clamshell maps
-one answer to several lid-angle densities; OpenUI Phosphor maps OpenUI Lang to
-an audiovisual instrument; FormulaBurn maps it into spreadsheet formulas.
-plotwist should occupy a different axis:
+The Wildcard field (17 accepted entries across 141 total as of 13 Dec ~21:20
+UTC) rewards surprising mappings into physical or unusual surfaces:
 
-> **One AI answer becomes multiple synchronized role-specific interfaces
-> across physical space.**
+- **Splitwire** maps one live OpenUI Lang document onto two asymmetric co-op
+  heist screens with reactive state and an AST verifier — which means plotwist
+  cannot win merely by claiming “one document drives multiple screens.”
+- **kui** (Rust x86-64 OS), **Burn the Cartridge** (1989 Game Boy link cable),
+  **TraceBurn** (manufacturable PCB), **E-ink Riddle** (Kobo tablet), **Flock**
+  (desktop windows), **Clamshell** (MacBook lid angle), and **OpenUI Phosphor**
+  (CRT oscilloscope/synth) set a high bar for hardware/OS weirdness and
+  immediately visible physical inputs.
+
+plotwist cannot out-weird a Game Boy link cable or custom OS on infrastructure.
+Its defensible Wildcard axis is **social, embodied, room-scale sabotage**:
+
+> **One prompt turns a room full of people into the interface — and forces a
+> real human performer to survive what the crowd picks.**
 
 This gives plotwist a credible answer to all three Wildcard criteria:
 
 | Criterion | Intended evidence |
 | --- | --- |
-| Originality | the generated interface is the room, not a chat panel or a single generated card |
-| Real demo | a deployed multiplayer round backed by Supabase, with inspectable OpenUI generation |
-| Audience reaction | a one-minute video showing real people laughing, voting, buying and reacting to the twist |
+| Originality | the generated interface coordinates a physical crowd and makes a live human improvise, not a chat box or a solo/two-console app |
+| Real demo | a deployed multiplayer round backed by Supabase (`?mode=showrunner`), filmed in a real room with multiple phones and visible streaming OpenUI Lang |
+| Reaction (“why would you even do that?”) | a one-minute physical-room video opening on a real seller blindsided by a crowd-picked twist while real phones move SOLD mid-sentence |
 
-The key differentiator is not multiplayer alone. It is that the generated
-program controls interaction: generated buttons fire real actions such as
-voting, buying and advancing the show.
+The key differentiator is not multiplayer or styling alone. It is visible human
+consequence driven by generated actions (`@VoteTwist`, `@BuyIn`, `@StartPitch`,
+`@NextSeller`).
 
 ## Component vocabulary
 
@@ -279,74 +302,92 @@ Do not make a live room wait for inference at a tense moment.
 - Keep the existing database deadline and duplicate-purchase protections as
   authoritative even if generated UI fails.
 
-## Visual direction
+## Visual direction & experience compression
 
-Avoid generic AI product aesthetics: no purple-gradient chatbot look.
+Avoid generic AI product aesthetics (no purple-gradient chatbot look), and
+avoid over-designed dashboard density. The bottleneck is **compression and
+theatrical hierarchy**, not extra ornamentation — every filming-critical beat
+must stay legible on a 300–500px-wide social video feed and across a physical
+room:
 
-Push the existing retro broadcast/shopping-network language toward:
-
-> **public-access TV control room possessed by an AI showrunner.**
-
-Useful motifs:
-
-- masthead, clock, tally and program feed;
-- twist cards as emergency broadcast interruptions;
-- seller brief as a confidential cue card;
-- buyer phones as stark audience-response devices;
-- verdict as a closing network ident;
-- host-side OpenUI program feed or inspector for judge-visible provenance.
-
-The audience does not need to see raw OpenUI Lang. The judges do need enough
-evidence that the room is genuinely being generated rather than hard-coded.
+- **Projector = stage, not a dashboard:** communicate one dominant thing per
+  beat — product name, countdown, twist takeover, massive `SOLD` counter, or
+  verdict. Show a clean join QR during `ready` so a physical room can scan the
+  big screen. Hide `PerformanceTelemetry` on the projector whenever Livewire is
+  offline. Drop stacked room/panel mastheads on non-host surfaces.
+- **Audience phone = toy/remote, not an app screen:** one phase, one action —
+  two huge twist buttons during voting, one huge generated buy button after the
+  reveal, and a minimal waiting/final state. Strip boilerplate chrome.
+- **Seller cue = 3-line cue card:** maximum three visible lines (persona, flaw,
+  and recovery line after the twist), large enough to read while standing in
+  front of a room. Pin the `PLOT TWIST — SELL NOW` takeover cue to the top at
+  reveal so the seller never scrolls mid-sentence.
+- **Host console = private control + visible provenance:** keep the live
+  streaming OpenUI Lang visible on screen while generating so judges can read
+  the stream for ≥3 seconds without opening a collapsed `<details>`.
+- **Avatar booth = excluded from the hero path:** do not mount `AvatarBooth` on
+  the room seller surface or feature it in the primary submission film. The
+  human performer is the emotional payload; an avatar competes with them and
+  adds cognitive load.
 
 ## Demo video plan
 
-The video is the artifact judges and voters actually consume. Target one
-minute:
+The video is the artifact judges and voters actually consume. Target **60
+seconds**, filmed in a **real physical room** (1 seller + 3–5 audience members
+on real phones in `?mode=showrunner` room mode, with real room audio). Use a
+**live-generated, non-lamp product** for the main round so the entry never
+looks hard-coded:
 
-1. **0–5 s — cold open:** a seller mid-pitch as the projector interrupts with
-   a ridiculous twist. Capture real laughter.
-2. **5–15 s — cause:** host enters a brief; OpenUI streams in the showrunner
-   console while the interface assembles.
-3. **15–25 s — synchronization:** show projector, seller cue and audience
-   phones changing together. Caption: **One answer. Every interface in the
-   room.**
-4. **25–45 s — performance:** audience chooses the twist, the seller adapts,
-   Livewire telemetry visibly charges or drains the lamp, the first buyer taps
-   and the projector's **SOLD** counter changes while the seller is still
-   speaking.
-5. **45–55 s — generality:** flash a second generated round with different
-   product, twist and buyer action so the entry does not look hard-coded.
-6. **55–60 s — end card:** **plotwist — the AI showrunner. OpenUI didn't
-   answer in chat. It changed the room.**
+1. **0–3 s — human cold open:** seller mid-pitch as the winning twist slams
+   onto the projector; real human reaction and laughter.
+2. **3–7 s — wide physical proof:** static wide shot showing projector, seller,
+   and several audience phones in one physical room.
+3. **7–12 s — live generation:** host enters a brief; OpenUI Lang visibly
+   streams in the host console (≥3 s readable) while the show assembles.
+4. **12–18 s — synchronization:** quick cut/composite showing the same
+   generated non-lamp product across projector, seller cue, and audience
+   phones.
+5. **18–30 s — sabotage:** audience phones tap between two generated twists;
+   winning twist interrupts the projector.
+6. **30–42 s — performance:** seller sees the pinned recovery cue and
+   improvises under the new reality (the emotional core).
+7. **42–50 s — purchase feedback:** phones flip to the generated buyer remote;
+   taps move the projector's `SOLD` count live while the seller is still
+   talking.
+8. **50–55 s — generality:** brief flash of a second generated round with a
+   different product, twist, and buyer action.
+9. **55–60 s — end card:** **plotwist — AI-generated infomercial sabotage. One
+   prompt. Every screen. One doomed seller.**
 
-Use real room audio. Screen recordings alone will not win the audience-reaction
-criterion.
+Use the single-device spike (`?mode=showrunner&spike=1`) only as an optional
+brief explanatory inset, never as the primary evidence. Screen recordings alone
+will not beat hardware/OS Wildcard entries.
 
-## Hottest Build plan
+## Hottest Build & submission posture
 
-Hottest Build is a distribution contest, not just a quality contest. Target
-as many votes as distribution can earn: by 13 Dec the overall leader was
-already at 225 votes, so treat Hottest Build as a blitz, not a threshold.
-The judged Wildcard prize (originality / real demo / audience reaction) is
-the winnable target; the paste-ready submission, film and vote plan is in
-[docs/BURN-SUBMISSION.md](BURN-SUBMISSION.md).
+By 13 Dec (~21:20 UTC, full paginated API), the leaderboard already had **141
+accepted projects** (92 unique makers; 50 Renderer, 74 Application, 17
+Wildcard), with overall vote leaders far ahead (Wat 283, RackSmith 271,
+openui-solid 231) and Wildcard vote leaders at Splitwire 78, kui 68, Clamshell
+25, OpenUI Phosphor 22.
 
-- Submit around **15–16 December** if the demo is credible; do not wait until
-  the deadline.
-- Lead the public post with the funniest real reaction, not the architecture.
-- Post natively on X and tag `@openuidev`; use the required public post as
-  the submission post.
-- Prepare a 15-second vertical cut for replies and reposts.
-- End every in-person playtest with the voting link while people are still
-  laughing.
-- Share in builder and hackathon communities, but lead with the room reaction
-  rather than implementation details.
+- **Primary target:** the judged **Wildcard** prize (originality / real demo /
+  “why would you even do that?” reaction). Judge-fit drives every edit
+  decision, not vote farming.
+- **Hottest Build:** treat as upside if the room clip goes viral, not as a
+  realistic baseline strategy.
+- **First-150 credits:** with 141 accepted projects already visible, submit as
+  soon as the compressed UI + physical-room film are ready (target **16–17
+  December**, well before the 20 December close).
+- Paste-ready submission copy, physical-room shotlist, and checklist live in
+  [docs/BURN-SUBMISSION.md](BURN-SUBMISSION.md).
 
 Candidate post copy:
 
-> The AI didn't reply. It changed the room. plotwist turns one OpenUI prompt
-> into a live game show across the projector and every phone.
+> AI generated the product. Your friends chose the plot twist. Now sell it.
+>
+> plotwist turns one @openuidev prompt into a live game show across the
+> projector, the seller's cue card, and every phone in the room.
 
 ## Implementation evidence — 2026-12-11
 
