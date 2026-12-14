@@ -27,12 +27,17 @@ Completed since this memo was written:
 - The Supabase payment-request schema, host-only RPCs, local SQL tests, Electron Fiber bridge, host orchestration, buyer invoice UI and projector applause meter are implemented locally.
 - A reverse-direction 0.01 CKB smoke payment succeeded: the host/payee node created the invoice and the separate buyer/payer node paid it.
 
-Still blocking a submission-grade demo:
+Submission-grade technical blockers cleared:
 
-1. Apply the new migration to hosted Supabase and run the extended hosted smoke test.
-2. Run the full room flow in Electron with real invoice creation, external payment and projector update.
-3. Await/confirm organiser answers to the eligibility questions below (the questions have been sent).
-4. Record the two-device/screen demo only after the deployed flow works.
+1. The migration is applied to hosted Supabase and the extended hosted smoke test passes.
+2. The full Electron/hosted-database room flow completed with a real 0.01 CKB payment and a projector applause update.
+3. The visibility-dependent polling bug found during that test is fixed.
+
+Still blocking a prize-safe submission:
+
+1. Await/confirm organiser answers to the eligibility questions below (the questions have been sent).
+2. Record the polished two-device/screen demo.
+3. Prepare honest submission copy that separates prior Plotwist work from the new Fiber payment work.
 
 ## Enhancement wedge
 

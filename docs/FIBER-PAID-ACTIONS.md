@@ -23,12 +23,23 @@ Verified against the live local two-node spike:
 - buyer/payer node 2 (`127.0.0.1:8237`) paid that invoice;
 - node 1 reported the invoice `Paid` with zero fee in the direct-channel topology.
 
-Not yet done:
+Completed after the first local build:
 
-- apply `20261214093000_sales_fiber_payments.sql` to the hosted Supabase project;
-- run the extended hosted `tests/sales-live.mjs` smoke test;
-- run the complete browser/Electron room flow with a real audience payment;
-- obtain organiser confirmation on enhancement eligibility.
+- applied `20261214093000_sales_fiber_payments.sql` to hosted Supabase project `tuuovvoleibwwmlpownk`;
+- extended hosted `tests/sales-live.mjs` passed, including payment-request, host-only invoice attachment, final status and applause aggregation;
+- ran the complete Electron host room flow against the hosted database: room `579223CB` created a real 0.01 CKB invoice through the host node, node 2 paid it, and the projector changed to `PAID APPLAUSE 1` / `0.01` testnet CKB even while the host document reported itself hidden;
+- fixed the important operational bug found by that test: payment finality polling is now independent of browser document visibility, because the normal room poll pauses while hidden.
+
+Payment hash for the end-to-end room smoke payment:
+
+```text
+0x35d598b992269e8a87c35e6b0004b440a7117be50aac2333a305ac4976b5404f
+```
+
+Still outstanding:
+
+- organiser confirmation on enhancement eligibility;
+- polished two-device video recording and submission copy.
 
 ## Product slice
 
