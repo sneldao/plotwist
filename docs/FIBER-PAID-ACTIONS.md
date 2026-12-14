@@ -29,7 +29,8 @@ Completed after the first local build:
 - extended hosted `tests/sales-live.mjs` passed, including payment-request, host-only invoice attachment, final status and applause aggregation;
 - ran the complete Electron host room flow against the hosted database: room `579223CB` created a real 0.01 CKB invoice through the host node, node 2 paid it, and the projector changed to `PAID APPLAUSE 1` / `0.01` testnet CKB even while the host document reported itself hidden;
 - fixed the important operational bug found by that test: payment finality polling is now independent of browser document visibility, because the normal room poll pauses while hidden;
-- added a repeatable opt-in proof runner, `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`, which creates a fresh hosted room through Electron, attaches a real host invoice, pays it from the payer node and verifies both projector and buyer receipt state.
+- added a repeatable opt-in proof runner, `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`, which creates a fresh hosted room through Electron, attaches a real host invoice, pays it from the payer node and verifies both projector and buyer receipt state;
+- deployed the static Fiber-branch interface at <https://plotwist-fiber.tiiny.site/> and verified the deployed entry/home/payment-orchestration chunks byte-match the uploaded `fiber-paid-applause` build, join URLs use that origin, and the misleading “No money changes hands” claim is absent.
 
 Payment hash for the first end-to-end room smoke payment:
 
@@ -46,7 +47,6 @@ Payment hash for the repeatable-runner proof on 2026-12-14:
 Still outstanding:
 
 - organiser confirmation on enhancement eligibility;
-- public fiber-branch demo URL;
 - polished two-device video recording and final submission copy (`docs/FIBER-SUBMISSION.md` is the internal draft).
 
 ## Product slice

@@ -409,7 +409,9 @@ export function mountBuyerRemote(root, show) {
 			product.textContent = `For sale: ${productTitle()}`;
 			main.append(eyebrow, title, product);
 			if (!bought)
-				setStatus("One tap per seller. Paid applause is optional and verified before it counts.");
+				setStatus(
+					"One tap per seller. Buying is free intent; paid applause is optional testnet CKB and verified before it counts.",
+				);
 			return;
 		}
 
