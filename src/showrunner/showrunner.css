@@ -2008,3 +2008,15 @@
 	letter-spacing: 0.08em;
 	white-space: nowrap;
 }
+
+/* Vote tally + telemetry charts: light axis labels on dark panels */
+
+.sr-shell .sr-stage__tallychart text,
+.sr-shell .sr-telemetry text {
+	fill: #fff3d6;
+}
+
+.sr-shell .sr-stage__tallychart .recharts-cartesian-axis-tick-value,
+.sr-shell .sr-telemetry .recharts-cartesian-axis-tick-value {
+	fill: #fff3d6;
+}
