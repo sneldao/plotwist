@@ -1,4 +1,5 @@
 import "./buyer.css";
+import { qrSvgString } from "./qr.js";
 
 function buzz(pattern) {
 	try {
@@ -8,6 +9,34 @@ function buzz(pattern) {
 	} catch {
 		/* haptics are best-effort */
 	}
+}
+
+function formatCkb(shannons) {
+	try {
+		const n = BigInt(shannons);
+		const whole = n / 100_000_000n;
+		const fraction = (n % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
+		return fraction ? `${whole}.${fraction}` : String(whole);
+	} catch {
+		return "0.01";
+	}
+}
+
+function currencyLabel(currency) {
+	return currency === "Fibt" ? "testnet CKB" : (currency ?? "testnet CKB");
+}
+
+function paymentPrice(snapshot) {
+	return `${formatCkb(snapshot?.paymentAmountShannons ?? "1000000")} ${currencyLabel(snapshot?.paymentCurrency)}`;
+}
+
+function isActivePayment(payment) {
+	return payment?.status === "requested" || payment?.status === "invoice_created";
+}
+
+function truncateInvoice(invoice) {
+	if (typeof invoice !== "string" || invoice.length <= 42) return invoice ?? "";
+	return `${invoice.slice(0, 24)}…${invoice.slice(-14)}`;
 }
 
 /* Buyer phones stay silent — the seller is speaking. Haptics only. */
@@ -29,6 +58,9 @@ export function mountBuyerRemote(root, show) {
 	let snapshot = null;
 	let buying = null;
 	let buyError = null;
+	let paying = null;
+	let paymentError = null;
+	let copiedInvoice = null;
 	/* Pitch the last tap was acknowledged for, receipt still pending. */
 	let ackedPitch = null;
 	let wakeLock = null;
@@ -122,6 +154,158 @@ export function mountBuyerRemote(root, show) {
 		}
 	}
 
+	async function applaud() {
+		if (snapshot?.phase !== "live" || paying) return;
+		if (isActivePayment(snapshot.myPayment)) return;
+		if (typeof show?.requestPaidApplause !== "function") return;
+		const pitchId = snapshot.pitchId;
+		const request = { pitchId };
+		paying = request;
+		paymentError = null;
+		copiedInvoice = null;
+		paint();
+		try {
+			await show.requestPaidApplause();
+			if (!dead && snapshot?.pitchId === pitchId) buzz(15);
+		} catch {
+			if (!dead && snapshot?.pitchId === pitchId) {
+				paymentError = pitchId;
+				buzz([30, 40, 30]);
+			}
+		} finally {
+			if (paying === request) paying = null;
+			if (!dead) paint();
+		}
+	}
+
+	async function copyInvoice(invoice, button) {
+		try {
+			await navigator.clipboard.writeText(invoice);
+			copiedInvoice = invoice;
+			button.textContent = "Copied";
+			buzz(10);
+		} catch {
+			button.textContent = "Copy failed — select the invoice text";
+		}
+	}
+
+	function applauseButton(label, hint) {
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "pb-applause";
+		const strong = document.createElement("b");
+		strong.textContent = label;
+		const small = document.createElement("span");
+		small.textContent = hint;
+		btn.append(strong, small);
+		btn.addEventListener("click", () => void applaud());
+		return btn;
+	}
+
+	function renderPaymentPanel() {
+		const section = document.createElement("section");
+		section.className = "pb-payment";
+		const payment = snapshot?.myPayment ?? null;
+		const price = paymentPrice(snapshot);
+		const title = document.createElement("h2");
+		title.className = "pb-payment-title";
+		title.textContent = "Paid applause";
+		const note = document.createElement("p");
+		note.className = "pb-payment-note";
+		section.append(title, note);
+
+		if (paymentError) {
+			note.textContent = "Could not create the payment request. Tap below to retry.";
+			section.append(applauseButton(`Retry · ${price}`, "The unpaid tap never counts as applause."));
+			return section;
+		}
+
+		if (paying) {
+			note.textContent = "Requesting payment…";
+			return section;
+		}
+
+		if (!payment) {
+			note.textContent = `Optional. Pay ${price} over Fiber testnet to make the room react.`;
+			section.append(applauseButton(`Applaud · ${price}`, "Payment verified before applause counts."));
+			return section;
+		}
+
+		if (payment.status === "requested") {
+			const ageMs = payment.createdAt ? Date.now() - Date.parse(payment.createdAt) : 0;
+			note.textContent = ageMs > 20_000
+				? "Still waiting for the host payment node. If this persists, Fiber is offline on the host."
+				: "Preparing a Fiber invoice on the host payment node…";
+			const wait = document.createElement("div");
+			wait.className = "pb-payment-wait";
+			wait.textContent = "Invoice incoming";
+			section.append(wait);
+			return section;
+		}
+
+		if (payment.status === "invoice_created") {
+			note.textContent = `Pay this Fiber invoice with a compatible wallet. Amount: ${formatCkb(payment.amountShannons)} ${currencyLabel(payment.currency)}.`;
+			if (payment.invoiceAddress) {
+				const qr = document.createElement("div");
+				qr.className = "pb-payment-qr";
+				try {
+					qr.innerHTML = qrSvgString(payment.invoiceAddress);
+					const svg = qr.querySelector("svg");
+					if (svg) {
+						svg.setAttribute("role", "img");
+						svg.setAttribute("aria-label", "Fiber payment invoice QR code");
+					}
+				} catch {
+					qr.textContent = "QR unavailable — copy the invoice below.";
+				}
+				const copy = document.createElement("button");
+				copy.type = "button";
+				copy.className = "pb-copy-invoice";
+				copy.textContent = copiedInvoice === payment.invoiceAddress ? "Copied" : "Copy invoice";
+				copy.addEventListener("click", () => void copyInvoice(payment.invoiceAddress, copy));
+				const text = document.createElement("code");
+				text.className = "pb-invoice-text";
+				text.textContent = truncateInvoice(payment.invoiceAddress);
+				const details = document.createElement("details");
+				details.className = "pb-invoice-full";
+				const summary = document.createElement("summary");
+				summary.textContent = "Show full invoice";
+				const full = document.createElement("code");
+				full.textContent = payment.invoiceAddress;
+				details.append(summary, full);
+				section.append(qr, copy, text, details);
+			}
+			return section;
+		}
+
+		if (payment.status === "paid") {
+			section.classList.add("pb-payment-paid");
+			note.textContent = `Paid and counted — ${formatCkb(payment.amountShannons)} ${currencyLabel(payment.currency)} applause received.`;
+			const receipt = document.createElement("div");
+			receipt.className = "pb-payment-receipt";
+			receipt.textContent = "PAID APPLAUSE";
+			section.append(receipt);
+			if (snapshot?.phase === "live") {
+				section.append(applauseButton(`Applaud again · ${price}`, "A new invoice is created for each applause."));
+			}
+			return section;
+		}
+
+		if (payment.status === "expired") {
+			note.textContent = "That invoice expired before payment. No applause was counted.";
+		} else if (payment.status === "cancelled") {
+			note.textContent = "That invoice was cancelled before payment. No applause was counted.";
+		} else {
+			note.textContent = payment.error
+				? `Payment failed: ${payment.error}`
+				: "Payment failed before completion. No applause was counted.";
+		}
+		if (snapshot?.phase === "live") {
+			section.append(applauseButton(`Try again · ${price}`, "Only a verified paid invoice counts."));
+		}
+		return section;
+	}
+
 	function renderRoomBar() {
 		roomBar.innerHTML = "";
 		const label = document.createElement("span");
@@ -163,7 +347,7 @@ export function mountBuyerRemote(root, show) {
 		hint.className = "pb-buy-hint";
 		hint.textContent = buying
 			? "One tap is enough — hold tight."
-			: "One tap per seller. Doing nothing means pass. No payment.";
+			: "One tap per seller. Doing nothing means pass. The buy tap itself is free.";
 
 		btn.append(tag, label, hint);
 		btn.addEventListener("click", () => void buy());
@@ -225,7 +409,7 @@ export function mountBuyerRemote(root, show) {
 			product.textContent = `For sale: ${productTitle()}`;
 			main.append(eyebrow, title, product);
 			if (!bought)
-				setStatus("One tap per seller. No money changes hands.");
+				setStatus("One tap per seller. Paid applause is optional and verified before it counts.");
 			return;
 		}
 
@@ -245,7 +429,7 @@ export function mountBuyerRemote(root, show) {
 			const eyebrow = document.createElement("p");
 			eyebrow.className = "pb-eyebrow";
 			eyebrow.textContent = "THE PITCH IS LIVE";
-			main.append(eyebrow, renderBuyButton());
+			main.append(eyebrow, renderBuyButton(), renderPaymentPanel());
 			if (focusedBuy) {
 				main.querySelector(".pb-buy")?.focus({ preventScroll: true });
 			}
@@ -273,6 +457,7 @@ export function mountBuyerRemote(root, show) {
 				? "Nice. Stay here for the next seller."
 				: "Stay here for the next seller.";
 			main.append(eyebrow, count, stay);
+			if (snapshot.myPayment) main.append(renderPaymentPanel());
 			setStatus(
 				bought ? "Your buy is in. Same room, next seller." : "Same room — the next seller is up soon.",
 			);
@@ -291,12 +476,14 @@ export function mountBuyerRemote(root, show) {
 		const newlyBought = next?.boughtByMe && !snapshot?.boughtByMe;
 		snapshot = next;
 		if (pitchChanged) {
-			/* New seller: drop any in-flight buy state; the button re-arms.
-			   boughtByMe comes from the server, so a refresh restores the
-				   receipt without ever re-sending. */
+			/* New seller: drop any in-flight buy/payment state; controls re-arm.
+			   Receipts come from the server, so a refresh never re-sends. */
 			buying = null;
 			buyError = null;
 			ackedPitch = null;
+			paying = null;
+			paymentError = null;
+			copiedInvoice = null;
 		}
 		if (next?.boughtByMe && buyError) buyError = null;
 		if (next?.boughtByMe) ackedPitch = null;

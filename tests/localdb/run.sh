@@ -19,6 +19,8 @@ output="$(psql -h "$data" -p "$port" -U postgres -d postgres -X -A -v ON_ERROR_S
 	-f "$root/../../supabase/migrations/20261210190000_plotwist.sql" \
 	-f "$root/../../supabase/migrations/20261210200300_sales.sql" \
 	-f "$root/../../supabase/migrations/20261211122000_sales_showrunner.sql" \
+	-f "$root/../../supabase/migrations/20261213160000_sales_twist_counts.sql" \
+	-f "$root/../../supabase/migrations/20261214093000_sales_fiber_payments.sql" \
 	-f "$root/checks.sql" \
 	-f "$root/sales.sql")"
 printf '%s\n' "$output"
@@ -83,11 +85,31 @@ need 'CHECK sales dup same buyer: 1'
 need 'CHECK sales m1 receipts: 1'
 need 'CHECK sales m2 sees m1 receipt: 0'
 need 'CHECK sales after m2 buy: 2'
+need 'CHECK fiber outsider request refused: Not a sales room member'
+need 'CHECK fiber host request refused: Host cannot applaud'
+need 'CHECK fiber retry same active request: true'
+need 'CHECK fiber my payment initial: requested amount 1000000'
+need 'CHECK fiber buyer queue empty: []'
+need 'CHECK fiber premature paid refused: Payment cannot be paid before invoice creation'
+need 'CHECK fiber host queue count: 1'
+need 'CHECK fiber bad hash refused: Bad payment hash'
+need 'CHECK fiber member attach refused: Host only'
+need 'CHECK fiber my payment invoice: invoice_created hash 0xaaaa'
+need 'CHECK fiber m1 own payment row: 1'
+need 'CHECK fiber m2 sees m1 payment row: 0'
+need 'CHECK fiber applause after paid: 1 total 1000000 room 1 total 1000000'
+need 'CHECK fiber rewrite final refused: Payment request is already final'
+need 'CHECK fiber repeat after final is new: true'
+need 'CHECK fiber expired not counted: 1 total 1000000 room 1 total 1000000'
+need 'CHECK fiber member configure refused: Host only'
+need 'CHECK fiber configured price: 2000000 Fibt'
 need 'CHECK sales early next refused: Pitch has not ended'
 need 'CHECK sales late buy refused: Pitch is not live'
+need 'CHECK fiber late request refused: Pitch is not live'
 need 'CHECK sales count still: 2'
 need 'CHECK sales next number: 2 sold 0 phase ready'
 need 'CHECK sales fresh pitch: true'
+need 'CHECK fiber room applause carried: 0 pitch / 1 room total 1000000'
 need 'CHECK showscript fresh pitch absent: true'
 need 'CHECK sales stale pitch refused: Pitch has changed'
 need 'CHECK sales third pitch: 3 sold 0'

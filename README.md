@@ -49,7 +49,7 @@ neither layer depends on the other.
 [AI showrunner room](https://sneldao.github.io/plotwist/?mode=showrunner)
 
 1. **Host:** Open the projector link. Invite a volunteer to pitch the pictured lamp.
-2. **Buyers:** Scan the projector QR, or enter its room code. One tap per seller; no money changes hands.
+2. **Buyers:** Scan the projector QR, or enter its room code. One free conviction tap per seller; paid applause is optional and testnet-only.
 3. **Seller:** Start talking when the host starts the clock. No phone or physical prop needed.
 4. **Next seller:** At zero, the host advances the pitch. Buyers stay on the same link.
 
@@ -57,6 +57,19 @@ neither layer depends on the other.
 browser identity. Postgres checks the deadline and records one receipt per
 buyer per pitch; Realtime delivers the change to the projector. A second tap
 doesn't make a second sale.
+
+### Fiber paid applause (testnet)
+
+Sales rooms can now optionally expose a paid applause action backed by the
+Nervos Fiber Network. The free **I'd buy it** signal remains separate: a paid
+invoice never creates a sale and an unpaid tap never counts as applause. When
+the host runs the Electron shell with a local Fiber node, audience members can
+request a 0.01 testnet CKB invoice, pay it in a compatible wallet, and see the
+projector applause meter update only after the host node observes the invoice
+as paid. Fiber RPC stays on localhost in the Electron main process; Supabase
+coordinates room state and receipts but is not the payment verifier. See
+[docs/FIBER-PAID-ACTIONS.md](docs/FIBER-PAID-ACTIONS.md) and the payment
+evidence in [docs/FIBER-SPIKE.md](docs/FIBER-SPIKE.md).
 
 ### AI showrunner rooms
 
@@ -96,8 +109,8 @@ npm run hooks:install   # point git at .githooks/ (gitleaks + lint pre-commit)
 
 ```sh
 npm run dev       # vite dev server
-npm run dev:host  # vite plus the Electron Livewire host
-npm run start:host # production build plus the Electron Livewire host
+npm run dev:host  # vite plus the Electron Livewire/Fiber host
+npm run start:host # production build plus the Electron Livewire/Fiber host
 npm test          # node:test suites, including the Livewire reducer
 npm run lint      # biome lint over src/
 npm run build     # vite production build

@@ -129,6 +129,93 @@ select public.pt_sales_act(:'scode', :'pitch1'::uuid, 'buy');
 select 'CHECK sales after m2 buy: ' || (s->>'soldCount')
   from (select public.pt_sales_state(:'scode') s) t;
 
+-- Fiber payment requests: no applause before invoice creation and no paid
+-- applause until the host finalizes the Fiber-observed invoice state ----------
+select pg_temp.become(:'out');
+select 'CHECK fiber outsider request refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_request(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid)');
+select pg_temp.become(:'host');
+select 'CHECK fiber host request refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_request(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid)');
+
+select pg_temp.become(:'m1');
+select public.pt_sales_payment_request(:'scode', :'pitch1'::uuid) as payreq1 \gset
+select public.pt_sales_payment_request(:'scode', :'pitch1'::uuid) as payreq1_retry \gset
+select 'CHECK fiber retry same active request: ' || (:'payreq1' = :'payreq1_retry')::text;
+select 'CHECK fiber my payment initial: ' || (s->'myPayment'->>'status') ||
+  ' amount ' || (s->'myPayment'->>'amountShannons')
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK fiber buyer queue empty: ' || (s->>'paymentRequests')
+  from (select public.pt_sales_state(:'scode') s) t;
+select pg_temp.become(:'host');
+select 'CHECK fiber premature paid refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_update_status(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'payreq1') || '::uuid, ''paid'')');
+select 'CHECK fiber host queue count: ' || jsonb_array_length(s->'paymentRequests')::text
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK fiber bad hash refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_attach_invoice(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'payreq1') || '::uuid, ''fibt-demo-invoice'', ''0xabc'', 300)');
+
+select pg_temp.become(:'m1');
+select 'CHECK fiber member attach refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_attach_invoice(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'payreq1') || '::uuid, ''fibt-demo-invoice'', ' ||
+  quote_literal('0x' || repeat('a', 64)) || ', 300)');
+
+select pg_temp.become(:'host');
+select public.pt_sales_payment_attach_invoice(:'scode', :'payreq1'::uuid,
+  'fibt-demo-invoice-for-local-checks', '0x' || repeat('a', 64), 300);
+select pg_temp.become(:'m1');
+select 'CHECK fiber my payment invoice: ' || (my_payment->>'status') ||
+  ' hash ' || left(my_payment->>'paymentHash', 6)
+  from (select public.pt_sales_state(:'scode')->'myPayment' my_payment) t;
+select 'CHECK fiber m1 own payment row: ' || count(*)::text
+  from public.pt_sales_payment_requests where id = :'payreq1'::uuid;
+select pg_temp.become(:'m2');
+select 'CHECK fiber m2 sees m1 payment row: ' || count(*)::text
+  from public.pt_sales_payment_requests where id = :'payreq1'::uuid;
+
+select pg_temp.become(:'host');
+select public.pt_sales_payment_update_status(:'scode', :'payreq1'::uuid, 'paid');
+select public.pt_sales_payment_update_status(:'scode', :'payreq1'::uuid, 'paid');
+select 'CHECK fiber applause after paid: ' || (s->>'paidApplauseCount') ||
+  ' total ' || (s->>'paidApplauseShannons') ||
+  ' room ' || (s->>'roomPaidApplauseCount') ||
+  ' total ' || (s->>'roomPaidApplauseShannons')
+  from (select public.pt_sales_state(:'scode') s) t;
+select 'CHECK fiber rewrite final refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_update_status(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'payreq1') || '::uuid, ''failed'')');
+
+select pg_temp.become(:'m1');
+select public.pt_sales_payment_request(:'scode', :'pitch1'::uuid) as payreq1_second \gset
+select 'CHECK fiber repeat after final is new: ' || (:'payreq1_second' <> :'payreq1')::text;
+
+select pg_temp.become(:'m2');
+select public.pt_sales_payment_request(:'scode', :'pitch1'::uuid) as payreq2 \gset
+select pg_temp.become(:'host');
+select public.pt_sales_payment_attach_invoice(:'scode', :'payreq2'::uuid,
+  'fibt-demo-expiring-invoice', '0x' || repeat('b', 64), 300);
+select public.pt_sales_payment_update_status(:'scode', :'payreq2'::uuid, 'expired');
+select 'CHECK fiber expired not counted: ' || (s->>'paidApplauseCount') ||
+  ' total ' || (s->>'paidApplauseShannons') ||
+  ' room ' || (s->>'roomPaidApplauseCount') ||
+  ' total ' || (s->>'roomPaidApplauseShannons')
+  from (select public.pt_sales_state(:'scode') s) t;
+
+select pg_temp.become(:'m1');
+select 'CHECK fiber member configure refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_configure(' || quote_literal(:'scode') ||
+  ', ''2000000'', ''Fibt'')');
+select pg_temp.become(:'host');
+select public.pt_sales_payment_configure(:'scode', '2000000', 'Fibt');
+select 'CHECK fiber configured price: ' || (s->>'paymentAmountShannons') ||
+  ' ' || (s->>'paymentCurrency')
+  from (select public.pt_sales_state(:'scode') s) t;
+
 -- host cannot advance while time remains ----------------------------------
 select pg_temp.become(:'host');
 select 'CHECK sales early next refused: ' || pg_temp.try(
@@ -141,12 +228,15 @@ update public.pt_sales_pitches set ends_at = clock_timestamp() - interval '1 sec
   where id = :'pitch1'::uuid;
 set role authenticated;
 
--- a member with no receipt cannot buy after close --------------------------
+-- a member with no receipt cannot buy or request paid applause after close ---
 select pg_temp.become(:'m3');
 select public.pt_sales_enter(:'scode');
 select 'CHECK sales late buy refused: ' || pg_temp.try(
   'select public.pt_sales_act(' || quote_literal(:'scode') || ', ' ||
   quote_literal(:'pitch1') || '::uuid, ''buy'')');
+select 'CHECK fiber late request refused: ' || pg_temp.try(
+  'select public.pt_sales_payment_request(' || quote_literal(:'scode') || ', ' ||
+  quote_literal(:'pitch1') || '::uuid)');
 
 -- an existing receipt stays safe even after close --------------------------
 select pg_temp.become(:'m1');
@@ -163,6 +253,10 @@ select 'CHECK sales next number: ' || (s->>'pitchNumber') ||
   ' sold ' || (s->>'soldCount') || ' phase ' || (s->>'phase')
   from (select public.pt_sales_state(:'scode') s) t;
 select 'CHECK sales fresh pitch: ' || (:'pitch2' <> :'pitch1')::text;
+select 'CHECK fiber room applause carried: ' || (s->>'paidApplauseCount') ||
+  ' pitch / ' || (s->>'roomPaidApplauseCount') ||
+  ' room total ' || (s->>'roomPaidApplauseShannons')
+  from (select public.pt_sales_state(:'scode') s) t;
 select 'CHECK showscript fresh pitch absent: ' || (s->>'showscript' is null)::text
   from (select public.pt_sales_state(:'scode') s) t;
 
