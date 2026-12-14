@@ -137,7 +137,7 @@ Plotwist Live is a payment-backed interaction layer for independent live rooms. 
 
 ### 2. Demo video
 
-https://github.com/sneldao/plotwist/blob/fiber-paid-applause/media/plotwist-fiber-demo.mp4
+https://youtu.be/Pn4e9qA_zUc
 
 The 83-second video walks through the complete prototype journey using real capture: buyer tap, real invoice creation, external payer success, projector applause count, buyer receipt and verification evidence. It explicitly calls out the boundary that the automated payer is a second local FNN node, the static hosted page does not run the payee node, there is no embedded buyer wallet yet, and the demo is testnet-only.
 

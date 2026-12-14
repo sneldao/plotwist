@@ -16,3 +16,4 @@ Beats:
 7. End card (77–83): public URL, team identity sneldao, exact code branch.
 
 Facts: room BAED1C38; payment hash 0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d; payer status Success; fee 0x0; amount 0.01 testnet CKB; repeatable command npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk; public interface https://plotwist-fiber.tiiny.site/.
+Asset note: binary media under `assets/` and the final MP4 are intentionally machine-local/ignored so the git history does not carry large media. Restore or keep those local files before editing or re-rendering; the canonical distribution copy is the unlisted YouTube upload.
