@@ -16,14 +16,14 @@ export function mountSalesHome(root) {
 		<div class="sales-home__hero">
 			<div class="sales-home__intro">
 				<h1 class="sales-home__title">Sell me this lamp.</h1>
-				<p class="sales-home__lede">One seller has 30 seconds to pitch it. Everyone else taps “I'd buy it” on their phone when they're convinced.</p>
+				<p class="sales-home__lede">One seller has 30 seconds to pitch it. Everyone else taps “I'd buy it” — or sends optional testnet paid applause in Fiber-enabled rooms.</p>
 				<div class="sales-home__actions">
 					<a class="sales-home__primary" href="?mode=sell&host=1">Host on a big screen</a>
 					<a class="sales-home__secondary" href="?mode=sell&join=1">Join as a buyer</a>
 					<a class="sales-home__secondary" href="?mode=sell&amp;rehearse=1">Try the plot twist</a>
 					<a class="sales-home__secondary" href="?mode=solo">Play solo — 3 lots</a>
 				</div>
-				<p class="sales-home__note">No money changes hands.</p>
+				<p class="sales-home__note">Free buy intent only. Optional paid applause is testnet CKB and requires a Fiber-enabled host.</p>
 			</div>
 			<figure class="sales-home__ticket">
 				<p class="sales-home__lot">LOT 01 · THE MORNING LAMP</p>

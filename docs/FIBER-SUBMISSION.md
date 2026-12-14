@@ -106,9 +106,9 @@ The runner is `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`; 
 
 ### Hosted interface
 
-`[PUBLIC FIBER-BRANCH DEMO URL]`
+https://plotwist-fiber.tiiny.site/
 
-The video is required because the complete payment loop cannot be honestly represented by a static hosted page alone: the payee side intentionally uses a local Electron host plus a localhost Fiber node.
+This public Fiber-branch interface was deployed on 2026-12-14. It is a static product interface for room creation, joining and rehearsal. The video is still required because the complete payment loop cannot be honestly represented by a static hosted page alone: the payee side intentionally uses a local Electron host plus a localhost Fiber node.
 
 ### What is fully working
 
@@ -218,7 +218,6 @@ Do not show `fnn-password`, node keys, `.env` values or any service-role key in 
 ## Before submission
 
 - Confirm organiser eligibility answer in writing.
-- Replace `[PUBLIC FIBER-BRANCH DEMO URL]` with a working public URL.
 - Replace team placeholders.
 - Add real user evidence or keep the honest limitation rather than fabricating traction.
 - State explicitly that the automated payer is a second FNN node and that embedded wallet UX is roadmap work.
