@@ -21,7 +21,7 @@ export function useStoreSnapshot(store) {
 	);
 }
 
-export function SurfacePanel({ surface, title, note, store, program, isStreaming }) {
+export function SurfacePanel({ surface, title, note, store, program, isStreaming, hideHeader = false }) {
 	const [errors, setErrors] = useState([]);
 	const snap = useStoreSnapshot(store);
 	const [wipe, setWipe] = useState(0);
@@ -40,10 +40,12 @@ export function SurfacePanel({ surface, title, note, store, program, isStreaming
 
 	return (
 		<section className={`sr-surface sr-surface--${surface}`}>
-			<header>
-				<strong>{title}</strong>
-				<span>{note}</span>
-			</header>
+			{hideHeader ? null : (
+				<header>
+					<strong>{title}</strong>
+					<span>{note}</span>
+				</header>
+			)}
 			<div className="sr-surface__body">
 				<ShowrunnerProvider role={surface} store={store}>
 					{program?.trim() ? (

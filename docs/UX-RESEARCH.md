@@ -250,3 +250,39 @@ instantly and correctly. Tavus path is code-complete but unexercised
 2. **Cover-transition layer shared across room devices** beyond the
    per-surface wipe (needs a broadcast clock/sync primitive).
 3. **Credits/BYOK decision** for Gateway correction on judged runs.
+
+## Strategy pivot (13 Dec, post-competitive review) — experience compression over ornamentation
+
+Side-by-side review of `media/burn-demo-v4-16x9.mp4` against Burn the Chat
+leaders (**Wat**, **Splitwire**, **kui**, **Clamshell**, **E-ink Riddle**)
+showed that further aesthetic polish is the wrong lever. Those entries click in
+under five seconds through **compression** (whitespace, one obvious action,
+visible physical input), whereas plotwist's current room surfaces stack
+multiple headers, show an always-on offline telemetry box on the projector,
+mount `AvatarBooth` above the seller cue, and hide the streaming OpenUI Lang
+inside a closed `<details>`.
+
+Decision: do **not** pivot Burn the Chat to Electron + heart rate/pulse, and do
+**not** do another aesthetic skin pass. Instead, **implemented & screenshot-verified
+(13 Dec)** a targeted **legibility & subtraction pass** on `?mode=showrunner`
+room surfaces before filming the physical-room `v5` video:
+
+1. **Projector = stage, not dashboard (done):** dropped stacked room/panel
+   mastheads; hid `PerformanceTelemetry` on the projector while
+   `signal === "offline"`; moved `.sr-takeover` to `order: -1` with enlarged
+   glowing `SOLD` and `:has(.sr-takeover)` sizing so everything fits cleanly
+   within 1280×720; added an inline join QR strip during `phase === "ready"`.
+2. **Audience phone = single-action remote (done):** stripped redundant headers
+   and helper boilerplate, centered mobile phone controls with amber-bordered
+   twist levers and a 96px uppercase buy button.
+3. **Seller cue = 3-line performance card (done):** gated `AvatarBooth` behind
+   `?avatar=1` (out of the default room flow; spike demo unchanged), kept
+   `PLOT TWIST — SELL NOW` pinned at top, and fixed `"CORNERED? OPEN THE
+   TRIPWIRES"` contrast on the cream cue card.
+4. **Host console = visible provenance (done):** added auto-visible
+   `sr-generator__stream` OpenUI Lang display while generating or after a live
+   generated arm, and fixed `RoomShare` QR caption overlap.
+5. **Hero positioning (aligned across docs):** lead with **AI-generated
+   infomercial sabotage** (“AI generated the product. Your friends chose the
+   plot twist. Now sell it.”) backed by real physical-room footage in
+   `?mode=showrunner`.

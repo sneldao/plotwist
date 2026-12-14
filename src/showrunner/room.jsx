@@ -68,16 +68,30 @@ function ShowrunnerRoom({ store, surface }) {
 	const [title, note] = SURFACES[surface] ?? SURFACES.audience;
 	const program = state.program;
 	const isStreaming = state.programStatus === "generating";
+	const avatarEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("avatar") === "1";
 	return (
 		<main className={`sr-shell sr-room sr-room--${surface}`}>
-			<header className="sr-room__mast">
-				<div>
-					<span className="sr-hero__eyebrow">OPENUI SHOWRUNNER ROOM</span>
-					<h1>{title}</h1>
-					<p>Room {state.roomCode ?? "····"} · Seller {state.sellerNumber} · {state.programSource === "generating" ? "generating ShowScript" : state.programSource === "demo-fixture" ? "curated demo ShowScript" : state.programStatus === "generated" ? "generated ShowScript" : "fixture fallback"}</p>
+			{surface === "host" ? (
+				<header className="sr-room__mast">
+					<div>
+						<span className="sr-hero__eyebrow">OPENUI SHOWRUNNER ROOM</span>
+						<h1>{title}</h1>
+						<p>Room {state.roomCode ?? "····"} · Seller {state.sellerNumber} · {state.programSource === "generating" ? "generating ShowScript" : state.programSource === "demo-fixture" ? "curated demo ShowScript" : state.programStatus === "generated" ? "generated ShowScript" : "fixture fallback"}</p>
+					</div>
+					<div className="sr-hero__stamp">{state.phase?.toUpperCase() ?? "READY"}</div>
+				</header>
+			) : null}
+			{surface === "audience" || surface === "seller" ? (
+				<div className="sr-room__compactbar">
+					<span>ROOM {state.roomCode ?? "····"} · SELLER {state.sellerNumber}</span>
+					<strong>{state.phase?.toUpperCase() ?? "READY"}</strong>
 				</div>
-				<div className="sr-hero__stamp">{state.phase?.toUpperCase() ?? "READY"}</div>
-			</header>
+			) : null}
+			{surface === "projector" && state.phase === "ready" && state.joinUrl && state.roomCode ? (
+				<aside className="sr-projector-qr" aria-label="Join room">
+					<JoinQr joinUrl={state.joinUrl} roomCode={state.roomCode} />
+				</aside>
+			) : null}
 
 			{surface === "host" && state.actionCounts && state.actionCounts.vote + state.actionCounts.buy + state.actionCounts.start + state.actionCounts.next > 0 ? (
 				<p className="sr-actioncounts">
@@ -90,10 +104,10 @@ function ShowrunnerRoom({ store, surface }) {
 				<p className="sr-room__warning">Generate a show before starting. The fixture fallback keeps the room playable, but twist voting is degraded.</p>
 			) : null}
 			{state.error ? <p className="sr-room__error" role="alert">{state.error}</p> : null}
-			{surface === "seller" || surface === "host" ? <AvatarBooth store={store} /> : null}
+			{avatarEnabled && (surface === "seller" || surface === "host") ? <AvatarBooth store={store} /> : null}
 
 			<div className={surface === "host" ? "sr-room__hostgrid" : "sr-room__single"}>
-				<SurfacePanel surface={surface} title={title} note={note} store={store} program={program} isStreaming={isStreaming} />
+				<SurfacePanel surface={surface} title={title} note={note} store={store} program={program} isStreaming={isStreaming} hideHeader={surface !== "host"} />
 			</div>
 
 			{surface === "host" ? (

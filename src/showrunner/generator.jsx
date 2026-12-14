@@ -41,6 +41,7 @@ export function ProgramGenerator({ store }) {
 	const [pregen, setPregen] = useState(IDLE_PREGEN);
 	const [armedRoundId, setArmedRoundId] = useState(null);
 	const [lastGeneration, setLastGeneration] = useState(null);
+	const [streamHidden, setStreamHidden] = useState(false);
 	const [demoError, setDemoError] = useState(null);
 	const abortRef = useRef(null);
 	const pregenAbortRef = useRef(null);
@@ -78,6 +79,7 @@ export function ProgramGenerator({ store }) {
 			await store.armProgram(result.text, { twistIds: inspection.twistIds });
 			setArmedRoundId(state.roundId);
 			setLastGeneration({ source: "generated", ms: Math.round(performance.now() - startedAt) });
+			setStreamHidden(false);
 			setPregen(IDLE_PREGEN);
 			setDemoError(null);
 		} catch (error) {
@@ -187,6 +189,7 @@ export function ProgramGenerator({ store }) {
 				await store.armProgram(text, { twistIds });
 				setArmedRoundId(roundId);
 				setLastGeneration({ source: "generated", ms });
+				setStreamHidden(false);
 				setPregen(IDLE_PREGEN);
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
@@ -218,6 +221,7 @@ export function ProgramGenerator({ store }) {
 			}
 			setArmedRoundId(state.roundId);
 			setLastGeneration({ source: "demo", ms: null });
+			setStreamHidden(true);
 			setPregen(IDLE_PREGEN);
 		} catch (error) {
 			setDemoError(error instanceof Error ? error.message : String(error));
@@ -238,6 +242,7 @@ export function ProgramGenerator({ store }) {
 						? "Generated program armed"
 						: "Fixture fallback armed";
 	const showPregenPreview = pregenGenerating || pregen.status === "ready";
+	const showStream = generating || (lastGeneration?.source === "generated" && !streamHidden);
 
 	return (
 		<section className="sr-generator" aria-label="OpenUI program generation">
@@ -315,6 +320,17 @@ export function ProgramGenerator({ store }) {
 			{pregen.error ? <p role="alert">Pre-generation failed: {pregen.error}. The current show is unaffected.</p> : null}
 			{demoError ? <p role="alert">Could not arm the demo show: {demoError}</p> : null}
 			{state.programError ? <p role="alert">Generation failed: {state.programError}. The previous program remains armed.</p> : null}
+			{showStream ? (
+				<section className="sr-generator__stream" aria-label="Live OpenUI Lang stream" data-live={generating ? "true" : "false"}>
+					<div className="sr-generator__streamhead">
+						<strong>{generating ? "LIVE OPENUI LANG STREAM" : "GENERATED OPENUI LANG · VALIDATED"}</strong>
+						{generating ? null : (
+							<button type="button" onClick={() => setStreamHidden(true)}>Hide</button>
+						)}
+					</div>
+					<pre>{state.program}</pre>
+				</section>
+			) : null}
 			{showPregenPreview ? (
 				<details className="sr-generator__pregen" open={pregenGenerating}>
 					<summary>{pregenGenerating ? "Streaming next ShowScript…" : "Next ShowScript (pre-generated)"}</summary>
