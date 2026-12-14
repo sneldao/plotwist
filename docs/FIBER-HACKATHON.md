@@ -1,7 +1,7 @@
 # Fiber Network Product Hackathon — paid live-action enhancement memo
 
 **Date:** 2026-12-14  
-**Status:** payment spike passed; first implementation built locally; eligibility and hosted deployment unresolved  
+**Status:** payment spike and end-to-end testnet enhancement passed; eligibility, public demo URL and video unresolved
 **Hackathon:** [Show Me the Use Case: Fiber Network Product Hackathon](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371)  
 **Deadline:** 2026-12-18 23:59 UTC
 
@@ -32,12 +32,15 @@ Submission-grade technical blockers cleared:
 1. The migration is applied to hosted Supabase and the extended hosted smoke test passes.
 2. The full Electron/hosted-database room flow completed with a real 0.01 CKB payment and a projector applause update.
 3. The visibility-dependent polling bug found during that test is fixed.
+4. A repeatable opt-in end-to-end runner now proves the full flow and prints payment evidence (`npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`).
+5. Submission copy and a demo-video script are drafted in `docs/FIBER-SUBMISSION.md`.
 
 Still blocking a prize-safe submission:
 
 1. Await/confirm organiser answers to the eligibility questions below (the questions have been sent).
-2. Record the polished two-device/screen demo.
-3. Prepare honest submission copy that separates prior Plotwist work from the new Fiber payment work.
+2. Deploy or otherwise provide a public fiber-branch product interface without disturbing the Burn the Chat GitHub Pages build.
+3. Record the polished two-device/screen demo.
+4. Fill team, public URL and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
 
 ## Enhancement wedge
 
