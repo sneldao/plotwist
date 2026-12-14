@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #07090b; }
+      body { font-family: Inter, Arial, sans-serif; color: #f4eddc; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #07090b; }
+      .clip { position: absolute; overflow: hidden; }
+      .scene { inset: 0; z-index: 5; }
+      .scene-bg { position: absolute; inset: 0; }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, transparent 20%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.9) 100%); }
+      .grain { position: absolute; inset: -10%; opacity: .16; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.16) 0 1px, transparent 1px), radial-gradient(circle at 75% 60%, rgba(255,255,255,.1) 0 1px, transparent 1px); background-size: 31px 37px, 43px 41px; mix-blend-mode: screen; }
+      .eyebrow { font-family: Space Mono, monospace; font-size: 22px; letter-spacing: .18em; color: #75e4dc; text-transform: uppercase; }
+      .title { font-family: Archivo Black, sans-serif; text-transform: uppercase; letter-spacing: -.04em; line-height: .91; color: #f6eddc; }
+      .accent { color: #ffb13d; }
+      .cyan { color: #75e4dc; }
+      .smallcaps { font-family: Space Mono, monospace; letter-spacing: .14em; text-transform: uppercase; }
+      .chip { border: 1px solid rgba(246,237,220,.28); background: rgba(8,11,13,.72); box-shadow: 0 18px 48px rgba(0,0,0,.38); border-radius: 18px; backdrop-filter: blur(8px); }
+      .lamp-img { position: absolute; width: 245px; filter: drop-shadow(0 20px 24px rgba(0,0,0,.55)) drop-shadow(0 0 32px rgba(255,154,49,.26)); }
+      .lamp-glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(255,176,58,.58) 0%, rgba(255,113,38,.24) 36%, transparent 69%); mix-blend-mode: screen; }
+      .phone-glow { position: absolute; width: 54px; height: 104px; border-radius: 13px; background: linear-gradient(180deg, #ffe37c, #ff9d34); box-shadow: 0 0 28px rgba(255,174,60,.92), 0 0 90px rgba(255,122,43,.42); }
+      .silhouette { position: absolute; bottom: -42px; width: 190px; height: 190px; border-radius: 50% 50% 0 0; background: #030405; opacity: .95; }
+      .beam { position: absolute; width: 920px; height: 500px; background: linear-gradient(100deg, rgba(255,213,143,0) 12%, rgba(255,213,143,.12) 48%, rgba(255,213,143,0) 82%); clip-path: polygon(0 12%, 100% 0, 74% 100%, 15% 100%); mix-blend-mode: screen; }
+      .capture-video { position: absolute; z-index: 18; object-fit: cover; background: #090b0d; box-shadow: 0 34px 90px rgba(0,0,0,.65), 0 0 0 1px rgba(246,237,220,.16); }
+      .phone-video { border: 10px solid #101419; border-radius: 42px; outline: 2px solid rgba(255,177,61,.32); }
+      .host-video { border: 10px solid #17130f; border-radius: 20px; outline: 2px solid rgba(117,228,220,.22); }
+      .device-label { position: absolute; z-index: 24; font-family: Space Mono, monospace; font-size: 20px; letter-spacing: .16em; color: rgba(246,237,220,.72); text-transform: uppercase; }
+      .node { position: absolute; z-index: 8; min-width: 150px; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(117,228,220,.34); background: rgba(6,13,15,.84); box-shadow: 0 18px 50px rgba(0,0,0,.42), inset 0 0 20px rgba(117,228,220,.05); opacity: .32; }
+      .node b { display: block; font-size: 23px; color: #f6eddc; margin-bottom: 5px; }
+      .node span { font-family: Space Mono, monospace; font-size: 16px; color: #8ba7aa; letter-spacing: .08em; text-transform: uppercase; }
+      .fiber-line { position: absolute; left: 420px; top: 455px; width: 390px; height: 180px; z-index: 7; overflow: visible; }
+      .fiber-line path { fill: none; stroke: rgba(117,228,220,.34); stroke-width: 3; stroke-dasharray: 8 14; }
+      .pulse-dot { position: absolute; z-index: 23; width: 28px; height: 28px; border-radius: 50%; background: #ffb13d; box-shadow: 0 0 22px #ffb13d, 0 0 70px rgba(255,177,61,.65); }
+      .receipt { position: absolute; width: 690px; padding: 34px 40px 38px; background: linear-gradient(180deg, #fff8e9, #eadfc8); color: #171410; border-radius: 12px; box-shadow: 0 34px 90px rgba(0,0,0,.6); }
+      .receipt:before, .receipt:after { content: ""; position: absolute; left: 0; right: 0; height: 12px; background: radial-gradient(circle at 8px 6px, transparent 6px, #eadfc8 7px); background-size: 22px 12px; }
+      .receipt:before { top: -6px; transform: rotate(180deg); }
+      .receipt:after { bottom: -6px; }
+      .receipt h3 { font-family: Space Mono, monospace; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+      .receipt .hash { font-family: JetBrains Mono, Space Mono, monospace; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; color: #282117; }
+      .receipt-row { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; border-bottom: 1px dashed rgba(23,20,16,.28); font-family: Space Mono, monospace; font-size: 20px; }
+      .terminal { position: absolute; width: 700px; padding: 24px 28px; background: #050808; border: 1px solid rgba(117,228,220,.26); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.55); font-family: JetBrains Mono, Space Mono, monospace; color: #b8fff7; }
+      .terminal .term-title { color: #657d80; font-size: 17px; margin-bottom: 18px; }
+      .terminal .cmd { font-size: 22px; line-height: 1.48; overflow-wrap: anywhere; }
+      .terminal .ok { color: #80f2aa; font-size: 24px; font-weight: 700; margin-top: 16px; }
+      .proof-img { position: absolute; object-fit: cover; box-shadow: 0 24px 70px rgba(0,0,0,.55); border: 2px solid rgba(246,237,220,.18); }
+      .stamp { position: absolute; padding: 18px 26px; border: 5px solid #ffb13d; color: #ffb13d; font-family: Archivo Black, sans-serif; font-size: 42px; letter-spacing: .03em; text-transform: uppercase; border-radius: 10px; background: rgba(8,9,7,.35); box-shadow: 0 0 34px rgba(255,177,61,.22); }
+      .arch-card { position: absolute; width: 350px; min-height: 170px; padding: 25px; border-radius: 22px; border: 1px solid rgba(246,237,220,.2); background: rgba(12,17,19,.9); box-shadow: 0 25px 70px rgba(0,0,0,.52); }
+      .arch-card h3 { font-family: Archivo Black, sans-serif; font-size: 28px; text-transform: uppercase; margin-bottom: 12px; }
+      .arch-card p { font-size: 20px; line-height: 1.38; color: rgba(246,237,220,.78); }
+      .arch-line { position: absolute; height: 3px; background: linear-gradient(90deg, rgba(117,228,220,.05), rgba(117,228,220,.72), rgba(255,177,61,.72), rgba(255,177,61,.05)); transform-origin: left center; }
+      .limit-strip { position: absolute; padding: 14px 22px; color: #171410; background: #ffb13d; font-family: Space Mono, monospace; font-size: 19px; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 14px 38px rgba(0,0,0,.42); }
+      .ticket { position: absolute; width: 410px; padding: 22px 26px; border-radius: 18px; border: 1px solid rgba(255,177,61,.38); background: rgba(10,13,15,.82); box-shadow: 0 20px 55px rgba(0,0,0,.5); }
+      .ticket b { display: block; font-size: 26px; line-height: 1.1; margin-bottom: 8px; }
+      .ticket span { font-family: Space Mono, monospace; color: #75e4dc; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+      .end-url { font-family: Space Mono, monospace; color: #75e4dc; font-size: 34px; letter-spacing: .04em; }
+      .fine { color: rgba(246,237,220,.62); font-size: 22px; line-height: 1.45; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="83" data-width="1920" data-height="1080" data-motion-blur="on">
+      <section id="scene-room" class="clip scene" data-start="0" data-duration="10.3" data-track-index="1">
+        <img id="stage-photo" class="scene-bg" src="assets/images/stage.jpg" style="object-fit: cover; width: 100%; height: 100%; opacity: .72" />
+        <div class="scene-bg" style="background: linear-gradient(90deg, rgba(3,4,5,.86), rgba(3,4,5,.36) 48%, rgba(3,4,5,.88));"></div>
+        <div id="room-beam" class="beam" style="right: -80px; top: 30px;"></div>
+        <div id="room-lamp-glow" class="lamp-glow" style="left: 70px; top: 300px;"></div>
+        <img id="room-lamp" class="lamp-img" src="assets/brand/morning-lamp-transparent.svg" style="left: 175px; top: 475px;" />
+        <div class="silhouette" style="left: -45px;"></div>
+        <div class="silhouette" style="left: 165px; width: 230px; height: 220px;"></div>
+        <div class="silhouette" style="right: 170px; width: 215px; height: 205px;"></div>
+        <div class="silhouette" style="right: -35px;"></div>
+        <div id="audience-phone" class="phone-glow" style="right: 340px; bottom: 84px;"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+        <div id="room-copy" style="position:absolute; left: 120px; top: 115px; width: 1060px;">
+          <div id="room-eyebrow" class="eyebrow">Fiber Network hackathon · testnet</div>
+          <div id="room-title" class="title" style="font-size: 98px; margin-top: 28px;">The room is<br />already a network</div>
+        </div>
+        <div id="room-objects" style="position:absolute; left: 124px; bottom: 140px; display:flex; gap:16px;">
+          <div class="chip smallcaps" style="padding: 15px 20px; font-size: 18px;">stage</div>
+          <div class="chip smallcaps" style="padding: 15px 20px; font-size: 18px;">projector</div>
+          <div class="chip smallcaps" style="padding: 15px 20px; font-size: 18px;">phones</div>
+        </div>
+        <div id="no-rail" style="position:absolute; right: 120px; top: 172px; width: 520px; opacity: 0;">
+          <div class="smallcaps" style="font-size: 19px; color: rgba(246,237,220,.62);">missing piece</div>
+          <div class="title" style="font-size: 66px; margin-top: 18px;">applause<br />never had<br /><span class="accent">a rail</span></div>
+        </div>
+      </section>
+
+      <section id="scene-reveal" class="clip scene" data-start="10.3" data-duration="10.9" data-track-index="1">
+        <img id="audience-bg" class="scene-bg" src="assets/images/audience.jpg" style="object-fit: cover; width: 100%; height: 100%; opacity: .35; filter: saturate(.85) brightness(.62);" />
+        <div class="scene-bg" style="background: linear-gradient(90deg, rgba(5,7,8,.96) 0%, rgba(5,7,8,.78) 45%, rgba(5,7,8,.3) 100%);"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+        <div id="reveal-copy" style="position:absolute; left: 120px; top: 135px; width: 850px;">
+          <div class="eyebrow">Plotwist Live</div>
+          <div id="reveal-title" class="title" style="font-size: 112px; margin-top: 24px;">applause<br /><span class="accent">with weight</span></div>
+          <div id="reveal-sub" style="margin-top: 30px; font-size: 29px; line-height: 1.35; color: rgba(246,237,220,.82); width: 720px;">Free intent stays free. Paid applause is optional testnet CKB.</div>
+        </div>
+        <div id="free-chip" class="chip" style="position:absolute; left: 122px; top: 600px; width: 355px; padding: 23px 26px;">
+          <div class="smallcaps" style="font-size: 17px; color: #75e4dc;">free intent</div>
+          <div style="font-size: 35px; font-weight: 800; margin-top: 10px;">“I’d buy it”</div>
+          <div class="fine" style="margin-top: 8px;">a signal, not a payment</div>
+        </div>
+        <div id="paid-chip" class="chip" style="position:absolute; left: 510px; top: 600px; width: 390px; padding: 23px 26px; border-color: rgba(255,177,61,.45);">
+          <div class="smallcaps" style="font-size: 17px; color: #ffb13d;">optional paid applause</div>
+          <div style="font-size: 35px; font-weight: 800; margin-top: 10px;">0.01 testnet CKB</div>
+          <div class="fine" style="margin-top: 8px;">verified before it counts</div>
+        </div>
+        <div id="chain" style="opacity:0; position:absolute; left: 124px; bottom: 105px; display:flex; align-items:center; gap:18px;">
+          <div id="chain-tap" class="smallcaps" style="font-size:19px; color:#f6eddc;">one tap</div>
+          <div class="cyan" style="font-size:30px;">→</div>
+          <div id="chain-invoice" class="smallcaps" style="font-size:19px; color:#f6eddc;">one invoice</div>
+          <div class="cyan" style="font-size:30px;">→</div>
+          <div id="chain-event" class="smallcaps" style="font-size:19px; color:#ffb13d;">one verified room event</div>
+        </div>
+      </section>
+
+      <section id="scene-payment" class="clip scene" data-start="21.2" data-duration="15.9" data-track-index="1">
+        <img id="fiber-bg" class="scene-bg" src="assets/images/fiber.png" style="object-fit: cover; width: 100%; height: 100%; opacity: .18; filter: hue-rotate(28deg) saturate(.75) brightness(.62);" />
+        <div class="scene-bg" style="background: radial-gradient(circle at 52% 50%, rgba(22,35,35,.48), rgba(4,6,7,.95) 72%);"></div>
+        <div class="vignette"></div>
+        <div class="smallcaps" style="position:absolute; left: 120px; top: 82px; font-size: 19px; color: rgba(246,237,220,.64);">real capture · room BAED1C38</div>
+        <div id="pay-title" class="title" style="position:absolute; left: 120px; top: 112px; font-size: 54px;">the payment crosses the room</div>
+        <svg class="fiber-line" viewBox="0 0 390 180">
+          <path d="M8 120 C 90 8, 245 8, 382 116" />
+          <path d="M8 120 C 100 172, 245 172, 382 116" style="opacity:.35" />
+        </svg>
+        <div id="node-request" class="node" style="left: 466px; top: 500px;"><b>tap</b><span>payment request</span></div>
+        <div id="node-supabase" class="node" style="left: 520px; top: 330px;"><b>Supabase</b><span>carries request</span></div>
+        <div id="node-invoice" class="node" style="left: 520px; top: 620px;"><b>Electron host</b><span>creates invoice</span></div>
+        <div id="node-payer" class="node" style="left: 555px; top: 205px;"><b>payer FNN</b><span>pays invoice</span></div>
+        <div id="node-verify" class="node" style="left: 500px; top: 770px;"><b>host verifies</b><span>final state</span></div>
+        <div id="payment-caption" class="smallcaps" style="position:absolute; left: 0; right:0; bottom: 76px; text-align:center; font-size: 20px; color: rgba(246,237,220,.7);">only a final paid invoice becomes applause</div>
+      </section>
+
+      <section id="scene-proof" class="clip scene" data-start="37.1" data-duration="14.9" data-track-index="1">
+        <div class="scene-bg" style="background: radial-gradient(circle at 34% 35%, #263026 0%, #090b0b 58%, #030404 100%);"></div>
+        <div class="grain"></div>
+        <div id="proof-title" class="title" style="position:absolute; left: 110px; top: 78px; font-size: 62px;">not a mocked counter</div>
+        <div id="receipt-card" class="receipt" style="left: 112px; top: 190px;">
+          <h3>Fiber payment receipt</h3>
+          <div class="receipt-row"><span>room</span><b>BAED1C38</b></div>
+          <div class="receipt-row"><span>amount</span><b>0.01 testnet CKB</b></div>
+          <div class="receipt-row"><span>payer status</span><b>Success</b></div>
+          <div class="receipt-row"><span>fee</span><b>0x0</b></div>
+          <div style="margin-top: 24px; font-family: Space Mono, monospace; font-size: 17px; letter-spacing: .12em; color:#6b5c43; margin-bottom: 8px;">payment hash</div>
+          <div class="hash">0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d</div>
+          <div id="receipt-scan" style="position:absolute; left:24px; right:24px; top:118px; height:4px; border-radius:4px; background:linear-gradient(90deg, transparent, rgba(255,177,61,.8), transparent); box-shadow:0 0 18px rgba(255,177,61,.45); opacity:0;"></div>
+        </div>
+        <div id="terminal" class="terminal" style="right: 110px; top: 205px;">
+          <div class="term-title">repeatable verification</div>
+          <div id="terminal-cmd" class="cmd">$ npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk</div>
+          <div id="terminal-out" class="cmd" style="color:#d8f7ef; margin-top: 16px;">paymentHash 0xe38ed056…f8eff0d<br />payer status Success · fee 0x0</div>
+          <div id="terminal-ok" class="ok">PASS · final paid row counted</div>
+        </div>
+        <img id="proof-buyer" class="proof-img" src="assets/capture/buyer-receipt.jpg" style="right: 490px; bottom: 78px; width: 156px; height: 318px; border-radius: 24px;" />
+        <img id="proof-host" class="proof-img" src="assets/capture/host-counted.jpg" style="right: 110px; bottom: 96px; width: 350px; height: 194px; border-radius: 14px;" />
+        <div id="proof-buyer-label" class="smallcaps" style="position:absolute; right: 490px; bottom: 46px; width:156px; text-align:center; font-size:16px; color:rgba(246,237,220,.64);">buyer receipt</div>
+        <div id="proof-host-label" class="smallcaps" style="position:absolute; right: 110px; bottom: 64px; width:350px; text-align:center; font-size:16px; color:rgba(246,237,220,.64);">projector counted</div>
+        <div id="proof-stamp" class="stamp" style="left: 505px; top: 620px;">verified</div>
+      </section>
+
+      <section id="scene-boundary" class="clip scene" data-start="52" data-duration="15.2" data-track-index="1">
+        <div class="scene-bg" style="background: linear-gradient(135deg, #050708, #0b1617 54%, #08090a);"></div>
+        <div class="vignette"></div>
+        <div class="eyebrow" style="position:absolute; left:110px; top:76px;">honest deployment boundary</div>
+        <div id="boundary-title" class="title" style="position:absolute; left:110px; top:116px; font-size:64px;">hosted interface.<br /><span class="cyan">local payment loop.</span></div>
+        <div id="arch-public" class="arch-card" style="left: 120px; top: 390px;">
+          <h3 class="cyan">hosted page</h3>
+          <p>public room interface at plotwist-fiber.tiiny.site</p>
+        </div>
+        <div id="arch-electron" class="arch-card" style="left: 785px; top: 300px; border-color: rgba(255,177,61,.42);">
+          <h3 class="accent">Electron host</h3>
+          <p>observes requests, creates invoices and verifies final state</p>
+        </div>
+        <div id="arch-fnn1" class="arch-card" style="left: 785px; top: 620px; width: 300px; min-height: 135px;">
+          <h3 style="font-size:24px;">host FNN</h3>
+          <p>127.0.0.1:8227</p>
+        </div>
+        <div id="arch-fnn2" class="arch-card" style="left: 1275px; top: 620px; width: 300px; min-height: 135px;">
+          <h3 style="font-size:24px;">payer FNN</h3>
+          <p>127.0.0.1:8237</p>
+        </div>
+        <div id="arch-buyer" class="arch-card" style="left: 1410px; top: 300px; width: 340px;">
+          <h3>buyer phone</h3>
+          <p>free intent remains separate from paid applause</p>
+        </div>
+        <div id="line-public" class="arch-line" style="left:470px; top:476px; width:315px;"></div>
+        <div id="line-host" class="arch-line" style="left:955px; top:470px; width:210px; transform: rotate(63deg);"></div>
+        <div id="line-payer" class="arch-line" style="left:1085px; top:700px; width:190px;"></div>
+        <div id="line-buyer" class="arch-line" style="left:1135px; top:390px; width:275px;"></div>
+        <div id="limit-wallet" class="limit-strip" style="left: 145px; bottom: 150px;">no embedded buyer wallet yet</div>
+        <div id="limit-split" class="limit-strip" style="left: 575px; bottom: 150px;">no payout splitting</div>
+        <div id="limit-mainnet" class="limit-strip" style="left: 930px; bottom: 150px;">no mainnet claim</div>
+      </section>
+
+      <section id="scene-payoff" class="clip scene" data-start="67.2" data-duration="10.2" data-track-index="1">
+        <img id="payoff-bg" class="scene-bg" src="assets/images/audience.jpg" style="object-fit: cover; width: 100%; height: 100%; opacity: .4; filter: brightness(.55) saturate(.9);" />
+        <div class="scene-bg" style="background: radial-gradient(circle at 50% 58%, rgba(255,127,38,.2), rgba(4,5,6,.93) 70%);"></div>
+        <div class="vignette"></div>
+        <div class="grain"></div>
+        <div id="payoff-glow" class="lamp-glow" style="left: 700px; top: 230px; width: 620px; height: 620px;"></div>
+        <img id="payoff-lamp" class="lamp-img" src="assets/brand/morning-lamp-transparent.svg" style="left: 870px; top: 480px; width: 180px;" />
+        <div id="tickets" style="position:absolute; inset:0;">
+          <div id="ticket-config" class="ticket" style="left: 175px; top: 180px;"><span>next</span><b>configurable applause</b></div>
+          <div id="ticket-questions" class="ticket" style="left: 1335px; top: 195px;"><span>next</span><b>paid question boosts</b></div>
+          <div id="ticket-receipts" class="ticket" style="left: 180px; top: 705px;"><span>next</span><b>host payout receipts</b></div>
+          <div id="ticket-wallet" class="ticket" style="left: 1335px; top: 700px;"><span>next</span><b>smoother buyer wallet path</b></div>
+        </div>
+        <div id="payoff-line1" class="title" style="position:absolute; left:0; right:0; top: 320px; text-align:center; font-size: 76px;">small enough<br />for applause</div>
+        <div id="payoff-line2" class="title" style="position:absolute; left:0; right:0; top: 705px; text-align:center; font-size: 58px; opacity:0;">fast enough to<br /><span class="accent">change the moment</span></div>
+      </section>
+
+      <section id="scene-end" class="clip scene" data-start="77.4" data-duration="5.6" data-track-index="1">
+        <div class="scene-bg" style="background: radial-gradient(circle at 50% 45%, #1d1710, #060708 68%);"></div>
+        <div class="vignette"></div>
+        <div id="end-glow" class="lamp-glow" style="left: 690px; top: 120px; width: 540px; height: 540px;"></div>
+        <img id="end-lamp" class="lamp-img" src="assets/brand/morning-lamp-transparent.svg" style="left: 838px; top: 145px; width: 245px;" />
+        <div id="end-copy" style="position:absolute; left:0; right:0; top: 590px; text-align:center;">
+          <div class="eyebrow" style="color:#ffb13d;">Plotwist Live · Fiber-paid audience actions</div>
+          <div id="end-url" class="end-url" style="margin-top: 24px;">plotwist-fiber.tiiny.site</div>
+          <div id="end-meta" class="fine" style="margin-top: 20px;">sneldao · github.com/sneldao/plotwist · branch fiber-paid-applause<br />CKB testnet · buying is free intent · paid applause optional</div>
+        </div>
+      </section>
+
+      <video id="buyer-intro-video" class="capture-video phone-video clip" src="assets/capture/buyer-run.mp4" muted playsinline data-start="10.65" data-duration="10.25" data-media-start="2.2" data-playback-rate="0.45" data-track-index="4" style="left: 1310px; top: 175px; width: 330px; height: 675px;"></video>
+      <video id="buyer-pay-video" class="capture-video phone-video clip" src="assets/capture/buyer-run.mp4" muted playsinline data-start="21.2" data-duration="15.9" data-media-start="3.1" data-playback-rate="0.85" data-track-index="4" style="left: 145px; top: 235px; width: 300px; height: 615px;"></video>
+      <video id="host-pay-video" class="capture-video host-video clip" src="assets/capture/host-run.mp4" muted playsinline data-start="21.2" data-duration="15.9" data-media-start="3.1" data-playback-rate="0.85" data-track-index="4" style="left: 770px; top: 250px; width: 1010px; height: 561px;"></video>
+      <div id="buyer-intro-label" class="device-label clip" data-start="10.65" data-duration="10.25" data-track-index="5" style="left: 1310px; top: 132px; width: 330px; text-align:center;">buyer phone · live capture</div>
+      <div id="buyer-pay-label" class="device-label clip" data-start="21.2" data-duration="15.9" data-track-index="5" style="left: 145px; top: 195px; width: 300px; text-align:center;">buyer phone</div>
+      <div id="host-pay-label" class="device-label clip" data-start="21.2" data-duration="15.9" data-track-index="5" style="left: 770px; top: 210px; width: 1010px; text-align:center;">host projector</div>
+      <div id="tap-pulse" class="pulse-dot clip" data-start="20.8" data-duration="0.4" data-track-index="6" style="left: 1480px; top: 585px; opacity:0;"></div>
+      <div id="payment-pulse" class="pulse-dot clip" data-start="21.2" data-duration="15.9" data-track-index="6" style="left: 430px; top: 610px; opacity:0;"></div>
+      <div id="proof-flash" class="clip" data-start="36.9" data-duration="0.4" data-track-index="7" style="inset:0; background:#fff2c8; opacity:0; z-index:40;"></div>
+
+      <audio class="clip" id="voiceover" src="assets/voice/narration-mixed.mp3" data-start="0" data-duration="76.99" data-volume="1" data-track-index="20"></audio>
+      <audio class="clip" id="music-bed" src="assets/audio/music-bed.mp3" data-start="0" data-duration="83" data-volume="0.2" data-fade-in="1.2" data-fade-out="2.8" data-track-index="21"></audio>
+      <audio class="clip" id="sfx-room-tone" src="assets/audio/room-tone-open.mp3" data-start="0" data-duration="18" data-volume="1" data-track-index="23"></audio>
+      <audio class="clip" id="sfx-open-applause" src="assets/audio/warm-small-applause.mp3" data-start="0" data-duration="6" data-volume="0.03" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-reveal-whoosh" src="assets/audio/whoosh.mp3" data-start="10.1" data-duration="1.29" data-volume="0.3" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-payment-whoosh" src="assets/audio/whoosh.mp3" data-start="20.74" data-duration="1.29" data-volume="0.3" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-boundary-whoosh" src="assets/audio/whoosh.mp3" data-start="51.94" data-duration="1.29" data-volume="0.28" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-receipt-paper" src="assets/audio/paper-place.mp3" data-start="36.88" data-duration="1.23" data-volume="2" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-verified-stamp" src="assets/audio/brass-stamp.mp3" data-start="40.21" data-duration="1.52" data-volume="0.45" data-track-index="22"></audio>
+      <audio class="clip" id="sfx-payoff-applause" src="assets/audio/warm-small-applause.mp3" data-start="69.0" data-duration="6" data-volume="0.18" data-track-index="22"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      function addDots() {
+        const payoff = document.querySelector('#scene-payoff');
+        for (let i = 0; i < 22; i += 1) {
+          const d = document.createElement('div');
+          d.className = 'paydot';
+          const x = 220 + ((i * 157) % 1450);
+          const y = 190 + ((i * 89) % 620);
+          d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${8 + (i % 4) * 3}px;height:${8 + (i % 4) * 3}px;border-radius:50%;background:#ffb13d;box-shadow:0 0 18px rgba(255,177,61,.8);opacity:0;`;
+          payoff.appendChild(d);
+        }
+      }
+      addDots();
+
+      function fadeIn(selector, at, duration = 0.38, extra = {}) {
+        tl.fromTo(selector, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration, ease: 'power4.out', ...extra }, at);
+      }
+      function fadeOut(selector, at, duration = 0.22) {
+        tl.to(selector, { opacity: 0, filter: 'blur(7px)', duration, ease: 'power2.in' }, at);
+      }
+
+      tl.fromTo('#stage-photo', { scale: 1.04, x: 0 }, { scale: 1.15, x: -55, duration: 10.2, ease: 'none' }, 0);
+      tl.fromTo('#room-beam', { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 2.4, ease: 'power2.out' }, 0.2);
+      tl.fromTo('#room-lamp', { opacity: 0, y: 70, scale: .82 }, { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: 'power4.out' }, 0.45);
+      tl.fromTo('#room-lamp-glow', { opacity: 0, scale: .55 }, { opacity: .9, scale: 1.1, duration: 1.5, ease: 'power2.out' }, 0.4);
+      fadeIn('#room-eyebrow', 0.35, 0.28);
+      tl.fromTo('#room-title', { opacity: 0, filter: 'blur(12px)', scale: 1.04 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: .52, ease: 'power4.out' }, 0.62);
+      tl.fromTo('#room-objects .chip', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .34, stagger: .12, ease: 'power3.out' }, 2.25);
+      tl.fromTo('#audience-phone', { opacity: 0, y: 45, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.5)' }, 4.65);
+      tl.fromTo('#no-rail', { opacity: 0, x: 55, filter: 'blur(9px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: .5, ease: 'power4.out' }, 6.25);
+      tl.to('#audience-phone', { scale: 8.5, x: -90, y: -80, opacity: 0, duration: .65, ease: 'power3.in' }, 9.62);
+      tl.to('#room-copy', { x: -60, opacity: 0, filter: 'blur(8px)', duration: .38, ease: 'power2.in' }, 9.65);
+      tl.to('#no-rail', { x: 80, opacity: 0, filter: 'blur(8px)', duration: .34, ease: 'power2.in' }, 9.7);
+
+      tl.fromTo('#audience-bg', { scale: 1.14, x: 60 }, { scale: 1.02, x: 0, duration: 10.8, ease: 'none' }, 10.3);
+      tl.fromTo('#buyer-intro-video', { scale: 1.45, opacity: 0, filter: 'blur(12px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .62, ease: 'power4.out' }, 10.32);
+      fadeIn('#buyer-intro-label', 10.48, .3);
+      tl.fromTo('#reveal-title', { opacity: 0, filter: 'blur(14px)', scale: 1.08 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: .46, ease: 'power4.out' }, 10.65);
+      fadeIn('#reveal-sub', 12.35, .32);
+      tl.fromTo('#free-chip', { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: .42, ease: 'power4.out' }, 12.7);
+      tl.fromTo('#paid-chip', { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: .42, ease: 'power4.out' }, 14.55);
+      tl.to('#chain', { opacity: 1, duration: .18, ease: 'power1.out' }, 17.32);
+      tl.fromTo('#chain-tap', { opacity: 0, color: '#78868a' }, { opacity: 1, color: '#f6eddc', duration: .22 }, 17.55);
+      tl.fromTo('#chain-invoice', { opacity: 0, color: '#78868a' }, { opacity: 1, color: '#f6eddc', duration: .22 }, 18.35);
+      tl.fromTo('#chain-event', { opacity: 0, color: '#78868a' }, { opacity: 1, color: '#ffb13d', duration: .24 }, 19.45);
+      tl.fromTo('#tap-pulse', { opacity: 0, scale: .2 }, { opacity: 1, scale: 1, duration: .22, ease: 'power4.out' }, 20.72);
+      tl.to('#tap-pulse', { scale: 3.6, x: -210, y: -110, duration: .25, ease: 'power3.in' }, 20.95);
+      tl.to('#reveal-copy', { x: -45, opacity: 0, filter: 'blur(8px)', duration: .28, ease: 'power2.in' }, 20.78);
+      tl.to('#free-chip,#paid-chip,#chain', { y: 35, opacity: 0, duration: .25, ease: 'power2.in' }, 20.82);
+
+      tl.fromTo('#fiber-bg', { scale: 1.1, opacity: .08 }, { scale: 1.0, opacity: .18, duration: 2.2, ease: 'power2.out' }, 21.2);
+      tl.fromTo('#buyer-pay-video', { opacity: 0, x: -75, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: .52, ease: 'power4.out' }, 21.25);
+      tl.fromTo('#host-pay-video', { opacity: 0, x: 75, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: .52, ease: 'power4.out' }, 21.34);
+      fadeIn('#buyer-pay-label', 21.4, .25);
+      fadeIn('#host-pay-label', 21.45, .25);
+      tl.fromTo('#pay-title', { opacity: 0, filter: 'blur(9px)' }, { opacity: 1, filter: 'blur(0px)', duration: .35, ease: 'power4.out' }, 21.55);
+      tl.fromTo('#payment-pulse', { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .22, ease: 'power4.out' }, 21.2);
+      tl.to('#payment-pulse', { x: 120, y: -170, duration: 1.2, ease: 'power2.inOut' }, 22.75);
+      tl.to('#payment-pulse', { x: 245, y: -30, duration: 1.55, ease: 'power2.inOut' }, 24.7);
+      tl.to('#payment-pulse', { x: 245, y: -330, duration: 1.55, ease: 'power2.inOut' }, 26.85);
+      tl.to('#payment-pulse', { x: 130, y: -130, duration: 1.35, ease: 'power2.inOut' }, 30.2);
+      tl.to('#payment-pulse', { x: 355, y: -220, duration: 1.5, ease: 'power2.inOut' }, 32.35);
+      tl.to('#payment-pulse', { scale: 1.8, duration: .38, ease: 'power2.out' }, 35.0);
+      const nodeTimes = ['#node-request', '#node-supabase', '#node-invoice', '#node-payer', '#node-verify'];
+      nodeTimes.forEach((sel, i) => {
+        const at = [22.75, 24.75, 26.8, 30.2, 32.55][i];
+        tl.fromTo(sel, { opacity: .25, scale: .88, filter: 'blur(5px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: .32, ease: 'power4.out' }, at);
+        tl.to(sel, { borderColor: 'rgba(255,177,61,.75)', boxShadow: '0 18px 50px rgba(0,0,0,.42), 0 0 30px rgba(255,177,61,.18)', duration: .22 }, at + .08);
+      });
+      fadeIn('#payment-caption', 35.15, .32);
+      tl.to('#proof-flash', { opacity: .85, duration: .08, ease: 'power1.in' }, 36.95);
+      tl.set('#proof-flash', { opacity: 0 }, 37.1);
+      tl.to('#payment-pulse', { scale: 8, opacity: 0, duration: .32, ease: 'power3.in' }, 36.78);
+
+      tl.fromTo('#receipt-card', { opacity: 0, scale: 1.35, rotation: -5, filter: 'blur(14px)' }, { opacity: 1, scale: 1, rotation: -1.5, filter: 'blur(0px)', duration: .55, ease: 'power4.out' }, 37.15);
+      tl.fromTo('#proof-title', { opacity: 0, y: -30, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .38, ease: 'power4.out' }, 37.35);
+      tl.fromTo('#terminal', { opacity: 0, x: 90, rotation: 2 }, { opacity: 1, x: 0, rotation: 0, duration: .48, ease: 'power4.out' }, 46.5);
+      tl.fromTo('#terminal-cmd', { opacity: 0 }, { opacity: 1, duration: .2 }, 47.75);
+      tl.fromTo('#terminal-out', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .3, ease: 'power2.out' }, 48.7);
+      tl.fromTo('#terminal-ok', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: .28, ease: 'back.out(1.6)' }, 49.65);
+      tl.fromTo('#proof-buyer', { opacity: 0, y: 70, rotation: 4 }, { opacity: 1, y: 0, rotation: 1, duration: .42, ease: 'power4.out' }, 42.0);
+      tl.fromTo('#proof-host', { opacity: 0, y: 70, rotation: -4 }, { opacity: 1, y: 0, rotation: -1, duration: .42, ease: 'power4.out' }, 43.3);
+      fadeIn('#proof-buyer-label', 42.35, .22);
+      fadeIn('#proof-host-label', 43.65, .22);
+      tl.fromTo('#proof-stamp', { opacity: 0, scale: 2.2, rotation: 14 }, { opacity: 1, scale: 1, rotation: -8, duration: .28, ease: 'power4.in' }, 40.7);
+      tl.to('#receipt-card', { y: -12, duration: 4.5, ease: 'power1.inOut' }, 47.0);
+      tl.to('#scene-proof', { opacity: 0, duration: .25, ease: 'power2.in' }, 51.7);
+
+      tl.set('#scene-proof', { opacity: 1 }, 37.1);
+      tl.fromTo('#boundary-title', { opacity: 0, filter: 'blur(12px)' }, { opacity: 1, filter: 'blur(0px)', duration: .42, ease: 'power4.out' }, 52.15);
+      tl.fromTo('#arch-public', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: .42, ease: 'power4.out' }, 53.55);
+      tl.fromTo('#arch-electron', { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: .42, ease: 'power4.out' }, 56.1);
+      tl.fromTo('#arch-fnn1', { opacity: 0, y: 55 }, { opacity: 1, y: 0, duration: .38, ease: 'power4.out' }, 59.3);
+      tl.fromTo('#arch-fnn2', { opacity: 0, y: 55 }, { opacity: 1, y: 0, duration: .38, ease: 'power4.out' }, 59.65);
+      tl.fromTo('#arch-buyer', { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: .42, ease: 'power4.out' }, 60.25);
+      tl.fromTo('.arch-line', { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: .45, stagger: .16, ease: 'power2.out' }, 56.5);
+      tl.fromTo('#limit-wallet', { opacity: 0, y: 55, rotation: -3 }, { opacity: 1, y: 0, rotation: -1, duration: .34, ease: 'power4.out' }, 61.75);
+      tl.fromTo('#limit-split', { opacity: 0, y: 55, rotation: 3 }, { opacity: 1, y: 0, rotation: 1, duration: .34, ease: 'power4.out' }, 63.9);
+      tl.fromTo('#limit-mainnet', { opacity: 0, y: 55, rotation: -3 }, { opacity: 1, y: 0, rotation: -1, duration: .34, ease: 'power4.out' }, 65.35);
+      tl.to('#scene-boundary .arch-card,#scene-boundary .limit-strip,#scene-boundary .arch-line', { opacity: 0, y: -30, duration: .3, ease: 'power2.in' }, 66.82);
+
+      tl.fromTo('#payoff-bg', { scale: 1.12 }, { scale: 1.02, duration: 10, ease: 'none' }, 67.2);
+      tl.fromTo('#payoff-lamp', { opacity: 0, y: 90, scale: .76 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'power4.out' }, 67.28);
+      tl.fromTo('#payoff-glow', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1.25, duration: 1.25, ease: 'power2.out' }, 67.35);
+      tl.fromTo('#ticket-config', { opacity: 0, x: -90, rotation: -5 }, { opacity: 1, x: 0, rotation: -1, duration: .42, ease: 'power4.out' }, 67.75);
+      tl.fromTo('#ticket-questions', { opacity: 0, x: 90, rotation: 5 }, { opacity: 1, x: 0, rotation: 1, duration: .42, ease: 'power4.out' }, 68.35);
+      tl.fromTo('#ticket-receipts', { opacity: 0, x: -90, rotation: 4 }, { opacity: 1, x: 0, rotation: 1, duration: .42, ease: 'power4.out' }, 68.95);
+      tl.fromTo('#ticket-wallet', { opacity: 0, x: 90, rotation: -4 }, { opacity: 1, x: 0, rotation: -1, duration: .42, ease: 'power4.out' }, 69.55);
+      tl.fromTo('.paydot', { opacity: 0, scale: .2 }, { opacity: .85, scale: 1, duration: .5, stagger: .045, ease: 'back.out(1.8)' }, 70.2);
+      tl.to('.paydot', { y: -90, opacity: 0, duration: 2.6, stagger: .035, ease: 'power1.in' }, 71.2);
+      tl.fromTo('#payoff-line1', { opacity: 0, filter: 'blur(14px)', scale: 1.06 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: .5, ease: 'power4.out' }, 73.3);
+      tl.to('#tickets', { opacity: 0, filter: 'blur(8px)', duration: .35, ease: 'power2.in' }, 73.2);
+      tl.fromTo('#payoff-line2', { opacity: 0, filter: 'blur(12px)', scale: 1.04 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: .48, ease: 'power4.out' }, 74.95);
+      tl.to('#payoff-lamp', { scale: 1.12, duration: 1.1, ease: 'power2.inOut' }, 75.0);
+      tl.to('#payoff-glow', { scale: 1.65, opacity: 1, duration: 1.1, ease: 'power2.inOut' }, 75.0);
+
+      tl.fromTo('#end-lamp', { opacity: 0, scale: .55, y: 130 }, { opacity: 1, scale: 1, y: 0, duration: .48, ease: 'power4.out' }, 77.42);
+      tl.fromTo('#end-glow', { opacity: 0, scale: .6 }, { opacity: .95, scale: 1.18, duration: .7, ease: 'power2.out' }, 77.42);
+      tl.fromTo('#end-copy .eyebrow', { opacity: 0, filter: 'blur(7px)' }, { opacity: 1, filter: 'blur(0px)', duration: .3 }, 77.8);
+      tl.fromTo('#end-url', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .34, ease: 'power4.out' }, 78.15);
+      tl.fromTo('#end-meta', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .32, ease: 'power4.out' }, 78.55);
+      tl.to('#end-glow', { opacity: .72, scale: 1.3, duration: 2.2, ease: 'power1.inOut' }, 78.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

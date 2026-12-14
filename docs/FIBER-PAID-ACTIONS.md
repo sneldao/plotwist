@@ -1,6 +1,6 @@
 # Fiber paid actions — implementation design
 
-**Status:** implemented and end-to-end verified on testnet; submission assets still in progress
+**Status:** implemented and end-to-end verified on testnet; final demo video complete, team details and CKBoost upload still pending
 **Date:** 2026-12-14  
 **Payment evidence:** see `docs/FIBER-SPIKE.md`
 
@@ -44,9 +44,14 @@ Payment hash for the repeatable-runner proof on 2026-12-14:
 0x07bef06111ab50c08918c86abdd8ca10180cc7dda87d6d326d6d920a74a2f22f
 ```
 
+Completed after capture:
+
+- the final 83-second narrated demo film is `media/plotwist-fiber-demo.mp4`, using the real captured room `BAED1C38` payment `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`;
+- the editable HyperFrames source is `media-src/fiber-film/`.
+
 Still outstanding:
 
-- polished two-device video recording and final submission copy (`docs/FIBER-SUBMISSION.md` is the internal draft).
+- team details and final CKBoost upload (`docs/FIBER-SUBMISSION.md` is the internal draft).
 
 ## Product slice
 

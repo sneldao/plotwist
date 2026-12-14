@@ -1,6 +1,6 @@
 # Fiber hackathon submission draft
 
-**Status:** internal draft — eligibility confirmed; final video and team details still required  
+**Status:** internal draft — eligibility confirmed; final demo video complete; team details still required  
 **Deadline:** 2026-12-18 23:59 UTC  
 **Working product name:** Plotwist Live — Fiber-paid audience actions
 
@@ -104,6 +104,19 @@ projector result: PAID APPLAUSE 1 — 0.01 this pitch · 0.01 total testnet CKB
 
 The runner is `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`; it intentionally requires an explicit project ref and live local Fiber nodes.
 
+The final demo video uses a separately captured real payment run from 2026-12-14:
+
+```text
+room: BAED1C38
+payment hash: 0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d
+payer status: Success
+payer fee: 0x0
+projector result: PAID APPLAUSE 1 — 0.01 this pitch · 0.01 total testnet CKB
+buyer receipt: visible after payer success
+```
+
+Capture timestamps, metadata and the capture tooling are preserved in `media-src/fiber-film/assets/capture/metadata.json` and `scripts/fiber-video-capture.mjs`.
+
 ### Hosted interface
 
 https://plotwist-fiber.tiiny.site/
@@ -164,24 +177,22 @@ AI-assisted development was used for research, implementation and documentation.
 
 ---
 
-## Demo video script — target 105–120 seconds
+## Final demo video
 
-| Time | Screen | Narration |
-|---:|---|---|
-| 0:00–0:08 | Projector/room cold open | “This is a live Plotwist room: one host screen, audience phones, thirty-second sales pitches. We added a payment-backed audience action using Fiber.” |
-| 0:08–0:18 | Electron host, `FIBER LIVE` badge visible | “The host is running a local Fiber node. Fiber RPC never leaves localhost; the Electron host creates and verifies invoices.” |
-| 0:18–0:28 | Audience phone/browser joins by QR | “An audience member joins with the QR link — no Plotwist install.” |
-| 0:28–0:38 | Host starts the 30-second pitch | “During the live pitch there are two separate actions: free purchase intent, and optional paid applause.” |
-| 0:38–0:48 | Buyer taps paid applause; invoice appears | “The tap does not count as applause. It creates a payment request, the host node returns a real Fiber invoice, and the buyer sees the invoice QR and copyable invoice.” |
-| 0:48–1:02 | Payer wallet/node pays invoice; show status | “A separate Fiber payer pays the 0.01 testnet CKB invoice. In this prototype the automated proof uses a second local FNN node as the external payer.” |
-| 1:02–1:14 | Projector increments; buyer receipt appears | “Only after the host node reports the invoice paid does the room change: paid applause increments on the projector and the buyer receives the receipt.” |
-| 1:14–1:28 | Terminal/output showing payment hash and e2e PASS lines | “This is repeatable testnet evidence, not a mocked counter. The end-to-end script creates a room, attaches a real invoice, pays it and verifies the projector state.” |
-| 1:28–1:45 | Host/room wide shot or product slide | “The wedge is independent live rooms: open mics, meetups, pitch events and custom streams that do not have platform-native gifting. Fiber makes payment part of the live interaction instead of a separate tip checkout.” |
-| 1:45–2:00 | Limitations/roadmap slide | “Current limits are explicit: testnet only, no embedded buyer wallet yet, and no payout splitting. Next is wallet integration, a physical-event pilot and additional host-controlled paid actions.” |
+Final delivery file: `media/plotwist-fiber-demo.mp4`
 
-If the final video must be shorter, cut 0:08–0:18 and 1:28–1:45 into on-screen captions rather than narration.
+- duration: 83 seconds;
+- format: 1920×1080 MP4 with stereo AAC audio;
+- source project: `media-src/fiber-film/`;
+- narration: generated voiceover, locally normalized;
+- music/SFX: sparse rhythmic bed, room tone, receipt paper, verification stamp, restrained applause and transition whooshes;
+- visual evidence: independent buyer/host capture videos from room `BAED1C38`, plus buyer receipt and projector-count artifacts;
+- payment evidence shown: `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`, payer status `Success`, fee `0x0`;
+- honesty boundary shown: hosted interface, local Electron/FNN payment loop, no embedded buyer wallet yet, no payout splitting, no mainnet claim.
 
-## Payer-side demo command
+Measured rendered audio: approximately −16.9 LUFS integrated, true peak approximately −1.6 dBTP, no clipping detected by the HyperFrames audio audit.
+
+## Manual payer command reference
 
 When using the existing two-node testnet payer, the manual command shape is:
 
@@ -203,20 +214,9 @@ Optional proof lookup:
 
 Do not show `fnn-password`, node keys, `.env` values or any service-role key in the recording.
 
-## Pre-record checklist
-
-1. Confirm both local nodes are still running and their direct channel is ready.
-2. Run the automated proof once: `npm run verify:fiber-e2e -- --project-ref tuuovvoleibwwmlpownk`.
-3. Restart/reload the Electron host so the recording starts cleanly.
-4. Prepare a second browser/profile or phone as the buyer.
-5. Prepare the payer terminal enlarged enough to read, with no secrets visible.
-6. Start a fresh room; do not reuse the automated-proof room.
-7. Record host and buyer side by side if possible. If using separate captures, keep the invoice/payment hash visible so the edit proves continuity.
-8. Show the final projector applause count and buyer receipt before stopping.
-9. Save the payment hash, room code and uncut backup recording even if they are not all in the final edit.
-
 ## Before submission
 
 - Replace team placeholders.
 - Keep the honest no-paid-user-study limitation rather than fabricating traction.
 - State explicitly that the automated payer is a second FNN node and that embedded wallet UX is roadmap work.
+- Upload `media/plotwist-fiber-demo.mp4` as the demo video.

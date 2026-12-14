@@ -1,7 +1,7 @@
 # Fiber Network Product Hackathon — paid live-action enhancement memo
 
 **Date:** 2026-12-14  
-**Status:** payment spike, end-to-end testnet enhancement, public Fiber-branch deployment and eligibility confirmation passed; video unresolved
+**Status:** payment spike, end-to-end testnet enhancement, public Fiber-branch deployment, eligibility confirmation and final demo video passed; team details unresolved
 **Hackathon:** [Show Me the Use Case: Fiber Network Product Hackathon](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371)  
 **Deadline:** 2026-12-18 23:59 UTC
 
@@ -36,10 +36,14 @@ Submission-grade technical blockers cleared:
 5. Submission copy and a demo-video script are drafted in `docs/FIBER-SUBMISSION.md`.
 6. A public static Fiber-branch interface is deployed at <https://plotwist-fiber.tiiny.site/> without disturbing the Burn the Chat GitHub Pages build. The deployment was rebuilt from `fiber-paid-applause` and verified to include the paid-applause/payment-orchestration chunks; the deployed copy does not claim that no money changes hands, and QR/join URLs use the Tiiny deployment origin.
 
+Completed after the first deployment update:
+
+7. A polished 83-second narrated demo film was produced at `media/plotwist-fiber-demo.mp4` from the real room `BAED1C38` capture, with payment hash `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`, proof artifacts, architecture boundary, limitations, roadmap and end card. Its editable source is `media-src/fiber-film/`.
+
 Still blocking a complete submission:
 
-1. Record the polished two-device/screen demo.
-2. Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
+1. Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
+2. Upload the final video and submit through CKBoost before the deadline.
 
 ## Enhancement wedge
 
