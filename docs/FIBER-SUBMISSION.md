@@ -1,6 +1,6 @@
 # Fiber hackathon submission draft
 
-**Status:** internal draft — do not submit until the organisers confirm the enhancement/eligibility boundary  
+**Status:** internal draft — eligibility confirmed; final video and team details still required  
 **Deadline:** 2026-12-18 23:59 UTC  
 **Working product name:** Plotwist Live — Fiber-paid audience actions
 
@@ -39,7 +39,7 @@ The underserved wedge is the independent physical or custom-hosted room: a host 
 
 Plotwist Live tests whether direct payment-channel micro-actions can make that independent-room interaction economically and experientially viable.
 
-Current validation is deliberately honest: the interactive room primitive has been browser-tested and the real Fiber payment path has been machine-verified, but we have not yet completed a paid physical-room user study. Before submission, add any real host/audience feedback here: `[USER INTERVIEW / PLAYTEST EVIDENCE]`.
+Current validation is deliberately honest: the interactive room primitive has been browser-tested and the real Fiber payment path has been machine-verified, but no paid physical-room user study has been completed. The submission should not imply validated demand beyond the working prototype, browser testing, market analogues and machine-verified payment proof.
 
 ### Why Fiber
 
@@ -156,11 +156,11 @@ Longer term:
 
 ### Prior-work and eligibility disclosure
 
-Plotwist's interactive room/codebase began during the hackathon window but was not originally Fiber-specific. The Fiber payment requests, Electron payment bridge, invoice orchestration, buyer payment UI, projector payment state, tests and end-to-end payment proof are new hackathon work. This entry should only be submitted if the organisers confirm that this enhancement boundary is eligible.
+Plotwist's interactive room/codebase began during the hackathon window but was not originally Fiber-specific. The Fiber payment requests, Electron payment bridge, invoice orchestration, buyer payment UI, projector payment state, tests and end-to-end payment proof are new hackathon work. The organisers have confirmed that this enhancement boundary is eligible; keep this disclosure explicit rather than presenting the whole pre-existing codebase as Fiber work.
 
 ### AI allowance
 
-AI-assisted development was used for research, implementation and documentation. Claim amount, if applicable: `[UP TO $20 / ACTUAL AMOUNT]`.
+AI-assisted development was used for research, implementation and documentation. Claim amount, if applicable: up to `$20`.
 
 ---
 
@@ -217,7 +217,6 @@ Do not show `fnn-password`, node keys, `.env` values or any service-role key in 
 
 ## Before submission
 
-- Confirm organiser eligibility answer in writing.
 - Replace team placeholders.
-- Add real user evidence or keep the honest limitation rather than fabricating traction.
+- Keep the honest no-paid-user-study limitation rather than fabricating traction.
 - State explicitly that the automated payer is a second FNN node and that embedded wallet UX is roadmap work.

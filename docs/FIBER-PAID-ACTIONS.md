@@ -46,7 +46,6 @@ Payment hash for the repeatable-runner proof on 2026-12-14:
 
 Still outstanding:
 
-- organiser confirmation on enhancement eligibility;
 - polished two-device video recording and final submission copy (`docs/FIBER-SUBMISSION.md` is the internal draft).
 
 ## Product slice
