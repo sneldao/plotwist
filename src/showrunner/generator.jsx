@@ -150,7 +150,6 @@ export function ProgramGenerator({ store }) {
 				phase: state.phase,
 				twistRevealed: state.twistRevealed,
 				roundId: state.roundId,
-				armedRoundId: effectiveArmedRoundId,
 				pregenStatus: pregen.status,
 				pregenForRoundId: pregen.forRoundId,
 			})
@@ -159,7 +158,6 @@ export function ProgramGenerator({ store }) {
 		}
 	}, [
 		autoPregen,
-		effectiveArmedRoundId,
 		pregen.forRoundId,
 		pregen.status,
 		state.phase,
