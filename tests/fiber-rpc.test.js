@@ -19,7 +19,7 @@ test("decimalQuantityHex encodes positive shannon amounts exactly", () => {
 
 test("fiberCreateInvoice posts validated hex RPC params", async () => {
 	const requests = [];
-	const server = http.createServer((_req, res) => {
+	const server = http.createServer((req, res) => {
 		let body = "";
 		req.on("data", (chunk) => {
 			body += chunk;
