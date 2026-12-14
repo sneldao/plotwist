@@ -179,11 +179,11 @@ AI-assisted development was used for research, implementation and documentation.
 
 ## Final demo video
 
-Final delivery file: `media/plotwist-fiber-demo.mp4`
+Judge-facing delivery: https://youtu.be/Pn4e9qA_zUc (unlisted YouTube). The local production render was `media/plotwist-fiber-demo.mp4`; that binary is intentionally machine-local and not committed to the branch.
 
 - duration: 83 seconds;
 - format: 1920×1080 MP4 with stereo AAC audio;
-- source project: `media-src/fiber-film/`;
+- source project: `media-src/fiber-film/`; binary media assets are machine-local/ignored rather than committed;
 - narration: generated voiceover, locally normalized;
 - music/SFX: sparse rhythmic bed, room tone, receipt paper, verification stamp, restrained applause and transition whooshes;
 - visual evidence: independent buyer/host capture videos from room `BAED1C38`, plus buyer receipt and projector-count artifacts;
@@ -219,4 +219,4 @@ Do not show `fnn-password`, node keys, `.env` values or any service-role key in 
 - Replace team placeholders.
 - Keep the honest no-paid-user-study limitation rather than fabricating traction.
 - State explicitly that the automated payer is a second FNN node and that embedded wallet UX is roadmap work.
-- Upload `media/plotwist-fiber-demo.mp4` as the demo video.
+- Use the unlisted YouTube demo video: https://youtu.be/Pn4e9qA_zUc

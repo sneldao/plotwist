@@ -3,3 +3,15 @@
 renders/
 node_modules/
 .DS_Store
+
+# Binary film assets are machine-local; distribute/render externally rather
+# than committing large media to the git history.
+assets/audio/
+assets/brand/
+assets/images/
+assets/voice/
+assets/capture/*.jpg
+assets/capture/*.jpeg
+assets/capture/*.png
+assets/capture/*.mp4
+assets/capture/*.mov

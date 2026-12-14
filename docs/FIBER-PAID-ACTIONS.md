@@ -46,8 +46,8 @@ Payment hash for the repeatable-runner proof on 2026-12-14:
 
 Completed after capture:
 
-- the final 83-second narrated demo film is `media/plotwist-fiber-demo.mp4`, using the real captured room `BAED1C38` payment `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`;
-- the editable HyperFrames source is `media-src/fiber-film/`.
+- the final 83-second narrated demo film is published unlisted at https://youtu.be/Pn4e9qA_zUc, using the real captured room `BAED1C38` payment `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`;
+- the editable HyperFrames source is `media-src/fiber-film/`; large binary media assets and the final render are intentionally machine-local/ignored rather than committed.
 
 Still outstanding:
 

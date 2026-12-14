@@ -11,3 +11,6 @@ supabase/.branches/
 *.pem
 *.key
 *.log
+
+# Hackathon demo renders are distributed externally, not committed.
+/media/plotwist-fiber-demo.mp4

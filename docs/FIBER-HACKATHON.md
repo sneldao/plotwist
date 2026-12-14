@@ -38,7 +38,7 @@ Submission-grade technical blockers cleared:
 
 Completed after the first deployment update:
 
-7. A polished 83-second narrated demo film was produced at `media/plotwist-fiber-demo.mp4` from the real room `BAED1C38` capture, with payment hash `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`, proof artifacts, architecture boundary, limitations, roadmap and end card. Its editable source is `media-src/fiber-film/`.
+7. A polished 83-second narrated demo film was produced from the real room `BAED1C38` capture, with payment hash `0xe38ed056153efed31704cebb3307bf3f9352568198717640679fdf914f8eff0d`, proof artifacts, architecture boundary, limitations, roadmap and end card. It is published unlisted at https://youtu.be/Pn4e9qA_zUc. Its editable source is `media-src/fiber-film/`; large binary assets and the final render are machine-local/ignored rather than committed.
 
 Still blocking a complete submission:
 
