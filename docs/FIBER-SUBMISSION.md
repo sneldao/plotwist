@@ -164,8 +164,8 @@ Longer term:
 
 ### Team
 
-`[TEAM NAME]`  
-`[TEAM MEMBERS, ROLES AND CONTACTS]`
+sneldao  
+Single-person team. Product design, implementation, Fiber integration, documentation and demo production by the same builder. Use the owner’s real Telegram/email contact in CKBoost; those personal contact details are intentionally not committed here.
 
 ### Prior-work and eligibility disclosure
 
