@@ -1,6 +1,6 @@
 # Fiber hackathon submission draft
 
-**Status:** internal draft — eligibility confirmed; final demo video complete; team details still required  
+**Status:** submission-ready — eligibility confirmed; final demo video published; team details filled (sneldao, solo); CKBoost upload is the only remaining manual step  
 **Deadline:** 2026-12-18 23:59 UTC  
 **Working product name:** Plotwist Live — Fiber-paid audience actions
 
@@ -216,7 +216,8 @@ Do not show `fnn-password`, node keys, `.env` values or any service-role key in 
 
 ## Before submission
 
-- Replace team placeholders.
-- Keep the honest no-paid-user-study limitation rather than fabricating traction.
-- State explicitly that the automated payer is a second FNN node and that embedded wallet UX is roadmap work.
-- Use the unlisted YouTube demo video: https://youtu.be/Pn4e9qA_zUc
+- [x] Team placeholders replaced (sneldao, single-person team).
+- [x] Honest no-paid-user-study limitation kept rather than fabricated traction.
+- [x] Automated payer disclosed as a second FNN node; embedded wallet UX marked as roadmap.
+- [x] Unlisted YouTube demo video live: https://youtu.be/Pn4e9qA_zUc (verified 2026-12-17).
+- [ ] Paste the CKBoost answers from `docs/FIBER-CKBOOST-ANSWERS.md` and upload before **2026-12-18 23:59 UTC**.
