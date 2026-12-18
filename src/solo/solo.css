@@ -2267,10 +2267,15 @@
 	letter-spacing: 0.2em;
 }
 
-.solo-shell[data-scene="perform"] .solo-cards .solo-card {
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard {
 	flex: 1 1 0;
 	max-width: 300px;
 	margin: 0 -8px;
+	position: relative;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card {
+	width: 100%;
 	border: 2px solid rgba(23, 19, 14, 0.85);
 	clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
@@ -2279,25 +2284,38 @@
 		box-shadow 0.16s ease;
 }
 
-.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(2) {
-	transform: rotate(-3.4deg) translateY(7px);
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(2) {
 	z-index: 1;
 }
 
-.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(3) {
-	transform: rotate(0.6deg) translateY(-4px);
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(2) .solo-card {
+	transform: rotate(-3.4deg) translateY(7px);
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(3) {
 	z-index: 2;
 }
 
-.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(4) {
-	transform: rotate(3.6deg) translateY(7px);
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(3) .solo-card {
+	transform: rotate(0.6deg) translateY(-4px);
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(4) {
 	z-index: 1;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:nth-child(4) .solo-card {
+	transform: rotate(3.6deg) translateY(7px);
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:has(.solo-card:hover:not(:disabled)),
+.solo-shell[data-scene="perform"] .solo-cards .solo-fancard:has(.solo-card:focus-visible:not(:disabled)) {
+	z-index: 5;
 }
 
 .solo-shell[data-scene="perform"] .solo-cards .solo-card:hover:not(:disabled),
 .solo-shell[data-scene="perform"] .solo-cards .solo-card:focus-visible:not(:disabled) {
 	transform: rotate(0deg) translateY(-14px) scale(1.04);
-	z-index: 5;
 	box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
 }
 
