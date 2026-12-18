@@ -23,7 +23,14 @@ export function createVoiceOrbit(canvas, getState) {
 	let head = 0;
 	let raf = 0;
 	let lastTime = 0;
+	// springs interpolate velocities, not positions: the conviction arc
+	// overshoots and settles like a needle with mass instead of sliding
+	// linearly toward its value. Semi-implicit Euler integration, slightly
+	// underdamped so tier jumps visibly ring before resting.
 	let convSmooth = 0;
+	let convVel = 0;
+	const CONV_STIFFNESS = 90;
+	const CONV_DAMPING = 2 * Math.sqrt(CONV_STIFFNESS) * 0.55;
 
 	function resize() {
 		const rect = canvas.getBoundingClientRect();
@@ -46,9 +53,14 @@ export function createVoiceOrbit(canvas, getState) {
 		const state = getState() || {};
 		const target = state.live ? state.level || 0 : 0;
 		const current = samples[(head + capacity - 1) % capacity] || 0;
-		samples[head] = current + (target - current) * Math.min(1, dt * 14);
+		// fast attack so projection hits the bloom immediately, spring-like
+		// release so silence deflates it with weight rather than draining flat
+		const rate = target > current ? 16 : 5;
+		samples[head] = current + (target - current) * Math.min(1, dt * rate);
 		head = (head + 1) % capacity;
-		convSmooth += ((state.conviction || 0) - convSmooth) * Math.min(1, dt * 8);
+		const convAcc = ((state.conviction || 0) - convSmooth) * CONV_STIFFNESS - convVel * CONV_DAMPING;
+		convVel += convAcc * dt;
+		convSmooth += convVel * dt;
 
 		const w = canvas.width;
 		const h = canvas.height;

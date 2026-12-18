@@ -4,6 +4,7 @@ import { createSoloGame } from "./machine.js";
 // NOTE: showrunner generation (generate.js → Supabase client, generated-lot.js
 // → OpenUI parser) is imported dynamically inside generateNextLot so the
 // curated solo path stays light and works fully offline.
+import { animate } from "motion";
 import { decodeText, writeLive } from "./fx-decode.js";
 import { createTransmission } from "./fx-transmission.js";
 import { createVoiceBands } from "./fx-voice.js";
@@ -732,6 +733,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	// --- rendering ---
 	let lotSignature = "";
 	let cardsSignature = "";
+	let cardsGroupKey = "";
 	let verdictSignature = "";
 	let chartUnmount = null;
 	let lastSnapshot = game.snapshot();
@@ -747,6 +749,28 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		detail: "✦",
 		walkaway: "↩",
 	};
+
+	const reducedMotion = () =>
+		globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+
+	let slamAnim = null;
+	// the orbital slam as a real spring: mass arrives from above-right along
+	// its arc, overshoots the socket and rings into place. damping ratio ~0.5.
+	function slamBuyerPlate() {
+		slamAnim?.stop();
+		if (reducedMotion()) return;
+		slamAnim = animate(
+			refs.buyerCard,
+			{ x: [120, 0], y: [-130, 0], rotate: [24, 1.6], scale: [0.62, 1], opacity: [0, 1] },
+			{
+				type: "spring",
+				stiffness: 160,
+				damping: 14,
+				mass: 1.05,
+				opacity: { duration: 0.1, ease: "easeOut" },
+			},
+		);
+	}
 
 	function cardButton(card, index, chosen, onPick) {
 		const button = document.createElement("button");
@@ -774,10 +798,11 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 				: snap.revealed && snap.phase === "pivot"
 					? { cards: snap.pivotCards, chosen: snap.choices.pivot, pick: (id) => game.choosePivot(id), label: "PIVOT — ANSWER THE NEED" }
 					: null;
-		const signature = group
-			? `${group.label}|${group.cards.map((c) => c.id).join(",")}|${group.chosen}`
-			: snap.phase;
+		const groupKey = group ? `${group.label}|${group.cards.map((c) => c.id).join(",")}` : snap.phase;
+		const signature = `${groupKey}|${group?.chosen ?? ""}`;
 		if (signature === cardsSignature) return;
+		const entering = groupKey !== cardsGroupKey;
+		cardsGroupKey = groupKey;
 		cardsSignature = signature;
 		refs.cards.textContent = "";
 		if (!group) return;
@@ -786,7 +811,29 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		heading.textContent = group.label;
 		refs.cards.append(heading);
 		group.cards.forEach((card, index) => {
-			refs.cards.append(cardButton(card, index, group.chosen, () => group.pick(card.id)));
+			const wrap = document.createElement("div");
+			wrap.className = "solo-fancard";
+			wrap.append(cardButton(card, index, group.chosen, () => group.pick(card.id)));
+			refs.cards.append(wrap);
+			if (entering && !reducedMotion()) {
+				// staggered spring arrivals: the hand deals itself onto the table
+				wrap.style.opacity = "0";
+				wrap.style.transform = "translateY(96px)";
+				animate(
+					wrap,
+					{ y: [96, 0], opacity: [0, 1] },
+					{
+						type: "spring",
+						stiffness: 240,
+						damping: 21,
+						delay: 0.05 + index * 0.06,
+						opacity: { duration: 0.14, ease: "easeOut" },
+					},
+				);
+			} else if (!entering && group.chosen === card.id && !reducedMotion()) {
+				// the pick flicks upward and settles with a bounce
+				animate(wrap, { y: [-20, 0] }, { type: "spring", stiffness: 380, damping: 13 });
+			}
 		});
 	}
 
@@ -1066,9 +1113,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		// Moment feedback: reveal slam, card ticks, tier-up blips, verdict sting.
 		if (prev && !prev.revealed && snap.revealed) {
 			sfx.reveal();
-			refs.buyerCard.classList.remove("solo-buyer--slam");
-			void refs.buyerCard.offsetWidth;
-			refs.buyerCard.classList.add("solo-buyer--slam");
+			slamBuyerPlate();
 		}
 		if (
 			prev &&
@@ -1118,6 +1163,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 
 	root.append(panel);
 	return () => {
+		slamAnim?.stop();
 		clearInterval(driver);
 		highway.dispose();
 		orbit.dispose();
