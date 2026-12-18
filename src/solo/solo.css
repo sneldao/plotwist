@@ -287,6 +287,10 @@
 	border-bottom: 3px dashed rgba(255, 248, 232, 0.4);
 }
 
+.solo-hero[hidden] {
+	display: none;
+}
+
 .solo-shell .solo-hero__cta {
 	background: #f6c95e;
 	color: #1d1812;
