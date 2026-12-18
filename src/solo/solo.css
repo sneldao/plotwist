@@ -2025,3 +2025,390 @@
 .solo-shell[data-scene="perform"] .solo-stage__title h2 {
 	overflow-wrap: anywhere;
 }
+
+/* ================================================================
+   RADIAL PERFORM — the clock is the sun, everything orbits
+   ================================================================
+   The rectangular stage dies here. The countdown instrument sits at the
+   center of a borderless full-bleed canvas; voice blooms around it,
+   conviction arcs toward the threshold notch, the buyer floats as an
+   orbital slab, and the product exists as a massive watermark behind it
+   all. Layered depth instead of tiled panels. */
+
+/* ---------- the watermark: the product IS the stage ---------- */
+
+.solo-watermark {
+	display: none;
+}
+
+.solo-orbitwrap {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-watermark {
+	display: flex;
+	position: absolute;
+	inset: 0;
+	align-items: center;
+	justify-content: center;
+	z-index: 1;
+	pointer-events: none;
+	font-family: "Archivo Black", "Arial Black", sans-serif;
+	font-size: clamp(60px, 10.5vw, 150px);
+	line-height: 0.92;
+	text-transform: uppercase;
+	text-align: center;
+	letter-spacing: -0.02em;
+	color: var(--pal, #e0641f);
+	opacity: 0.15;
+	overflow-wrap: anywhere;
+	padding: 0 3vw;
+	transform: skewY(calc(var(--bass, 0) * -1.2deg)) scaleY(calc(1 + var(--bass, 0) * 0.02));
+	transition: transform 120ms linear;
+}
+
+/* ---------- the orbit instrument, dead center ---------- */
+
+.solo-shell[data-scene="perform"] .solo-orbitwrap {
+	display: block;
+	position: absolute;
+	left: 50%;
+	top: 46%;
+	transform: translate(-50%, -50%);
+	width: min(58vh, 72vw);
+	aspect-ratio: 1;
+	z-index: 5;
+	pointer-events: none;
+}
+
+.solo-orbit {
+	display: block;
+	width: 100%;
+	height: 100%;
+	color: var(--pal, #e0641f);
+	--pal-hi: #f6c95e;
+}
+
+.solo-orbitclock {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	text-align: center;
+	pointer-events: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-orbitclock strong {
+	display: block;
+	font-family: "Archivo Black", "Arial Black", sans-serif;
+	font-size: clamp(48px, 8vmin, 96px);
+	line-height: 1;
+	color: var(--paper-hi, #fff8e8);
+	text-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+	font-variant-numeric: tabular-nums;
+}
+
+.solo-shell[data-scene="perform"] .solo-orbitclock span {
+	display: block;
+	margin-top: 2px;
+	font-family: "Courier New", Courier, monospace;
+	font-size: clamp(8px, 1.4vmin, 12px);
+	font-weight: 700;
+	letter-spacing: 0.22em;
+	color: rgba(246, 234, 208, 0.6);
+}
+
+/* ---------- the stage becomes a borderless canvas ---------- */
+
+.solo-shell[data-scene="perform"] .solo-stage {
+	border: none;
+	background: none;
+	display: block;
+	overflow: visible;
+}
+
+/* comprehension chrome steps back: the topline, the hero block, the
+   chyron — all pre-pitch material. The watermark carries the product. */
+.solo-shell[data-scene="perform"].solo-shell .solo-stage__topline,
+.solo-shell[data-scene="perform"].solo-shell .solo-stage__main {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* ---------- the buyer as an orbital slab ---------- */
+
+.solo-shell[data-scene="perform"] .solo-buyer {
+	position: absolute;
+	right: max(2.5vw, 14px);
+	top: 9%;
+	width: min(300px, 30vw);
+	z-index: 10;
+	border: none;
+	background:
+		linear-gradient(135deg, rgba(20, 15, 10, 0.92), rgba(10, 8, 6, 0.86));
+	clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+	transform: rotate(1.6deg);
+	padding: 14px 16px 12px;
+	backdrop-filter: blur(6px);
+}
+
+.solo-shell[data-scene="perform"] .solo-buyer::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	background: var(--pal, #e0641f);
+}
+
+/* the meter bar is redundant — conviction lives on the orbit arc now.
+   The number stays as a small companion readout. */
+.solo-shell[data-scene="perform"] .solo-conv__track {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-conv {
+	margin: 4px 0 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-conv__num {
+	font-size: 20px;
+}
+
+/* ---------- never-claim as a floating red tag ---------- */
+
+.solo-shell[data-scene="perform"].solo-shell .solo-never-tag {
+	position: absolute;
+	left: max(2.5vw, 14px);
+	bottom: 18%;
+	z-index: 10;
+	margin: 0;
+	border: none;
+	background: rgba(60, 8, 4, 0.78);
+	clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+	padding: 8px 18px 8px 12px;
+	transform: rotate(-1.2deg);
+	max-width: min(340px, 34vw);
+	white-space: normal;
+	font-size: 12px;
+	backdrop-filter: blur(4px);
+}
+
+/* ---------- the highway band becomes a minimal floating control ---------- */
+
+.solo-shell[data-scene="perform"] .solo-highwayband {
+	position: absolute;
+	left: 50%;
+	bottom: 2.5%;
+	transform: translateX(-50%);
+	z-index: 24;
+	width: auto;
+	margin: 0;
+	border: none;
+	background: none;
+	pointer-events: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-highwayband .solo-highway {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-highwayband__meta {
+	border-top: none;
+	padding: 4px 10px;
+	gap: 10px;
+	background: rgba(10, 8, 6, 0.7);
+	clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+	pointer-events: auto;
+	backdrop-filter: blur(5px);
+}
+
+/* ---------- the card fan: a hand, not a grid ---------- */
+
+.solo-shell[data-scene="perform"] .solo-tray {
+	left: 50%;
+	right: auto;
+	bottom: 7%;
+	transform: translateX(-50%) translateY(103%);
+	width: min(880px, 92vw);
+	padding: 0;
+	background: none;
+	transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.08);
+}
+
+.solo-shell[data-scene="perform"] .solo-tray--live {
+	transform: translateX(-50%) translateY(0);
+}
+
+.solo-shell[data-scene="perform"] .solo-cards {
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	gap: 0;
+	max-width: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards__heading {
+	position: absolute;
+	top: -34px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	margin: 0;
+	padding: 5px 16px;
+	background: rgba(10, 8, 6, 0.8);
+	clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+	font-size: 10px;
+	letter-spacing: 0.2em;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card {
+	flex: 1 1 0;
+	max-width: 300px;
+	margin: 0 -8px;
+	border: 2px solid rgba(23, 19, 14, 0.85);
+	clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+	transition:
+		transform 0.16s cubic-bezier(0.3, 1.4, 0.5, 1),
+		box-shadow 0.16s ease;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(2) {
+	transform: rotate(-3.4deg) translateY(7px);
+	z-index: 1;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(3) {
+	transform: rotate(0.6deg) translateY(-4px);
+	z-index: 2;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card:nth-child(4) {
+	transform: rotate(3.6deg) translateY(7px);
+	z-index: 1;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards .solo-card:hover:not(:disabled),
+.solo-shell[data-scene="perform"] .solo-cards .solo-card:focus-visible:not(:disabled) {
+	transform: rotate(0deg) translateY(-14px) scale(1.04);
+	z-index: 5;
+	box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- orbital reveal: the buyer slams in along an arc ---------- */
+
+.solo-shell[data-scene="perform"] .solo-buyer--slam {
+	animation: solo-orbit-slam 0.62s cubic-bezier(0.22, 1.1, 0.32, 1) both;
+}
+
+@keyframes solo-orbit-slam {
+	0% {
+		transform: rotate(24deg) translate(110px, -130px) scale(0.6);
+		opacity: 0;
+	}
+	55% {
+		transform: rotate(-2.5deg) translate(-6px, 4px) scale(1.06);
+		opacity: 1;
+	}
+	78% {
+		transform: rotate(2.4deg) translate(2px, -1px) scale(0.99);
+	}
+	100% {
+		transform: rotate(1.6deg) translate(0, 0) scale(1);
+		opacity: 1;
+	}
+}
+
+/* lights-down in the radial world: the watermark and chrome dim, the
+   orbit and the closer fan carry the moment */
+.solo-shell[data-scene="perform"].solo-shell--closing .solo-watermark {
+	opacity: 0.05;
+	transition: opacity 0.7s ease;
+}
+
+.solo-shell[data-scene="perform"].solo-shell .solo-watermark {
+	transition: opacity 0.7s ease, transform 120ms linear;
+}
+
+/* ---------- narrower radial: portrait and small landscape ---------- */
+
+@media (max-width: 640px) {
+	.solo-shell[data-scene="perform"] .solo-orbitwrap {
+		width: min(52vh, 88vw);
+		top: 42%;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer {
+		width: min(240px, 58vw);
+		top: 6%;
+		padding: 10px 12px 8px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-never-tag {
+		bottom: 24%;
+		font-size: 11px;
+		max-width: 62vw;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-tray {
+		bottom: 9%;
+		width: min(560px, 94vw);
+	}
+
+	.solo-shell[data-scene="perform"] .solo-cards .solo-card {
+		margin: 0 -4px;
+	}
+}
+
+/* ================================================================
+   SHAPE LANGUAGE — the rectangle grid dies everywhere
+   ================================================================
+   Comprehension scenes keep their readability but lose the 90s shareware
+   chrome: harsh stroked rectangles become angled slabs with clipped
+   corners, one consistent cut angle as the system signature. */
+
+.solo-shell[data-scene="deal"] .solo-stage {
+	border: none;
+	clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px));
+	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+.solo-shell[data-scene].solo-shell .solo-chip {
+	border: none;
+	border-left: 3px solid var(--pal, #e0641f);
+	clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.solo-shell .solo-start {
+	clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+	border: none;
+}
+
+.solo-shell[data-scene].solo-shell .solo-hero__cta {
+	clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+	border: none;
+}
+
+.solo-shell[data-scene].solo-shell .solo-verdict {
+	clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+
+.solo-shell[data-scene].solo-shell .solo-buyer {
+	border: none;
+	border-left: 3px solid var(--pal, #e0641f);
+}
+
+.solo-shell[data-scene="perform"].solo-shell .solo-buyer {
+	border-left: none;
+}
+
+/* the plate clipped bottom-left corner crowds the conviction row */
+.solo-shell[data-scene="perform"] .solo-conv__row {
+	padding-left: 10px;
+}

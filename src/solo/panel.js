@@ -9,6 +9,7 @@ import { createTransmission } from "./fx-transmission.js";
 import { createVoiceBands } from "./fx-voice.js";
 import { createTelemetryBridge, TELEMETRY_EVENT } from "./telemetry.js";
 import { createVoiceHighway } from "./voice-highway.js";
+import { createVoiceOrbit } from "./voice-orbit.js";
 import "./solo.css";
 
 const BEST_KEY = "plotwist-solo-best";
@@ -79,6 +80,14 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			</ol>
 
 			<section class="solo-stage" data-stage data-palette="ember">
+				<div class="solo-watermark" data-watermark aria-hidden="true"></div>
+				<div class="solo-orbitwrap" data-orbitwrap>
+					<canvas class="solo-orbit" data-orbit></canvas>
+					<div class="solo-orbitclock">
+						<strong data-orbit-clock>30</strong>
+						<span data-orbit-clock-label>SECONDS</span>
+					</div>
+				</div>
 				<div class="solo-stage__topline">
 					<span class="solo-stage__network">SHOPPING NETWORK</span>
 					<span class="solo-stage__live" data-live hidden>● LIVE</span>
@@ -221,6 +230,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		runline: panel.querySelector("[data-runline]"),
 		clock: panel.querySelector("[data-clock]"),
 		clockLabel: panel.querySelector("[data-clock-label]"),
+		orbit: panel.querySelector("[data-orbit]"),
+		orbitClock: panel.querySelector("[data-orbit-clock]"),
+		orbitClockLabel: panel.querySelector("[data-orbit-clock-label]"),
+		watermark: panel.querySelector("[data-watermark]"),
 		stage: panel.querySelector("[data-stage]"),
 		live: panel.querySelector("[data-live]"),
 		ring: panel.querySelector("[data-ring]"),
@@ -674,6 +687,30 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	}
 	embodyRaf = requestAnimationFrame(embody);
 
+	// --- voice orbit: the radial instrument at the center of the perform
+	// scene. One canvas carries clock, conviction arc and voice bloom. ---
+	const orbit = createVoiceOrbit(refs.orbit, () => {
+		const snap = lastSnapshot;
+		const live = snap && (snap.phase === "opening" || snap.phase === "pivot");
+		const level = analyser
+			? Math.min(1, readMicLevel() * 5)
+			: holdActive
+				? 0.42 + 0.13 * Math.sin(performance.now() / 1000 * 7.3) * Math.sin(performance.now() / 1000 * 2.9) + 0.06 * Math.sin(performance.now() / 1000 * 13.7)
+				: 0;
+		return {
+			level,
+			live,
+			danger: live && snap.energy.deadStreakMs > 2000,
+			bass: bandState.bass,
+			treble: bandState.treble,
+			secondsLeft: snap?.secondsLeft ?? 30,
+			fraction: snap && snap.phase !== "ready" ? snap.secondsLeft / 30 : 1,
+			conviction: snap?.conviction ?? 0,
+			threshold: snap?.buyer?.threshold ?? 100,
+			revealed: snap?.revealed ?? false,
+		};
+	});
+
 	// --- voice highway: the performer feedback centrepiece ---
 	const highway = createVoiceHighway(refs.highwayCanvas, () => {
 		const snap = lastSnapshot;
@@ -876,6 +913,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${daily ? ` · DAILY ${dailyKey} (UTC)` : ""}${practice ? " · Practice" : ""}`;
 		setText(refs.clock, String(snap.secondsLeft));
 		setText(refs.clockLabel, snap.phase === "ready" ? "SECONDS" : (snap.lot.countdownLabel || "SECONDS LEFT"));
+		setText(refs.orbitClock, String(snap.secondsLeft));
+		setText(refs.orbitClockLabel, snap.phase === "ready" ? "SECONDS" : (snap.lot.countdownLabel || "SECONDS LEFT"));
 		const RING_LENGTH = 326.73;
 		const ringFraction = snap.phase === "ready" ? 1 : Math.max(0, Math.min(1, snap.secondsLeft / 30));
 		refs.ring.style.strokeDasharray = `${ringFraction * RING_LENGTH} ${RING_LENGTH}`;
@@ -933,6 +972,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			decodeText(refs.forbidden, snap.lot.forbiddenClaim, { duration: 900 });
 			decodeText(refs.recovery, snap.lot.recoveryLine, { duration: 1000 });
 			decodeText(refs.neverClaim, snap.lot.forbiddenClaim, { duration: 700 });
+			refs.watermark.textContent = snap.lot.product;
 			refs.source.textContent = snap.lot.source === "generated" ? "GENERATED LOT · LIVE AI SHOWSCRIPT" : "CURATED LOT";
 			refs.source.dataset.source = snap.lot.source;
 			refs.voiceLabel.textContent = snap.lot.voiceLabel ? `${snap.lot.voiceLabel} ENERGY` : "VOICE ENERGY";
@@ -1080,6 +1120,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	return () => {
 		clearInterval(driver);
 		highway.dispose();
+		orbit.dispose();
 		transmission.dispose();
 		cancelAnimationFrame(embodyRaf);
 		chartUnmount?.();
