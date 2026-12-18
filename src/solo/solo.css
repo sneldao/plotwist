@@ -622,9 +622,9 @@
 }
 
 .solo-steps li.is-done {
-	background: rgba(74, 109, 224, 0.3);
-	border-color: #4a6de0;
-	color: #b9c9ff;
+	background: color-mix(in srgb, var(--pal, #e0641f) 26%, transparent);
+	border-color: var(--pal, #e0641f);
+	color: var(--pal-hi, #f6c95e);
 }
 
 .solo-steps li.is-current {
@@ -1677,4 +1677,203 @@
 .solo-shell[data-scene="perform"].solo-shell--closing .solo-never-tag {
 	opacity: 0.28;
 	transition: opacity 0.6s ease;
+}
+
+/* ================================================================
+   TRANSMISSION LAYER — the broadcast medium itself
+   ================================================================ */
+
+.solo-transmission {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
+	image-rendering: pixelated;
+}
+
+/* content floats above the transmission */
+.solo-shell :where(.solo-mast, .solo-steps, .solo-stage, .solo-never-tag, .solo-highwayband, .solo-dealzone, .solo-verdict, .solo-foot) {
+	position: relative;
+	z-index: 2;
+}
+
+/* the shell's own flat backgrounds dissolve so the transmission carries
+   the atmosphere; panels keep their local surfaces for legibility */
+.solo-shell {
+	background: transparent;
+}
+
+.solo-shell[data-scene="perform"] {
+	background: transparent;
+}
+
+/* ---------- the air: scanlines, grain, vignette ----------
+   One overlay above everything, quiet enough to read through but dense
+   enough that the whole interface reads as a transmitted picture. Grain
+   surges with the performer's voice — projection physically thickens the
+   signal. */
+
+.solo-air {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	pointer-events: none;
+	background:
+		repeating-linear-gradient(
+			to bottom,
+			rgba(0, 0, 0, 0) 0px,
+			rgba(0, 0, 0, 0) 2px,
+			rgba(0, 0, 0, 0.16) 3px,
+			rgba(0, 0, 0, 0) 4px
+		);
+	opacity: 0.5;
+	mix-blend-mode: multiply;
+}
+
+.solo-air::before {
+	content: "";
+	position: absolute;
+	inset: -60px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+	opacity: calc(0.05 + var(--voice, 0) * 0.11);
+	animation: solo-grain-shift 0.9s steps(4) infinite;
+}
+
+.solo-air::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse 108% 88% at 50% 46%, transparent 58%, rgba(4, 3, 2, 0.55) 100%);
+}
+
+@keyframes solo-grain-shift {
+	0% { transform: translate(0, 0); }
+	25% { transform: translate(-18px, 11px); }
+	50% { transform: translate(13px, -16px); }
+	75% { transform: translate(-9px, -7px); }
+	100% { transform: translate(0, 0); }
+}
+
+/* ---------- the signal cut: scenes switch like a broadcast ---------- */
+
+.solo-cut {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	pointer-events: none;
+	opacity: 0;
+}
+
+.solo-cut--active {
+	animation: solo-cut-flash 0.34s steps(1, end) both;
+}
+
+@keyframes solo-cut-flash {
+	0% {
+		opacity: 1;
+		background:
+			linear-gradient(rgba(246, 234, 208, 0.9), rgba(246, 234, 208, 0.9)),
+			repeating-linear-gradient(to bottom, transparent 0 1px, rgba(0, 0, 0, 0.6) 1px 2px);
+		background-blend-mode: multiply;
+	}
+	18% {
+		opacity: 1;
+		background: #0d0b09;
+	}
+	42% {
+		opacity: 1;
+		background:
+			linear-gradient(transparent 38%, rgba(246, 234, 208, 0.75) 46%, rgba(246, 234, 208, 0.75) 54%, transparent 62%),
+			#0d0b09;
+	}
+	70% {
+		opacity: 0.6;
+		background: transparent;
+	}
+	100% {
+		opacity: 0;
+		background: transparent;
+	}
+}
+
+/* vertical-lock shudder: the incoming scene catches its signal */
+.solo-shell--locking :where(.solo-stage, .solo-dealzone, .solo-verdict, .solo-mast) {
+	animation: solo-lock-shudder 0.34s cubic-bezier(0.3, 0.9, 0.4, 1) both;
+}
+
+@keyframes solo-lock-shudder {
+	0% { transform: translateY(-9px) scaleY(1.015); filter: brightness(1.6); }
+	30% { transform: translateY(6px) scaleY(0.99); filter: brightness(0.8); }
+	58% { transform: translateY(-3px) scaleY(1.005); filter: brightness(1.15); }
+	82% { transform: translateY(1px); filter: brightness(0.97); }
+	100% { transform: translateY(0) scaleY(1); filter: brightness(1); }
+}
+
+/* ================================================================
+   EMBODIMENT LAYER — the voice strains the broadcast
+   ================================================================
+   --bass / --voice / --treble are written per-frame from the band
+   analyser. At silence they are all zero and every rule below is inert. */
+
+/* chromatic strain on the biggest display type: the harder the
+   projection, the more the signal fringes. Zero at rest. */
+.solo-shell :where(.solo-stage__title h2, .solo-buyer strong[data-buyer-name], .solo-conv__num) {
+	text-shadow:
+		calc(var(--bass, 0) * 2.6px) 0 rgba(255, 45, 60, calc(var(--bass, 0) * 0.55)),
+		calc(var(--bass, 0) * -2.6px) 0 rgba(60, 200, 255, calc(var(--bass, 0) * 0.55));
+}
+
+/* the stage breathes with bass — sub-perceptual scale, physical not cute */
+.solo-shell :where(.solo-stage) {
+	transform: scale(calc(1 + var(--bass, 0) * 0.005));
+	transform-origin: 50% 62%;
+}
+
+/* the LIVE bug crackles with treble */
+.solo-shell .solo-stage__live {
+	text-shadow: 0 0 calc(4px + var(--treble, 0) * 9px) rgba(255, 60, 40, calc(0.5 + var(--treble, 0) * 0.5));
+}
+
+/* buyer plate compression: when you project hard the plate tightens —
+   the buyer literally leans in */
+.solo-shell[data-scene="perform"] .solo-buyer {
+	box-shadow:
+		0 0 calc(var(--voice, 0) * 26px) rgba(246, 234, 208, calc(var(--voice, 0) * 0.13)),
+		0 18px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- reduced motion: the broadcast goes still, not silent ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.solo-air::before {
+		animation: none;
+	}
+
+	.solo-shell--locking :where(.solo-stage, .solo-dealzone, .solo-verdict, .solo-mast) {
+		animation: none;
+	}
+
+	.solo-cut--active {
+		animation-duration: 0.12s;
+	}
+
+	.solo-shell :where(.solo-stage) {
+		transform: none;
+	}
+}
+
+/* ---------- perform-scene declutter: objection is comprehension material ----------
+   During the pitch the player cannot read paragraphs; the objection quote
+   belongs to the deal scene. Hiding it in perform also cures the
+   conviction-row crowding. */
+
+.solo-shell[data-scene="perform"] .solo-buyer__objection {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-reaction {
+	max-width: 62%;
+	line-height: 1.25;
 }
