@@ -220,7 +220,7 @@ export function createSoloGame({
 			buyer: revealed ? { ...lot.buyer } : null,
 			openingCards: openingCardsFor(lot),
 			pivotCards: revealed
-				? lot.pivots.map(({ id, label, sub }) => ({ id, label, sub }))
+				? lot.pivots.map(({ id, label, sub, kind }) => ({ id, label, sub, kind }))
 				: [],
 			closerCards: SOLO_CLOSERS.map(({ id, label, sub }) => ({ id, label, sub })),
 			choices: {
