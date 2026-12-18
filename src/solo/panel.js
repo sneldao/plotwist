@@ -5,6 +5,7 @@ import { createSoloGame } from "./machine.js";
 // → OpenUI parser) is imported dynamically inside generateNextLot so the
 // curated solo path stays light and works fully offline.
 import { createTelemetryBridge, TELEMETRY_EVENT } from "./telemetry.js";
+import { createVoiceHighway } from "./voice-highway.js";
 import "./solo.css";
 
 const BEST_KEY = "plotwist-solo-best";
@@ -46,91 +47,21 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	});
 
 	const panel = el(`
-		<main class="solo-shell">
+		<main class="solo-shell" data-scene="deal">
 			<header class="solo-mast">
 				<div class="solo-mast__bug">
 					<span class="solo-eyebrow">PLOTWIST · SOLO</span>
 					<p class="solo-runline" data-runline></p>
 				</div>
-				<div class="solo-mastside">
-					<nav class="solo-nav" aria-label="Modes">
-						<a href="?mode=solo" data-nav-solo>Solo</a>
-						<a href="?mode=solo&daily=1" data-nav-daily>Daily</a>
-						<a href="?mode=sell&rehearse=1">Rehearsal</a>
-						<a href="?mode=sell&host=1">Host a room</a>
-						<a href="?mode=showrunner">AI showrunner</a>
-					</nav>
-					<button type="button" class="solo-sound" data-sound aria-pressed="true">Sound on</button>
-				</div>
+				<nav class="solo-nav" aria-label="Modes">
+					<a href="?mode=solo" data-nav-solo>Solo</a>
+					<a href="?mode=solo&daily=1" data-nav-daily>Daily</a>
+					<a href="?mode=sell&rehearse=1">Rehearsal</a>
+					<a href="?mode=sell&host=1">Host a room</a>
+					<a href="?mode=showrunner">AI showrunner</a>
+				</nav>
+				<button type="button" class="solo-sound" data-sound aria-pressed="true">Sound on</button>
 			</header>
-
-			<section class="solo-stage" data-stage data-palette="ember">
-				<div class="solo-stage__topline">
-					<span class="solo-stage__network">SHOPPING NETWORK</span>
-					<span class="solo-stage__live" data-live hidden>● LIVE</span>
-					<span class="solo-source" data-source>CURATED LOT</span>
-				</div>
-				<div class="solo-stage__main">
-					<div class="solo-stage__hero">
-						<span class="solo-motif" data-motif aria-hidden="true"></span>
-						<div class="solo-stage__title">
-							<h2 data-product></h2>
-							<p class="solo-flaw" data-flaw></p>
-						</div>
-						<div class="solo-ring" data-ringwrap>
-							<svg class="solo-ring__svg" viewBox="0 0 120 120" aria-hidden="true">
-								<circle class="solo-ring__bg" cx="60" cy="60" r="52" />
-								<circle class="solo-ring__fg" data-ring cx="60" cy="60" r="52" />
-							</svg>
-							<div class="solo-ring__readout">
-								<strong data-clock>30</strong>
-								<span data-clock-label>SECONDS</span>
-							</div>
-						</div>
-					</div>
-					<p class="solo-chyron" data-promise></p>
-					<div class="solo-conv" aria-label="Buyer conviction">
-						<div class="solo-conv__row">
-							<span class="solo-conv__label">BUYER CONVICTION</span>
-							<strong class="solo-conv__num" data-conviction-text>20</strong>
-							<span class="solo-reaction" data-reaction aria-live="polite"></span>
-						</div>
-						<div class="solo-conv__track">
-							<div class="solo-conv__fill" data-conviction-bar></div>
-							<i class="solo-conv__flag" data-threshold-marker hidden></i>
-							<span class="solo-conv__flaglabel" data-threshold-label hidden></span>
-						</div>
-					</div>
-				</div>
-				<aside class="solo-buyer" data-buyer-card aria-label="Buyer">
-					<span class="solo-buyer__mood" data-buyer-mood aria-hidden="true">🫥</span>
-					<span class="solo-buyer__tag" data-buyer-tag>UNKNOWN BUYER</span>
-					<strong data-buyer-name>Reveals at 10 seconds. Keep selling.</strong>
-					<p class="solo-buyer__need" data-buyer-need>Pitch like anyone could walk in. Because one will.</p>
-					<p class="solo-buyer__objection" data-buyer-objection hidden></p>
-				</aside>
-			</section>
-
-			<section class="solo-brief" aria-label="Seller brief">
-				<div class="solo-brief__head">
-					<span class="solo-brief__tag">YOUR BRIEF</span>
-					<strong data-persona></strong>
-				</div>
-				<div class="solo-brief__chips">
-					<div class="solo-chip solo-chip--flaw">
-						<span class="solo-chip__icon" aria-hidden="true">⚠</span>
-						<div><span class="solo-chip__label">HIDDEN FLAW</span><p data-hidden-flaw></p></div>
-					</div>
-					<div class="solo-chip solo-chip--never">
-						<span class="solo-chip__icon" aria-hidden="true">✕</span>
-						<div><span class="solo-chip__label">NEVER CLAIM</span><p data-forbidden></p></div>
-					</div>
-					<div class="solo-chip solo-chip--out">
-						<span class="solo-chip__icon" aria-hidden="true">↪</span>
-						<div><span class="solo-chip__label">IF CORNERED</span><p data-recovery></p></div>
-					</div>
-				</div>
-			</section>
 
 			<ol class="solo-steps" data-steps aria-label="Pitch progress">
 				<li data-step="deal">Deal</li>
@@ -141,61 +72,132 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 				<li data-step="verdict">Verdict</li>
 			</ol>
 
-			<section class="solo-meters" aria-label="Performance">
-				<div class="solo-meter solo-meter--energy">
-					<div class="solo-meter__row">
-						<span data-voice-label>VOICE ENERGY</span>
-						<strong data-energy-text>—</strong>
-					</div>
-					<div class="solo-vu" data-vu aria-hidden="true">
-						<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-					</div>
-					<p class="solo-energy-hint" data-energy-hint>
-						Speak aloud, or hold the project button (or SPACE). Dead air drains conviction.
-					</p>
-					<div class="solo-energy-actions">
-						<button type="button" class="solo-hold" data-hold disabled>Hold to project</button>
-						<button type="button" class="solo-mic" data-mic>Enable microphone (optional)</button>
-					</div>
-					<details class="solo-advanced">
-						<summary>Mic + telemetry notes</summary>
-						<p class="solo-mic-note" data-mic-note>Mic level only, processed locally. Nothing is recorded or uploaded.</p>
-						<div class="solo-tele-actions">
-							<button type="button" class="solo-tele-replay" data-tele-replay>Start Livewire replay (scripted)</button>
+			<section class="solo-stage" data-stage data-palette="ember">
+				<div class="solo-stage__topline">
+					<span class="solo-stage__network">SHOPPING NETWORK</span>
+					<span class="solo-stage__live" data-live hidden>● LIVE</span>
+					<span class="solo-source" data-source>CURATED LOT</span>
+					<div class="solo-ring" data-ringwrap>
+						<svg class="solo-ring__svg" viewBox="0 0 120 120" aria-hidden="true">
+							<circle class="solo-ring__bg" cx="60" cy="60" r="52" />
+							<circle class="solo-ring__fg" data-ring cx="60" cy="60" r="52" />
+						</svg>
+						<div class="solo-ring__readout">
+							<strong data-clock>30</strong>
+							<span data-clock-label>SECONDS</span>
 						</div>
-						<p class="solo-mic-note" data-tele-note>Livewire bridge: none — mic/hold only.</p>
-					</details>
+					</div>
+				</div>
+				<div class="solo-stage__main">
+					<div class="solo-stage__hero">
+						<span class="solo-motif" data-motif aria-hidden="true"></span>
+						<div class="solo-stage__title">
+							<h2 data-product></h2>
+							<p class="solo-flaw" data-flaw></p>
+						</div>
+					</div>
+					<p class="solo-chyron" data-promise></p>
+				</div>
+				<aside class="solo-buyer" data-buyer-card aria-label="Buyer">
+					<span class="solo-buyer__mood" data-buyer-mood aria-hidden="true">🫥</span>
+					<span class="solo-buyer__tag" data-buyer-tag>UNKNOWN BUYER</span>
+					<strong data-buyer-name>Reveals at 10 seconds. Keep selling.</strong>
+					<p class="solo-buyer__need" data-buyer-need>Pitch like anyone could walk in. Because one will.</p>
+					<p class="solo-buyer__objection" data-buyer-objection hidden></p>
+					<div class="solo-conv" aria-label="Buyer conviction">
+						<div class="solo-conv__row">
+							<strong class="solo-conv__num" data-conviction-text>20</strong>
+							<span class="solo-reaction" data-reaction aria-live="polite"></span>
+						</div>
+						<div class="solo-conv__track">
+							<div class="solo-conv__fill" data-conviction-bar></div>
+							<i class="solo-conv__flag" data-threshold-marker hidden></i>
+							<span class="solo-conv__flaglabel" data-threshold-label hidden></span>
+						</div>
+					</div>
+				</aside>
+				<div class="solo-tray" data-tray>
+					<div class="solo-cards" data-cards role="group" aria-label="Tactic cards"></div>
 				</div>
 			</section>
 
-			<section class="solo-action">
-				<div class="solo-hero" data-hero hidden>
-					<button type="button" class="solo-hero__cta" data-gen-hero>Generate my show</button>
-					<p class="solo-hero__sub">Live AI writes your next lot in seconds — product, secret brief, buyer twist — streaming right here. Or pitch the curated lot already dealt below.</p>
-				</div>
-				<div class="solo-howto" data-howto>
-					<strong>How it works</strong>
-					<span>1 · Sell the lot aloud (or hold to project) and pick an opening tactic.</span>
-					<span>2 · At 10s the buyer reveals — pivot to their need, never the forbidden claim.</span>
-					<span>3 · Close in the final 5s. Beat their threshold before the buzzer.</span>
-				</div>
-				<button type="button" class="solo-start" data-start>Start 30-second pitch</button>
-				<p class="solo-action__hint" data-action-hint></p>
-				<div class="solo-cards" data-cards role="group" aria-label="Tactic cards"></div>
-				<div class="solo-gen" data-gen>
-					<label class="solo-gen__toggle">
-						<input type="checkbox" data-gen-toggle>
-						Generated lots (live AI ShowScript)
-					</label>
-					<button type="button" data-gen-button hidden>Generate lot</button>
-					<button type="button" data-gen-cancel hidden>Cancel generation</button>
-					<p class="solo-gen__status" data-gen-status role="status"></p>
-					<details class="solo-gen__preview" data-gen-preview hidden>
-						<summary>Streaming ShowScript…</summary>
-						<pre data-gen-text></pre>
-					</details>
+			<p class="solo-never-tag" data-never-tag hidden>
+				<span class="solo-never-tag__label">NEVER CLAIM</span>
+				<strong data-never-claim></strong>
+			</p>
+
+			<section class="solo-highwayband" data-highway-wrap aria-label="Voice energy">
+				<canvas class="solo-highway" data-highway></canvas>
+				<div class="solo-highwayband__meta">
+					<span class="solo-highwayband__label" data-voice-label>VOICE ENERGY</span>
+					<strong data-energy-text>—</strong>
+					<span class="solo-energy-hint" data-energy-hint></span>
+					<button type="button" class="solo-hold" data-hold disabled>Hold to project</button>
 				</div>
 			</section>
+
+
+			<div class="solo-dealzone">
+				<section class="solo-brief" aria-label="Seller brief">
+					<div class="solo-brief__head">
+						<span class="solo-brief__tag">YOUR BRIEF</span>
+						<strong data-persona></strong>
+					</div>
+					<div class="solo-brief__chips">
+						<div class="solo-chip solo-chip--flaw">
+							<span class="solo-chip__icon" aria-hidden="true">⚠</span>
+							<div><span class="solo-chip__label">HIDDEN FLAW</span><p data-hidden-flaw></p></div>
+						</div>
+						<div class="solo-chip solo-chip--never">
+							<span class="solo-chip__icon" aria-hidden="true">✕</span>
+							<div><span class="solo-chip__label">NEVER CLAIM</span><p data-forbidden></p></div>
+						</div>
+						<div class="solo-chip solo-chip--out">
+							<span class="solo-chip__icon" aria-hidden="true">↪</span>
+							<div><span class="solo-chip__label">IF CORNERED</span><p data-recovery></p></div>
+						</div>
+					</div>
+				</section>
+
+				<section class="solo-action">
+					<div class="solo-hero" data-hero hidden>
+						<button type="button" class="solo-hero__cta" data-gen-hero>Generate my show</button>
+						<p class="solo-hero__sub">Live AI writes your next lot in seconds — product, secret brief, buyer twist — streaming right here. Or pitch the curated lot already dealt below.</p>
+					</div>
+					<div class="solo-howto" data-howto>
+						<strong>How it works</strong>
+						<span>1 · Sell the lot aloud (or hold to project) and pick an opening tactic.</span>
+						<span>2 · At 10s the buyer reveals — pivot to their need, never the forbidden claim.</span>
+						<span>3 · Close in the final 5s. Beat their threshold before the buzzer.</span>
+					</div>
+					<button type="button" class="solo-start" data-start>Start 30-second pitch</button>
+					<p class="solo-action__hint" data-action-hint></p>
+					<div class="solo-gen" data-gen>
+						<label class="solo-gen__toggle">
+							<input type="checkbox" data-gen-toggle>
+							Generated lots (live AI ShowScript)
+						</label>
+						<button type="button" data-gen-button hidden>Generate lot</button>
+						<button type="button" data-gen-cancel hidden>Cancel generation</button>
+						<p class="solo-gen__status" data-gen-status role="status"></p>
+						<details class="solo-gen__preview" data-gen-preview hidden>
+							<summary>Streaming ShowScript…</summary>
+							<pre data-gen-text></pre>
+						</details>
+					</div>
+					<div class="solo-setup">
+						<button type="button" class="solo-mic" data-mic>Enable microphone (optional)</button>
+						<details class="solo-advanced">
+							<summary>Mic + telemetry notes</summary>
+							<p class="solo-mic-note" data-mic-note>Mic level only, processed locally. Nothing is recorded or uploaded.</p>
+							<div class="solo-tele-actions">
+								<button type="button" class="solo-tele-replay" data-tele-replay>Start Livewire replay (scripted)</button>
+							</div>
+							<p class="solo-mic-note" data-tele-note>Livewire bridge: none — mic/hold only.</p>
+						</details>
+					</div>
+				</section>
+			</div>
 
 			<section class="solo-verdict" data-verdict hidden aria-live="polite"></section>
 
@@ -213,7 +215,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		stage: panel.querySelector("[data-stage]"),
 		live: panel.querySelector("[data-live]"),
 		ring: panel.querySelector("[data-ring]"),
-		vu: panel.querySelector("[data-vu]"),
+		highwayCanvas: panel.querySelector("[data-highway]"),
+		tray: panel.querySelector("[data-tray]"),
+		neverTag: panel.querySelector("[data-never-tag]"),
+		neverClaim: panel.querySelector("[data-never-claim]"),
 		voiceLabel: panel.querySelector("[data-voice-label]"),
 		motif: panel.querySelector("[data-motif]"),
 		product: panel.querySelector("[data-product]"),
@@ -542,8 +547,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		}
 	}
 
-	function readMicVoiced() {
-		if (!analyser) return false;
+	function readMicLevel() {
+		if (!analyser) return 0;
 		const buffer = new Uint8Array(analyser.fftSize);
 		analyser.getByteTimeDomainData(buffer);
 		let sum = 0;
@@ -551,7 +556,11 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			const centred = (value - 128) / 128;
 			sum += centred * centred;
 		}
-		return Math.sqrt(sum / buffer.length) > VOICE_RMS_THRESHOLD;
+		return Math.sqrt(sum / buffer.length);
+	}
+
+	function readMicVoiced() {
+		return readMicLevel() > VOICE_RMS_THRESHOLD;
 	}
 
 	const isVoiced = () => holdActive || (analyser ? readMicVoiced() : false);
@@ -595,6 +604,22 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		});
 	}
 	refs.start.addEventListener("click", () => game.startPitch());
+
+	// --- voice highway: the performer feedback centrepiece ---
+	const highway = createVoiceHighway(refs.highwayCanvas, () => {
+		const snap = lastSnapshot;
+		const live = snap && (snap.phase === "opening" || snap.phase === "pivot");
+		const level = analyser
+			? Math.min(1, readMicLevel() * 5)
+			: holdActive
+				? 0.42 + 0.13 * Math.sin(performance.now() / 1000 * 7.3) * Math.sin(performance.now() / 1000 * 2.9) + 0.06 * Math.sin(performance.now() / 1000 * 13.7) + 0.05 * Math.sin(performance.now() / 1000 * 31.1) * Math.sin(performance.now() / 1000 * 5.3)
+				: 0;
+		return {
+			level,
+			live,
+			danger: live && snap.energy.deadStreakMs > 2000,
+		};
+	});
 
 	// --- rendering ---
 	let lotSignature = "";
@@ -780,6 +805,17 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.live.hidden = !isLive;
 		refs.stage.dataset.phase = snap.phase;
 		panel.dataset.phase = snap.phase;
+		const scene = snap.phase === "opening" || snap.phase === "pivot"
+			? "perform"
+			: snap.phase === "closed" || snap.phase === "run-complete"
+				? "verdict"
+				: "deal";
+		if (panel.dataset.scene !== scene) {
+			panel.dataset.scene = scene;
+			window.scrollTo({ top: 0, behavior: "instant" });
+		}
+		panel.classList.toggle("solo-shell--closing", snap.closeWindowOpen === true);
+		refs.neverTag.hidden = scene !== "perform";
 		refs.howto.hidden = snap.phase !== "ready";
 		const stepIndex = stepIndexFor(snap);
 		refs.steps.forEach((step, index) => {
@@ -795,6 +831,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			lotSignature = signature;
 			refs.motif.textContent = snap.lot.motif;
 			refs.stage.dataset.palette = snap.lot.palette || "ember";
+			panel.dataset.palette = snap.lot.palette || "ember";
 			refs.product.textContent = snap.lot.product;
 			refs.flaw.textContent = snap.lot.flaw;
 			refs.promise.textContent = snap.lot.promise;
@@ -802,6 +839,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.hiddenFlaw.textContent = snap.lot.hiddenFlaw;
 			refs.forbidden.textContent = snap.lot.forbiddenClaim;
 			refs.recovery.textContent = snap.lot.recoveryLine;
+			refs.neverClaim.textContent = snap.lot.forbiddenClaim;
 			refs.source.textContent = snap.lot.source === "generated" ? "GENERATED LOT · LIVE AI SHOWSCRIPT" : "CURATED LOT";
 			refs.source.dataset.source = snap.lot.source;
 			refs.voiceLabel.textContent = snap.lot.voiceLabel ? `${snap.lot.voiceLabel} ENERGY` : "VOICE ENERGY";
@@ -837,7 +875,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.hold.disabled = !live;
 		const tele2 = bridge.read(Date.now());
 		const voiced = isVoiced() || tele2.talking === true;
-		refs.vu.dataset.state = !live ? "idle" : snap.energy.deadStreakMs > 2000 ? "dead" : voiced ? "voiced" : "waiting";
+		void voiced;
 		setText(refs.energyText, live ? `+${snap.energy.points} pts` : "—");
 		setText(refs.energyHint, !live
 			? "Energy counts while the pitch is live."
@@ -845,7 +883,9 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 				? `Dead air ${(snap.energy.deadStreakMs / 1000).toFixed(1)}s — conviction draining!`
 				: analyser || holdActive
 					? "Voice live. Keep it alive."
-					: "Silent so far — speak aloud, enable the mic, or hold to project.");
+					: analyser
+						? "Speak up — the mic hears nothing yet."
+						: "Silent so far — hold the project button or SPACE to project.");
 		refs.energyHint.classList.toggle("solo-energy-hint--danger", live && snap.energy.deadStreakMs > 2000);
 
 		const tele = bridge.read(Date.now());
@@ -875,6 +915,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 									: "Choose an opening tactic, then keep talking.";
 
 		renderCards(snap);
+		const decisionLive = snap.phase === "opening"
+			|| (snap.closeWindowOpen && !snap.choices.closer)
+			|| (snap.revealed && snap.phase === "pivot" && !snap.choices.pivot);
+		refs.tray.classList.toggle("solo-tray--live", decisionLive);
 		renderVerdict(snap);
 		updateGenControls(snap);
 
@@ -934,6 +978,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	root.append(panel);
 	return () => {
 		clearInterval(driver);
+		highway.dispose();
 		chartUnmount?.();
 		genAbort?.abort();
 		removeEventListener(TELEMETRY_EVENT, onExternalTelemetry);

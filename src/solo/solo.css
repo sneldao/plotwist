@@ -429,7 +429,8 @@
 
 .solo-conv__flaglabel {
 	position: absolute;
-	top: -22px;
+	top: auto;
+	bottom: -15px;
 	transform: translateX(-50%);
 	font-family: "Courier New", Courier, monospace;
 	font-size: 10px;
@@ -1236,4 +1237,444 @@
 .solo-shell[data-phase="run-complete"] .solo-meters,
 .solo-shell[data-phase="run-complete"] .solo-cards {
 	display: none;
+}
+
+/* ============================================================
+   SCENE ARCHITECTURE — one interface per cognitive mode
+   DEAL: comprehension, reading, deciding (scrollable document)
+   PERFORM: glanceable fixed stage, no scroll, peripheral vision
+   VERDICT: the receipt, alone
+   ============================================================ */
+
+/* palette propagates to shell so the highway can pick it up */
+.solo-shell[data-palette="ember"] { --pal: #e0641f; --pal-hi: #f6c95e; --pal-glow: rgba(224, 100, 31, 0.4); }
+.solo-shell[data-palette="cobalt"] { --pal: #4a6de0; --pal-hi: #7fa0ff; --pal-glow: rgba(74, 109, 224, 0.4); }
+.solo-shell[data-palette="verdant"] { --pal: #35a468; --pal-hi: #7ce0a3; --pal-glow: rgba(53, 164, 104, 0.38); }
+.solo-shell[data-palette="bone"] { --pal: #e8d9b8; --pal-hi: #fff8e8; --pal-glow: rgba(232, 217, 184, 0.35); }
+
+/* ---------- shared bits ---------- */
+
+.solo-never-tag {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 8px 0;
+	padding: 7px 14px;
+	border: 2px solid #d63d2a;
+	background: rgba(214, 61, 42, 0.1);
+	font-size: 13px;
+	letter-spacing: 0.04em;
+}
+
+.solo-never-tag[hidden] {
+	display: none;
+}
+
+.solo-never-tag__label {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	color: #d63d2a;
+	white-space: nowrap;
+}
+
+.solo-never-tag strong {
+	color: #ffb3a3;
+	font-weight: 600;
+}
+
+.solo-highwayband {
+	margin: 8px 0;
+	border: 2px solid rgba(246, 234, 208, 0.14);
+	background: #0d0b09;
+}
+
+.solo-highway {
+	display: block;
+	width: 100%;
+	height: 132px;
+	color: var(--pal, #e0641f);
+}
+
+.solo-highwayband__meta {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 8px 14px;
+	border-top: 1px solid rgba(246, 234, 208, 0.1);
+	font-size: 13px;
+}
+
+.solo-highwayband__label {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	color: rgba(246, 234, 208, 0.55);
+	white-space: nowrap;
+}
+
+.solo-highwayband__meta strong {
+	color: var(--pal-hi, #f6c95e);
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.solo-highwayband__meta .solo-energy-hint {
+	flex: 1;
+	margin: 0;
+	font-size: 12px;
+	color: rgba(246, 234, 208, 0.6);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.solo-highwayband__meta .solo-energy-hint--danger {
+	color: #ff8a75;
+}
+
+/* ---------- the card tray: rises only while a decision is live ---------- */
+
+.solo-tray {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-tray {
+	display: block;
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 30;
+	padding: 12px 18px 14px;
+	background: linear-gradient(rgba(9, 7, 5, 0.55), rgba(9, 7, 5, 0.95) 34%);
+	transform: translateY(103%);
+	transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+	pointer-events: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-tray--live {
+	transform: translateY(0);
+	pointer-events: auto;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 14px;
+	max-width: 1060px;
+	margin: 0 auto;
+}
+
+.solo-shell[data-scene="perform"] .solo-cards__heading {
+	grid-column: 1 / -1;
+	margin: 0 0 -4px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	color: var(--pal-hi, #f6c95e);
+	text-align: center;
+}
+
+.solo-shell[data-scene="perform"] .solo-card {
+	font-size: 15px;
+	padding: 16px 18px;
+	min-height: 88px;
+}
+
+.solo-shell[data-scene="perform"] .solo-card .solo-card__key {
+	font-size: 11px;
+}
+
+/* ---------- PERFORM: the fixed glanceable stage ---------- */
+
+.solo-shell[data-scene="perform"] {
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	overflow: hidden;
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+	gap: 6px;
+	padding: 6px max(2vw, 12px) 8px;
+	background: #0d0b09;
+}
+
+.solo-shell[data-scene="perform"] .solo-dealzone,
+.solo-shell[data-scene="perform"] .solo-foot,
+.solo-shell[data-scene="perform"] .solo-verdict {
+	display: none;
+}
+
+/* slim progress rail */
+.solo-shell[data-scene="perform"] .solo-steps {
+	display: flex;
+	justify-content: center;
+	gap: 18px;
+	margin: 0;
+	padding: 2px 0;
+	font-size: 10px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+/* the stage compacts to a strip: identity left, buyer instrument right */
+.solo-shell[data-scene="perform"] .solo-stage {
+	margin: 0;
+	min-height: 0;
+	display: grid;
+	grid-template-rows: auto 1fr;
+	grid-template-columns: 1fr 300px;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__topline {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 14px;
+}
+
+.solo-shell[data-scene="perform"] .solo-ring {
+	margin-left: auto;
+	width: 62px;
+	height: 62px;
+}
+
+.solo-shell[data-scene="perform"] .solo-ring__readout strong {
+	font-size: 22px;
+}
+
+.solo-shell[data-scene="perform"] .solo-ring__readout span {
+	font-size: 7px;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__main {
+	padding: 2px 18px 12px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__hero {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.solo-shell[data-scene="perform"] .solo-motif {
+	font-size: 44px;
+	line-height: 1;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__title h2 {
+	font-size: clamp(24px, 3.4vw, 40px);
+	margin: 0;
+	line-height: 1.05;
+}
+
+.solo-shell[data-scene="perform"] .solo-flaw {
+	margin: 2px 0 0;
+	font-size: 13px;
+}
+
+.solo-shell[data-scene="perform"] .solo-chyron {
+	margin: 8px 0 0;
+	font-size: clamp(14px, 1.6vw, 19px);
+}
+
+/* buyer plate = the conviction instrument */
+.solo-shell[data-scene="perform"] .solo-buyer {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 10px 16px;
+}
+
+.solo-shell[data-scene="perform"] .solo-buyer strong {
+	font-size: clamp(15px, 1.8vw, 21px);
+	line-height: 1.15;
+}
+
+.solo-shell[data-scene="perform"] .solo-buyer__need {
+	font-size: 12px;
+	margin: 4px 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-buyer__objection {
+	font-size: 11px;
+}
+
+.solo-shell[data-scene="perform"] .solo-conv {
+	margin-top: 8px;
+}
+
+.solo-shell[data-scene="perform"] .solo-conv__num {
+	font-size: 26px;
+}
+
+/* never-tag + highway take their rows */
+.solo-shell[data-scene="perform"] .solo-never-tag {
+	margin: 0;
+	padding: 5px 14px;
+}
+
+.solo-shell[data-scene="perform"] .solo-highwayband {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.solo-shell[data-scene="perform"] .solo-highway {
+	height: clamp(90px, 17vh, 150px);
+}
+
+/* lights down: the final window dims everything but the instruments */
+
+/* ---------- VERDICT: the receipt alone ---------- */
+
+.solo-shell[data-scene="verdict"] .solo-dealzone,
+.solo-shell[data-scene="verdict"] .solo-never-tag,
+.solo-shell[data-scene="verdict"] .solo-highwayband,
+.solo-shell[data-scene="verdict"] .solo-tray,
+.solo-shell[data-scene="verdict"] .solo-foot {
+	display: none;
+}
+
+.solo-shell[data-scene="verdict"] .solo-stage {
+	opacity: 0.35;
+	filter: saturate(0.6);
+	pointer-events: none;
+}
+
+.solo-shell[data-scene="verdict"] .solo-steps {
+	opacity: 0.5;
+}
+
+.solo-shell[data-scene="verdict"] .solo-verdict {
+	max-width: 760px;
+	margin: 10px auto 40px;
+}
+
+/* ---------- DEAL: comprehension document ---------- */
+
+.solo-shell[data-scene="deal"] .solo-tray {
+	display: none;
+}
+
+.solo-shell[data-scene="deal"] .solo-stage {
+	margin-bottom: 10px;
+}
+
+.solo-shell .solo-stage .solo-ring {
+	margin-left: auto;
+	width: 84px;
+	height: 84px;
+	flex-shrink: 0;
+}
+
+.solo-setup {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-top: 10px;
+}
+
+/* scene entrances */
+@keyframes solo-scene-in {
+	from { opacity: 0; transform: translateY(10px); }
+	to { opacity: 1; transform: none; }
+}
+
+.solo-shell[data-scene="perform"] .solo-stage,
+.solo-shell[data-scene="perform"] .solo-highwayband,
+.solo-shell[data-scene="verdict"] .solo-verdict {
+	animation: solo-scene-in 0.34s ease both;
+}
+
+
+.solo-shell[data-scene="perform"] .solo-nav,
+.solo-shell[data-scene="perform"] .solo-sound {
+	display: none;
+}
+
+.solo-shell[data-scene="perform"] .solo-mast {
+	padding: 4px 0 0;
+}
+
+
+.solo-shell[data-scene="deal"] .solo-highwayband {
+	display: none;
+}
+
+/* 3. perform fit: children may compress, nothing forces overflow */
+.solo-shell[data-scene="perform"] .solo-stage,
+.solo-shell[data-scene="perform"] .solo-stage__main,
+.solo-shell[data-scene="perform"] .solo-buyer,
+.solo-shell[data-scene="perform"] .solo-highwayband {
+	min-height: 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage {
+	overflow: hidden;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__main {
+	overflow: hidden;
+	padding: 2px 18px 8px;
+}
+
+.solo-shell[data-scene="perform"] .solo-motif {
+	font-size: 38px;
+}
+
+.solo-shell[data-scene="perform"] .solo-reaction {
+	font-size: 10px;
+}
+
+/* shorter viewports: shrink highway + motif further */
+@media (max-height: 760px) {
+	.solo-shell[data-scene="perform"] {
+		gap: 3px;
+	}
+	.solo-shell[data-scene="perform"] .solo-highway {
+		height: 72px;
+	}
+	.solo-shell[data-scene="perform"] .solo-highwayband__meta {
+		padding: 5px 12px;
+	}
+	.solo-shell[data-scene="perform"] .solo-never-tag {
+		padding: 3px 12px;
+		font-size: 12px;
+	}
+	.solo-shell[data-scene="perform"] .solo-motif {
+		font-size: 30px;
+	}
+	.solo-shell[data-scene="perform"] .solo-ring {
+		width: 52px;
+		height: 52px;
+	}
+}
+
+
+.solo-shell[data-scene="perform"] .solo-conv {
+	margin-bottom: 16px;
+}
+
+/* lights-down transitions — kept last: opacity-only, order-independent */
+.solo-shell[data-scene="perform"] .solo-stage__main,
+.solo-shell[data-scene="perform"] .solo-steps,
+.solo-shell[data-scene="perform"] .solo-mast,
+.solo-shell[data-scene="perform"] .solo-never-tag,
+.solo-shell[data-scene="perform"] .solo-highway {
+	transition: opacity 0.6s ease;
+}
+
+.solo-shell[data-scene="perform"].solo-shell--closing .solo-stage__main,
+.solo-shell[data-scene="perform"].solo-shell--closing .solo-steps,
+.solo-shell[data-scene="perform"].solo-shell--closing .solo-mast,
+.solo-shell[data-scene="perform"].solo-shell--closing .solo-never-tag {
+	opacity: 0.28;
+	transition: opacity 0.6s ease;
 }
