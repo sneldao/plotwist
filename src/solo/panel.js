@@ -779,6 +779,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		const isLive = snap.phase === "opening" || snap.phase === "pivot";
 		refs.live.hidden = !isLive;
 		refs.stage.dataset.phase = snap.phase;
+		panel.dataset.phase = snap.phase;
 		refs.howto.hidden = snap.phase !== "ready";
 		const stepIndex = stepIndexFor(snap);
 		refs.steps.forEach((step, index) => {
