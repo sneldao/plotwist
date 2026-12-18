@@ -43,6 +43,21 @@ function pad(n) {
 	return v === null ? "--" : String(v).padStart(2, "0");
 }
 
+function formatCkb(shannons) {
+	try {
+		const n = BigInt(shannons ?? "0");
+		const whole = n / 100_000_000n;
+		const fraction = (n % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
+		return fraction ? `${whole}.${fraction}` : String(whole);
+	} catch {
+		return "0";
+	}
+}
+
+function currencyLabel(currency) {
+	return currency === "Fibt" ? "testnet CKB" : (currency ?? "testnet CKB");
+}
+
 export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 	const el = document.createElement("section");
 	el.className = "pt-sales";
@@ -53,6 +68,7 @@ export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 			<span class="pt-sales__brand">plotwist</span>
 			<span class="pt-sales__net">SHOPPING NETWORK</span>
 			<span class="pt-sales__onair" hidden aria-hidden="true"><i></i>ON AIR</span>
+			<span class="pt-sales__fiber" hidden>FIBER</span>
 			<span class="pt-sales__seller">SELLER <b class="pt-sales__pitch">--</b></span>
 		</header>
 		<div class="pt-sales__airborne" role="status" aria-live="assertive" hidden>
@@ -71,6 +87,11 @@ export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 				<div class="pt-sales__dial pt-sales__sold" aria-live="polite" aria-atomic="true">
 					<span class="pt-sales__dial-label">SOLD</span>
 					<b class="pt-sales__dial-num pt-sales__soldnum">--</b>
+				</div>
+				<div class="pt-sales__dial pt-sales__applause" aria-live="polite" aria-atomic="true">
+					<span class="pt-sales__dial-label">PAID APPLAUSE</span>
+					<b class="pt-sales__dial-num pt-sales__applausenum">--</b>
+					<small class="pt-sales__applause-total">0 CKB</small>
 				</div>
 				<div class="pt-sales__dial">
 					<span class="pt-sales__dial-label">SECONDS LEFT</span>
@@ -134,6 +155,10 @@ export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 		phase: el.querySelector(".pt-sales__phase"),
 		sold: el.querySelector(".pt-sales__sold"),
 		soldnum: el.querySelector(".pt-sales__soldnum"),
+		applause: el.querySelector(".pt-sales__applause"),
+		applausenum: el.querySelector(".pt-sales__applausenum"),
+		applauseTotal: el.querySelector(".pt-sales__applause-total"),
+		fiber: el.querySelector(".pt-sales__fiber"),
 		clock: el.querySelector(".pt-sales__clock"),
 		stamp: el.querySelector(".pt-sales__stamp"),
 		qr: el.querySelector(".pt-sales__qr"),
@@ -507,6 +532,19 @@ export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 			ui.soldnum.textContent = sold === null ? "--" : String(sold);
 		}
 		maybeCelebrate(sold, eff);
+
+		const applause = validCount(snap?.paidApplauseCount);
+		ui.applausenum.textContent = applause === null ? "--" : String(applause);
+		ui.applauseTotal.textContent = `${formatCkb(snap?.paidApplauseShannons)} this pitch · ${formatCkb(snap?.roomPaidApplauseShannons)} total ${currencyLabel(snap?.paymentCurrency)}`;
+		const paymentNode = snap?.paymentNode;
+		const showFiber = snap?.isHost === true && paymentNode;
+		ui.fiber.hidden = !showFiber;
+		if (showFiber) {
+			const status = paymentNode.status ?? "unavailable";
+			ui.fiber.dataset.status = status;
+			ui.fiber.textContent = status === "online" ? "FIBER LIVE" : "FIBER OFFLINE";
+			ui.fiber.title = paymentNode.error ?? "Host Fiber payment node";
+		}
 
 		const pitchText = pad(snap?.pitchNumber ?? 1);
 		if (ui.pitch.textContent !== pitchText) ui.pitch.textContent = pitchText;

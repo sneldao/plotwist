@@ -116,6 +116,21 @@ hosted smoke test after migrations have propagated to the API:
 node --env-file=.env.local tests/sales-live.mjs --project-ref <project-ref>
 ```
 
+The hosted smoke test also exercises the Fiber payment-request migration:
+buyer request creation, host-only invoice attachment, host-only final status,
+current-pitch and room-wide paid applause aggregation, and premature-payment rejection. It uses synthetic
+invoice metadata only; real Fiber settlement is proven separately by the local
+spike and Electron host bridge.
+
+### Fiber payment requests
+
+Migration `20261214093000_sales_fiber_payments.sql` is additive. It adds
+`pt_sales_payment_requests`, room payment defaults, payment-only RPCs and the
+payment-request table to Realtime. Apply it after the earlier sales migrations.
+The buyer-facing request RPC requires the current pitch id like the other sales
+writes; host-only attach/finalize RPCs derive the current pitch server-side.
+No service-role key or Fiber preimage is stored in Supabase.
+
 The hosted check creates three anonymous identities, a new sales room and a
 separate legacy room. It uses only the publishable key, waits through two
 real pitch deadlines, and does not alter an existing room.
@@ -233,6 +248,15 @@ with `VITE_`, and never commit them. `NEBIUS_BASE_URL` and
 defaults need to change. `THESYS_API_KEY` remains a valid fallback secret, but
 Gateway is preferred whenever `THESYS_API_KEY` exists (with Nebius
 fallthrough above); both keys are present on the hosted project.
+
+`MONID_API_KEY` (optional) enables live trending topics in ShowScript
+generation: the function calls Monid's `litescrape /google/trends`
+endpoint (about $0.00015 per call, cached for 10 minutes per warm isolate,
+60 seconds after a failed fetch) and injects the top queries into the
+generation prompt. `MONID_TRENDS_GEO` (default `US`) selects the trends
+region. Without the key, or on any Monid failure, generation proceeds
+without trends. The `x-monid-trends` response header reports the number of
+topics injected.
 
 As of 2026-12-11 the generation and room migrations are pushed, the
 `showrunner` Edge Function is deployed/active, and the Nebius secrets are

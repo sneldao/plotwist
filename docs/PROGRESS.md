@@ -1154,3 +1154,27 @@ Verified: `npm test` 70/70, `npm run lint` clean (0 warnings),
 in a real live Supabase room across desktop (1280×720 projector/host) and
 mobile (390×844 audience/seller) screenshots in `/tmp/plotwist-phase1-shots/`.
 Dev server stopped and browser closed.
+
+## 2026-12-17 — Monid live trends in showrunner generation (Burn the Chat)
+
+The showrunner Edge Function now injects live trending topics into every
+ShowScript prompt for the Burn the Chat "Best Use of Monid" angle:
+
+- `MONID_API_KEY` (server-only secret, set on production) calls Monid's
+  `litescrape /google/trends` endpoint (~$0.00015/call) via
+  `POST api.monid.ai/v1/run`, polling `/v1/runs/:id` when the run returns
+  non-terminal. Top 8 trend queries are sanitised and appended as
+  "Live trending topics right now" with an ignore-if-irrelevant instruction.
+- Cached 10 minutes per warm isolate (60 s after a failed fetch) with
+  in-flight dedupe; 20 s deadline and graceful `[]` fallback mean Monid can
+  never block or break generation. `x-monid-trends` response header reports
+  the injected count; `MONID_TRENDS_GEO` overrides the default `US`.
+- Verified live on production: anonymous session → POST → 200 stream with
+  `x-monid-trends: 8`. Endpoint pitfalls recorded: `/v1/run` may hold the
+  POST until completion (~5-12 s, so the run call gets an 18 s timeout),
+  litescrape returns `output.trends[].query` (not `output.results`), and
+  `everyinfra /twitter/trending` was hung >2 min on 2026-12-17 so litescrape
+  is the chosen provider.
+
+Docs: `docs/supabase.md` secret notes and `AGENTS.md` server-only list
+updated. `deno check` clean; npm lint/tests unaffected (function-only change).
