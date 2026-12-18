@@ -1207,3 +1207,33 @@
 		align-items: flex-start;
 	}
 }
+
+/* ---------- progressive disclosure ----------
+   One decision at a time: while performing, everything except the stage,
+   the brief, the energy meter and the live tactic cards steps back. Once
+   the pitch closes, the receipt is the whole point. Chrome returns in the
+   phases where it is actionable. */
+
+.solo-shell[data-phase="opening"] .solo-gen,
+.solo-shell[data-phase="pivot"] .solo-gen,
+.solo-shell[data-phase="opening"] .solo-foot,
+.solo-shell[data-phase="pivot"] .solo-foot,
+.solo-shell[data-phase="opening"] .solo-advanced,
+.solo-shell[data-phase="pivot"] .solo-advanced,
+.solo-shell[data-phase="opening"] .solo-hero,
+.solo-shell[data-phase="pivot"] .solo-hero {
+	display: none;
+}
+
+.solo-shell[data-phase="closed"] .solo-gen,
+.solo-shell[data-phase="closed"] .solo-foot,
+.solo-shell[data-phase="closed"] .solo-howto,
+.solo-shell[data-phase="closed"] .solo-hero,
+.solo-shell[data-phase="run-complete"] .solo-gen,
+.solo-shell[data-phase="run-complete"] .solo-foot,
+.solo-shell[data-phase="run-complete"] .solo-howto,
+.solo-shell[data-phase="run-complete"] .solo-hero,
+.solo-shell[data-phase="run-complete"] .solo-meters,
+.solo-shell[data-phase="run-complete"] .solo-cards {
+	display: none;
+}
