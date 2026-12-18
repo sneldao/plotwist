@@ -48,27 +48,89 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	const panel = el(`
 		<main class="solo-shell">
 			<header class="solo-mast">
-				<div>
-					<span class="solo-eyebrow">PLOTWIST SOLO · SIMULATED BUYER</span>
-					<h1>One lamp. Thirty seconds. Nobody to hide behind.</h1>
+				<div class="solo-mast__bug">
+					<span class="solo-eyebrow">PLOTWIST · SOLO</span>
 					<p class="solo-runline" data-runline></p>
 				</div>
 				<div class="solo-mastside">
-					<div class="solo-clock" aria-live="off">
-						<span data-clock-label>SECONDS LEFT</span>
-						<strong data-clock>30</strong>
-					</div>
+					<nav class="solo-nav" aria-label="Modes">
+						<a href="?mode=solo" data-nav-solo>Solo</a>
+						<a href="?mode=solo&daily=1" data-nav-daily>Daily</a>
+						<a href="?mode=sell&rehearse=1">Rehearsal</a>
+						<a href="?mode=sell&host=1">Host a room</a>
+						<a href="?mode=showrunner">AI showrunner</a>
+					</nav>
 					<button type="button" class="solo-sound" data-sound aria-pressed="true">Sound on</button>
 				</div>
 			</header>
 
-			<nav class="solo-nav" aria-label="Modes">
-				<a href="?mode=solo" data-nav-solo>Solo</a>
-				<a href="?mode=solo&daily=1" data-nav-daily>Daily</a>
-				<a href="?mode=sell&rehearse=1">Rehearsal</a>
-				<a href="?mode=sell&host=1">Host a room</a>
-				<a href="?mode=showrunner">AI showrunner</a>
-			</nav>
+			<section class="solo-stage" data-stage data-palette="ember">
+				<div class="solo-stage__topline">
+					<span class="solo-stage__network">SHOPPING NETWORK</span>
+					<span class="solo-stage__live" data-live hidden>● LIVE</span>
+					<span class="solo-source" data-source>CURATED LOT</span>
+				</div>
+				<div class="solo-stage__main">
+					<div class="solo-stage__hero">
+						<span class="solo-motif" data-motif aria-hidden="true"></span>
+						<div class="solo-stage__title">
+							<h2 data-product></h2>
+							<p class="solo-flaw" data-flaw></p>
+						</div>
+						<div class="solo-ring" data-ringwrap>
+							<svg class="solo-ring__svg" viewBox="0 0 120 120" aria-hidden="true">
+								<circle class="solo-ring__bg" cx="60" cy="60" r="52" />
+								<circle class="solo-ring__fg" data-ring cx="60" cy="60" r="52" />
+							</svg>
+							<div class="solo-ring__readout">
+								<strong data-clock>30</strong>
+								<span data-clock-label>SECONDS</span>
+							</div>
+						</div>
+					</div>
+					<p class="solo-chyron" data-promise></p>
+					<div class="solo-conv" aria-label="Buyer conviction">
+						<div class="solo-conv__row">
+							<span class="solo-conv__label">BUYER CONVICTION</span>
+							<strong class="solo-conv__num" data-conviction-text>20</strong>
+							<span class="solo-reaction" data-reaction aria-live="polite"></span>
+						</div>
+						<div class="solo-conv__track">
+							<div class="solo-conv__fill" data-conviction-bar></div>
+							<i class="solo-conv__flag" data-threshold-marker hidden></i>
+							<span class="solo-conv__flaglabel" data-threshold-label hidden></span>
+						</div>
+					</div>
+				</div>
+				<aside class="solo-buyer" data-buyer-card aria-label="Buyer">
+					<span class="solo-buyer__mood" data-buyer-mood aria-hidden="true">🫥</span>
+					<span class="solo-buyer__tag" data-buyer-tag>UNKNOWN BUYER</span>
+					<strong data-buyer-name>Reveals at 10 seconds. Keep selling.</strong>
+					<p class="solo-buyer__need" data-buyer-need>Pitch like anyone could walk in. Because one will.</p>
+					<p class="solo-buyer__objection" data-buyer-objection hidden></p>
+				</aside>
+			</section>
+
+			<section class="solo-brief" aria-label="Seller brief">
+				<div class="solo-brief__head">
+					<span class="solo-brief__tag">YOUR BRIEF</span>
+					<strong data-persona></strong>
+				</div>
+				<div class="solo-brief__chips">
+					<div class="solo-chip solo-chip--flaw">
+						<span class="solo-chip__icon" aria-hidden="true">⚠</span>
+						<div><span class="solo-chip__label">HIDDEN FLAW</span><p data-hidden-flaw></p></div>
+					</div>
+					<div class="solo-chip solo-chip--never">
+						<span class="solo-chip__icon" aria-hidden="true">✕</span>
+						<div><span class="solo-chip__label">NEVER CLAIM</span><p data-forbidden></p></div>
+					</div>
+					<div class="solo-chip solo-chip--out">
+						<span class="solo-chip__icon" aria-hidden="true">↪</span>
+						<div><span class="solo-chip__label">IF CORNERED</span><p data-recovery></p></div>
+					</div>
+				</div>
+			</section>
 
 			<ol class="solo-steps" data-steps aria-label="Pitch progress">
 				<li data-step="deal">Deal</li>
@@ -79,49 +141,14 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 				<li data-step="verdict">Verdict</li>
 			</ol>
 
-			<section class="solo-stage">
-				<div class="solo-product">
-					<span class="solo-motif" data-motif aria-hidden="true"></span>
-					<h2 data-product></h2>
-					<p class="solo-flaw" data-flaw></p>
-					<p class="solo-promise" data-promise></p>
-					<p class="solo-source" data-source>CURATED LOT</p>
-				</div>
-				<aside class="solo-brief" aria-label="Seller brief">
-					<span class="solo-brief__tag">SELLER BRIEF — ALWAYS YOURS</span>
-					<strong data-persona></strong>
-					<dl>
-						<div><dt>Hidden flaw</dt><dd data-hidden-flaw></dd></div>
-						<div><dt>Never claim</dt><dd data-forbidden></dd></div>
-						<div><dt>If cornered</dt><dd data-recovery></dd></div>
-					</dl>
-				</aside>
-				<aside class="solo-buyer" data-buyer-card aria-label="Buyer">
-					<span class="solo-buyer__mood" data-buyer-mood aria-hidden="true">🫥</span>
-					<span class="solo-buyer__tag" data-buyer-tag>UNKNOWN BUYER</span>
-					<strong data-buyer-name>Reveals at 10 seconds. Keep selling.</strong>
-					<p data-buyer-need>Pitch like anyone could walk in. Because one will.</p>
-					<p class="solo-buyer__objection" data-buyer-objection hidden></p>
-				</aside>
-			</section>
-
 			<section class="solo-meters" aria-label="Performance">
-				<div class="solo-meter solo-meter--conviction">
-					<div class="solo-meter__row">
-						<span>BUYER CONVICTION</span>
-						<strong data-conviction-text>20</strong>
-					</div>
-					<div class="solo-bar solo-bar--conviction">
-						<span data-conviction-bar></span>
-						<i data-threshold-marker hidden></i>
-					</div>
-					<p class="solo-threshold-label" data-threshold-label hidden></p>
-					<p class="solo-reaction" data-reaction aria-live="polite"></p>
-				</div>
 				<div class="solo-meter solo-meter--energy">
 					<div class="solo-meter__row">
-						<span>VOICE ENERGY</span>
+						<span data-voice-label>VOICE ENERGY</span>
 						<strong data-energy-text>—</strong>
+					</div>
+					<div class="solo-vu" data-vu aria-hidden="true">
+						<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
 					</div>
 					<p class="solo-energy-hint" data-energy-hint>
 						Speak aloud, or hold the project button (or SPACE). Dead air drains conviction.
@@ -130,11 +157,14 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 						<button type="button" class="solo-hold" data-hold disabled>Hold to project</button>
 						<button type="button" class="solo-mic" data-mic>Enable microphone (optional)</button>
 					</div>
-					<p class="solo-mic-note" data-mic-note>Mic level only, processed locally. Nothing is recorded or uploaded.</p>
-					<div class="solo-tele-actions">
-						<button type="button" class="solo-tele-replay" data-tele-replay>Start Livewire replay (scripted)</button>
-					</div>
-					<p class="solo-mic-note" data-tele-note>Livewire bridge: none — mic/hold only.</p>
+					<details class="solo-advanced">
+						<summary>Mic + telemetry notes</summary>
+						<p class="solo-mic-note" data-mic-note>Mic level only, processed locally. Nothing is recorded or uploaded.</p>
+						<div class="solo-tele-actions">
+							<button type="button" class="solo-tele-replay" data-tele-replay>Start Livewire replay (scripted)</button>
+						</div>
+						<p class="solo-mic-note" data-tele-note>Livewire bridge: none — mic/hold only.</p>
+					</details>
 				</div>
 			</section>
 
@@ -180,6 +210,11 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		runline: panel.querySelector("[data-runline]"),
 		clock: panel.querySelector("[data-clock]"),
 		clockLabel: panel.querySelector("[data-clock-label]"),
+		stage: panel.querySelector("[data-stage]"),
+		live: panel.querySelector("[data-live]"),
+		ring: panel.querySelector("[data-ring]"),
+		vu: panel.querySelector("[data-vu]"),
+		voiceLabel: panel.querySelector("[data-voice-label]"),
 		motif: panel.querySelector("[data-motif]"),
 		product: panel.querySelector("[data-product]"),
 		flaw: panel.querySelector("[data-flaw]"),
@@ -510,18 +545,36 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	let lotSignature = "";
 	let cardsSignature = "";
 	let verdictSignature = "";
+	let chartUnmount = null;
 	let lastSnapshot = game.snapshot();
+
+	const CARD_ICONS = {
+		flaw: "⚠",
+		promise: "✦",
+		demo: "◉",
+		need: "◎",
+		generic: "▸",
+		forbidden: "✕",
+		"close-now": "⚡",
+		detail: "✦",
+		walkaway: "↩",
+	};
 
 	function cardButton(card, index, chosen, onPick) {
 		const button = document.createElement("button");
 		button.type = "button";
+		const kind = card.kind || card.id;
 		button.className = "solo-card";
+		button.dataset.kind = kind;
 		button.disabled = chosen !== null;
-		button.innerHTML = `<span class="solo-card__key">${index + 1}</span><strong></strong><small></small>`;
+		button.innerHTML = `<span class="solo-card__key">${index + 1}</span><span class="solo-card__icon" aria-hidden="true">${CARD_ICONS[kind] || "▸"}</span><strong></strong><small></small>`;
 		button.querySelector("strong").textContent = card.label;
 		button.querySelector("small").textContent = card.sub;
 		if (chosen === card.id) button.classList.add("solo-card--chosen");
-		button.addEventListener("click", onPick);
+		button.addEventListener("click", () => {
+			onPick();
+			button.blur();
+		});
 		return button;
 	}
 
@@ -597,18 +650,19 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		const result = snap.result;
 		const b = result.breakdown;
 		const stats = result.stats;
+		const verdictLine = result.sold ? snap.lot.soldOutLine : snap.lot.flopLine;
 		refs.verdict.innerHTML = `
-			<span class="solo-verdict__tag">${result.sold ? "SOLD" : "UNSOLD"}</span>
+			<div class="solo-verdict__stampwrap"><span class="solo-verdict__stamp" data-sold="${result.sold}">${result.sold ? "SOLD" : "UNSOLD"}</span></div>
 			<h2></h2>
 			<p class="solo-verdict__score"></p>
+			<div class="solo-verdict__chart" data-chart></div>
 			<ul class="solo-verdict__breakdown"></ul>
 			<p class="solo-verdict__stats"></p>
 			<div class="solo-verdict__actions">
 				<button type="button" data-next>${snap.lotNumber >= snap.runLength ? "See run result" : "Next lot"}</button>
 			</div>`;
-		refs.verdict.querySelector("h2").textContent = result.sold
-			? "The simulated buyer said yes."
-			: "The simulated buyer walked.";
+		refs.verdict.querySelector("h2").textContent = verdictLine ||
+			(result.sold ? "The simulated buyer said yes." : "The simulated buyer walked.");
 		refs.verdict.querySelector(".solo-verdict__score").textContent =
 			`${Math.round(result.conviction)} conviction vs ${result.threshold} needed · ${result.lotScore} pts`;
 		const rows = [
@@ -631,6 +685,28 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.verdict.querySelector(".solo-verdict__stats").textContent =
 			`Peak conviction ${Math.round(stats.peakConviction)} · dead air ${stats.deadAirCount}× (longest ${(stats.longestDeadMs / 1000).toFixed(1)}s) · ${pivotNote}`;
 		refs.verdict.querySelector("[data-next]").addEventListener("click", () => game.nextLot());
+
+		// OpenUI primitive island: the receipt as a real react-ui BarChart.
+		// Plaintext rows above remain the receipt of record if the chart
+		// chunk cannot load (offline curated path).
+		const chartRows = [
+			{ label: "Opening", points: b.openingPoints },
+			{ label: "Voice energy", points: b.energyPoints },
+			{ label: "Warmth", points: b.warmthPoints ?? 0 },
+			{ label: "Pivot", points: b.pivotPoints },
+			{ label: "Closer", points: b.closerPoints },
+			{ label: "Dead air", points: -b.deadAirPenalty },
+		];
+		const container = refs.verdict.querySelector("[data-chart]");
+		void import("./verdict-chart.jsx")
+			.then(({ mountVerdictChart }) => {
+				if (!container.isConnected) return;
+				chartUnmount?.();
+				chartUnmount = mountVerdictChart(container, chartRows, { accent: "#e0641f" });
+			})
+			.catch(() => {
+				container.hidden = true;
+			});
 	}
 
 	function render(snap) {
@@ -640,7 +716,14 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.runline.textContent =
 			`Lot ${snap.lotNumber} of ${snap.runLength} · Run score ${snap.runScore}${best ? ` · Best ${best}` : ""}${daily ? ` · DAILY ${dailyKey} (UTC)` : ""}${practice ? " · Practice" : ""}`;
 		setText(refs.clock, String(snap.secondsLeft));
-		setText(refs.clockLabel, snap.phase === "ready" ? "SECONDS IN PITCH" : "SECONDS LEFT");
+		setText(refs.clockLabel, snap.phase === "ready" ? "SECONDS" : (snap.lot.countdownLabel || "SECONDS LEFT"));
+		const RING_LENGTH = 326.73;
+		const ringFraction = snap.phase === "ready" ? 1 : Math.max(0, Math.min(1, snap.secondsLeft / 30));
+		refs.ring.style.strokeDasharray = `${ringFraction * RING_LENGTH} ${RING_LENGTH}`;
+		refs.ring.classList.toggle("solo-ring__fg--low", snap.secondsLeft <= 5 && snap.phase !== "ready");
+		const isLive = snap.phase === "opening" || snap.phase === "pivot";
+		refs.live.hidden = !isLive;
+		refs.stage.dataset.phase = snap.phase;
 		refs.howto.hidden = snap.phase !== "ready";
 		const stepIndex = stepIndexFor(snap);
 		refs.steps.forEach((step, index) => {
@@ -655,6 +738,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		if (signature !== lotSignature) {
 			lotSignature = signature;
 			refs.motif.textContent = snap.lot.motif;
+			refs.stage.dataset.palette = snap.lot.palette || "ember";
 			refs.product.textContent = snap.lot.product;
 			refs.flaw.textContent = snap.lot.flaw;
 			refs.promise.textContent = snap.lot.promise;
@@ -664,9 +748,11 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.recovery.textContent = snap.lot.recoveryLine;
 			refs.source.textContent = snap.lot.source === "generated" ? "GENERATED LOT · LIVE AI SHOWSCRIPT" : "CURATED LOT";
 			refs.source.dataset.source = snap.lot.source;
+			refs.voiceLabel.textContent = snap.lot.voiceLabel ? `${snap.lot.voiceLabel} ENERGY` : "VOICE ENERGY";
 		}
 
 		if (snap.buyer) {
+			refs.buyerCard.dataset.state = "revealed";
 			refs.buyerTag.textContent = `SIMULATED BUYER · BUYS AT ${snap.buyer.threshold}`;
 			refs.buyerName.textContent = snap.buyer.archetype;
 			refs.buyerNeed.textContent = snap.buyer.need;
@@ -675,8 +761,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.thresholdMarker.hidden = false;
 			refs.thresholdMarker.style.left = `${snap.buyer.threshold}%`;
 			refs.thresholdLabel.hidden = false;
-			refs.thresholdLabel.textContent = `▲ buyer buys at ${snap.buyer.threshold}`;
+			refs.thresholdLabel.textContent = `buys at ${snap.buyer.threshold}`;
+			refs.thresholdLabel.style.left = `${snap.buyer.threshold}%`;
 		} else {
+			refs.buyerCard.dataset.state = "hidden";
 			refs.buyerTag.textContent = "UNKNOWN BUYER";
 			refs.buyerName.textContent = "Reveals at 10 seconds. Keep selling.";
 			refs.buyerNeed.textContent = "Pitch like anyone could walk in. Because one will.";
@@ -691,6 +779,9 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 
 		const live = snap.phase === "opening" || snap.phase === "pivot";
 		refs.hold.disabled = !live;
+		const tele2 = bridge.read(Date.now());
+		const voiced = isVoiced() || tele2.talking === true;
+		refs.vu.dataset.state = !live ? "idle" : snap.energy.deadStreakMs > 2000 ? "dead" : voiced ? "voiced" : "waiting";
 		setText(refs.energyText, live ? `+${snap.energy.points} pts` : "—");
 		setText(refs.energyHint, !live
 			? "Energy counts while the pitch is live."
@@ -766,7 +857,9 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	}, 200);
 
 	function onKeyDown(event) {
-		if (event.code === "Space" && !event.repeat && event.target === document.body) {
+		const tag = event.target?.tagName;
+		const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+		if (event.code === "Space" && !event.repeat && !typing) {
 			event.preventDefault();
 			holdActive = true;
 		}
@@ -785,6 +878,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	root.append(panel);
 	return () => {
 		clearInterval(driver);
+		chartUnmount?.();
 		genAbort?.abort();
 		removeEventListener(TELEMETRY_EVENT, onExternalTelemetry);
 		void replaySource?.stop();

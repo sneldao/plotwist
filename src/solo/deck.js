@@ -10,6 +10,7 @@
 export const SOLO_LOTS = [
 	{
 		id: "umbrella",
+		palette: "bone",
 		motif: "☂",
 		product: "Indoor Umbrella",
 		flaw: "Only opens indoors.",
@@ -35,6 +36,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "doorbell",
+		palette: "cobalt",
 		motif: "🔔",
 		product: "Whisper Doorbell",
 		flaw: "Whispers instead of ringing.",
@@ -60,6 +62,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "alarm-clock",
+		palette: "ember",
 		motif: "⏰",
 		product: "Late Alarm Clock",
 		flaw: "Only goes off when you fall asleep.",
@@ -85,6 +88,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "toaster",
+		palette: "verdant",
 		motif: "🍞",
 		product: "Apology Toaster",
 		flaw: "Prints an apology on every slice.",
@@ -110,6 +114,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "suitcase",
+		palette: "cobalt",
 		motif: "🧳",
 		product: "Backward Suitcase",
 		flaw: "Rolls only when pulled backward.",
@@ -135,6 +140,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "desk-fan",
+		palette: "verdant",
 		motif: "🌀",
 		product: "Single-Burst Fan",
 		flaw: "Blows air in one short burst.",
@@ -160,6 +166,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "kitchen-timer",
+		palette: "ember",
 		motif: "👏",
 		product: "Clapping Kitchen Timer",
 		flaw: "Claps when time is up.",
@@ -185,6 +192,7 @@ export const SOLO_LOTS = [
 	},
 	{
 		id: "flashlight",
+		palette: "bone",
 		motif: "🔦",
 		product: "Shoe-Lighting Flashlight",
 		flaw: "Lights up shoes, nothing else.",
