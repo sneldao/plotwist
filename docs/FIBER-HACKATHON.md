@@ -1,7 +1,7 @@
 # Fiber Network Product Hackathon — paid live-action enhancement memo
 
 **Date:** 2026-12-14  
-**Status:** payment spike, end-to-end testnet enhancement, public Fiber-branch deployment, eligibility confirmation and final demo video passed; team details unresolved
+**Status:** payment spike, end-to-end testnet enhancement, public Fiber-branch deployment, eligibility confirmation, team details (sneldao, solo) and final demo video complete; CKBoost upload pending
 **Hackathon:** [Show Me the Use Case: Fiber Network Product Hackathon](https://talk.nervos.org/t/show-me-the-use-case-fiber-network-product-hackathon-announcement/11371)  
 **Deadline:** 2026-12-18 23:59 UTC
 
@@ -42,8 +42,8 @@ Completed after the first deployment update:
 
 Still blocking a complete submission:
 
-1. Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.
-2. Upload the final video and submit through CKBoost before the deadline.
+1. ~~Fill team and user-evidence placeholders in `docs/FIBER-SUBMISSION.md` without overstating validation.~~ Done — team is sneldao (solo); validation claims remain honest.
+2. Upload the final video and submit through CKBoost before the deadline (2026-12-18 23:59 UTC). Paste-ready answers live in `docs/FIBER-CKBOOST-ANSWERS.md`.
 
 ## Enhancement wedge
 

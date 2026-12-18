@@ -1,6 +1,6 @@
 # Fiber paid actions — implementation design
 
-**Status:** implemented and end-to-end verified on testnet; final demo video complete, team details and CKBoost upload still pending
+**Status:** implemented and end-to-end verified on testnet; final demo video and team details complete; CKBoost upload pending
 **Date:** 2026-12-14  
 **Payment evidence:** see `docs/FIBER-SPIKE.md`
 
@@ -51,7 +51,7 @@ Completed after capture:
 
 Still outstanding:
 
-- team details and final CKBoost upload (`docs/FIBER-SUBMISSION.md` is the internal draft).
+- final CKBoost upload only (`docs/FIBER-SUBMISSION.md` and `docs/FIBER-CKBOOST-ANSWERS.md` are submission-ready; team is sneldao, solo).
 
 ## Product slice
 
