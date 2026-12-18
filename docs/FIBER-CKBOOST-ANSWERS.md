@@ -1,6 +1,8 @@
-# CKBoost paste-ready answers — Plotwist Live
+# CKBoost answers — Plotwist Live
 
-These answers are drafted from the actual implementation and evidence. Review them before final submission; CKBoost explicitly asks participants not to submit unedited AI-generated content. Team details below use the confirmed choice: **sneldao, solo**.
+**Status:** submitted to CKBoost on 2026-12-15 05:02 UTC; pending campaign-admin review. Editing is locked, so this file now records what was actually submitted — note the submitted pitch and "what comes next" differ slightly from the earlier draft (the reward-pool idea below was included in the real submission).
+
+These answers were drafted from the actual implementation and evidence. Team details use the confirmed choice: **sneldao, solo**.
 
 ## Quest: Share your project details
 
@@ -133,7 +135,11 @@ Regulatory risk is limited in the testnet prototype because no mainnet funds, cu
 
 ### 1. Project pitch
 
-Plotwist Live is a payment-backed interaction layer for independent live rooms. It lets a host project a room where audience members can optionally send a 0.01 testnet CKB applause payment and see the shared screen change only after the host's Fiber node verifies payment. It is for open mics, meetups, pitch events and custom live rooms that do not have platform-native gifting.
+*(As submitted)*
+
+Plotwist Live is a payment-backed interaction layer for independent live events. Hosts project a room, audiences join via QR code, and participants can send small Fiber payments that appear as live applause.
+
+It targets open mics, meetups, pitch events and independent live rooms. Hosts get verified, visible payments without the application holding audience funds, while audiences can support live moments instantly.
 
 ### 2. Demo video
 
@@ -164,6 +170,12 @@ Users can create and join live rooms, use free intent, request optional paid app
 Mocked/incomplete steps are explicit: no embedded buyer wallet yet; the automated payer is a second local FNN node; the static hosted interface does not run the payee node; the demo uses CKB Pudge testnet only; and there is no payout splitting, fiat accounting, merchant settlement dashboard, tax handling or platform-fee implementation. No physical-room paid user study has been completed.
 
 Next I would integrate or interoperate with a real browser/mobile Fiber wallet, document wallet/LSP onboarding, run a moderated physical-event pilot, measure payer completion and repeat usage, add configurable action amounts/receipt export, and then consider paid question boosts or host-approved actions using hold invoices. There were no new user-testing findings since the project-details quest beyond completing the machine-verified payment capture and recognising payer wallet onboarding as the largest product risk.
+
+*(As submitted, section 4 also included this additional next-step paragraph:)*
+
+Introduce an event reward pool: Allocate a portion of the organiser's event fee to a shared speaker reward pool. At the end of the event, distribute the pool proportionally according to each speaker's verified paid applause volume. This would reward audience engagement, give speakers an incentive to participate and create additional value for event organisers.
+
+The reward-pool model would require further development, including payout infrastructure, accounting and regulatory review.
 
 ## Registration quest reference
 
