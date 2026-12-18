@@ -153,6 +153,11 @@ async function loadTrendingTopics(): Promise<string[]> {
   })().finally(() => {
     trendsInflight = null;
   });
+  // Callers race this fetch against a latency budget; keep it alive past
+  // the response so a cold miss still warms the isolate cache.
+  (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(
+    trendsInflight.catch(() => []),
+  );
   return trendsInflight;
 }
 
@@ -204,7 +209,15 @@ Deno.serve(async (request) => {
     return jsonResponse(message, message.includes("rate limit") || message.includes("busy") ? 429 : 403);
   }
 
-  const trends = await loadTrendingTopics();
+  // A cold Monid run holds for 5-12s while the model itself starts
+  // streaming in under a second, so the trends fetch races a small budget.
+  // A miss is not a loss: the inflight fetch keeps populating the isolate
+  // cache, and the next generation picks the topics up. x-monid-trends
+  // always reports what was actually injected.
+  const trends = await Promise.race([
+    loadTrendingTopics(),
+    new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 3000)),
+  ]);
   const trendLine = trends.length
     ? `Live trending topics right now: ${trends.join("; ")}\nIf one fits the fiction, let it shape the product, a twist or the verdict; otherwise ignore it.\n`
     : "";

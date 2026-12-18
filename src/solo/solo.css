@@ -979,6 +979,42 @@
 	word-break: break-word;
 }
 
+/* While the provider is still thinking the stream is genuinely empty —
+   show an animated standby line rather than a frozen blank box. */
+.solo-gen__preview pre:empty::before {
+	content: "Contacting the showrunner — tuning the room…";
+	color: var(--gold);
+	animation: solo-gen-standby 1.1s ease-in-out infinite;
+}
+
+/* Typewriter cursor trailing the live reveal. */
+.solo-gen__preview pre:not(:empty)::after {
+	content: "▌";
+	color: var(--gold);
+	animation: solo-gen-cursor 0.7s steps(1) infinite;
+}
+
+@keyframes solo-gen-standby {
+	0%,
+	100% {
+		opacity: 0.35;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes solo-gen-cursor {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
 /* ---------- verdict: stamp + receipt ---------- */
 
 .solo-verdict {

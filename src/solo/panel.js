@@ -356,6 +356,51 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.genStatus.textContent = text;
 	}
 
+	// Smooth-stream reveal: providers answer with a slow thinking pause and
+	// then a fast burst of deltas. The text itself is always the real live
+	// stream; only the reveal cadence is smoothed (a typewriter drain that
+	// trails the stream), so the generation reads as materializing rather
+	// than flashing in. Once the stream completes the drain accelerates so
+	// the lot never waits on the effect.
+	let streamTarget = "";
+	let streamRevealed = 0;
+	let streamDone = false;
+	let streamTimer = null;
+
+	function streamTick() {
+		if (streamRevealed < streamTarget.length) {
+			const remaining = streamTarget.length - streamRevealed;
+			// ~200 chars/sec while the stream is live; once it completes, pace
+			// the backlog to finish in roughly four seconds either way. Most
+			// providers answer in one fast burst, so this cadence is what makes
+			// the generation perceivable instead of a flash.
+			const rate = streamDone ? Math.max(12, Math.ceil(remaining / 70)) : 10;
+			streamRevealed = Math.min(streamTarget.length, streamRevealed + rate);
+			refs.genText.textContent = streamTarget.slice(0, streamRevealed);
+			refs.genText.scrollTop = refs.genText.scrollHeight;
+		}
+		if (streamDone && streamRevealed >= streamTarget.length && streamTimer) {
+			clearInterval(streamTimer);
+			streamTimer = null;
+		}
+	}
+
+	function streamReset() {
+		streamTarget = "";
+		streamRevealed = 0;
+		streamDone = false;
+		refs.genText.textContent = "";
+		if (!streamTimer) streamTimer = setInterval(streamTick, 50);
+	}
+
+	function streamFinish() {
+		streamDone = true;
+		streamTick();
+		if (!streamTimer && streamRevealed < streamTarget.length) {
+			streamTimer = setInterval(streamTick, 50);
+		}
+	}
+
 	async function generateNextLot() {
 		if (genStatus === "generating") return;
 		const controller = new AbortController();
@@ -363,7 +408,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		genStatus = "generating";
 		refs.genPreview.hidden = false;
 		refs.genPreview.open = true;
-		refs.genText.textContent = "";
+		streamReset();
 		updateGenControls(lastSnapshot);
 		try {
 			// Lazy: keeps Supabase + the OpenUI parser out of the curated path.
@@ -377,9 +422,18 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 				chaos: 7,
 				signal: controller.signal,
 				onText: (text) => {
-					refs.genText.textContent = text;
+					streamTarget = text;
 				},
 			});
+			streamFinish();
+			// Hold the deal until the reveal has caught up, so the lot never
+			// lands while its own ShowScript is still visibly streaming.
+			const drainDeadline = Date.now() + 5000;
+			while (streamRevealed < streamTarget.length && Date.now() < drainDeadline) {
+				if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+				await new Promise((resolve) => setTimeout(resolve, 100));
+			}
+			if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
 			const lot = adaptShowScriptToSoloLot(result.text, { theme });
 			if (!game.queueLot(lot)) throw new Error("Generated lot failed the solo shape check");
 			lastThemeId = theme.id;
@@ -389,6 +443,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			if (snap.phase === "ready" && snap.results.length === 0) game.newRun();
 			else if (snap.phase === "closed") game.nextLot();
 		} catch (error) {
+			streamDone = true;
 			genStatus = controller.signal.aborted ? "idle" : "failed";
 			setGenStatus(
 				controller.signal.aborted
