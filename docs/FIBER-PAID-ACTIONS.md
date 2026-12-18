@@ -1,6 +1,6 @@
 # Fiber paid actions — implementation design
 
-**Status:** implemented and end-to-end verified on testnet; final demo video and team details complete; CKBoost upload pending
+**Status:** implemented and end-to-end verified on testnet; final demo video and team details complete; CKBoost submission made 2026-12-15, pending admin review
 **Date:** 2026-12-14  
 **Payment evidence:** see `docs/FIBER-SPIKE.md`
 
@@ -51,7 +51,7 @@ Completed after capture:
 
 Still outstanding:
 
-- final CKBoost upload only (`docs/FIBER-SUBMISSION.md` and `docs/FIBER-CKBOOST-ANSWERS.md` are submission-ready; team is sneldao, solo).
+- nothing — CKBoost submission completed 2026-12-15 and is pending campaign-admin review (`docs/FIBER-SUBMISSION.md` and `docs/FIBER-CKBOOST-ANSWERS.md` record the submitted text).
 
 ## Product slice
 
