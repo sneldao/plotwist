@@ -1877,3 +1877,151 @@
 	max-width: 62%;
 	line-height: 1.25;
 }
+
+/* ---------- narrow viewports: the perform stage restacks ----------
+   Desktop is the primary stage; on phones the buyer instrument compresses
+   to a horizontal strip under the hero and cards go single-column so
+   nothing clips horizontally. */
+
+@media (max-width: 640px) {
+	.solo-shell[data-scene="perform"] .solo-stage {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr) auto;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-stage__topline {
+		grid-column: 1;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-stage__main {
+		padding: 2px 12px 6px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-stage__title h2 {
+		font-size: clamp(20px, 6.4vw, 30px);
+	}
+
+	.solo-shell[data-scene="perform"] .solo-motif {
+		font-size: 26px;
+	}
+
+
+	.solo-shell[data-scene="perform"] .solo-chyron {
+		font-size: 12px;
+		padding: 6px 10px;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-stage__network {
+		display: none;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-stage__topline {
+		gap: 8px;
+		padding: 5px 10px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-never-tag {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer {
+		border-left: none;
+		border-top: 2px dashed var(--pal-glow);
+		padding: 6px 12px 8px;
+		justify-content: flex-start;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer strong[data-buyer-name] {
+		font-size: 14px;
+		line-height: 1.2;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer__need {
+		font-size: 11px;
+		margin: 2px 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer__mood {
+		font-size: 20px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-buyer__tag {
+		font-size: 9px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-conv {
+		margin-top: 4px;
+		margin-bottom: 0;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-conv__track {
+		height: 16px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-conv__num {
+		font-size: 18px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-reaction {
+		font-size: 9px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-cards {
+		grid-template-columns: 1fr;
+		gap: 8px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-card {
+		min-height: 0;
+		padding: 10px 12px;
+		font-size: 13px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-card small {
+		font-size: 11px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-tray {
+		padding: 8px 10px 10px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-ring {
+		width: 48px;
+		height: 48px;
+	}
+
+	.solo-shell[data-scene="perform"] .solo-steps {
+		gap: 8px;
+		font-size: 8px;
+	}
+}
+
+/* nav is dead chrome mid-performance — the player is not switching modes
+   while pitching, and at narrow widths it forces the whole stage wide */
+.solo-shell[data-scene="perform"] .solo-nav {
+	display: none;
+}
+
+/* grid children may never force the fixed perform shell wider than the
+   viewport — min-width auto is the classic grid overflow culprit */
+.solo-shell[data-scene="perform"] > * {
+	min-width: 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage :where(.solo-stage__main, .solo-buyer, .solo-stage__hero, .solo-stage__title) {
+	min-width: 0;
+}
+
+.solo-shell[data-scene="perform"] .solo-stage__title h2 {
+	overflow-wrap: anywhere;
+}
