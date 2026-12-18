@@ -277,8 +277,43 @@
 	padding: 16px;
 }
 
-.solo-start {
+.solo-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 14px;
+	padding-bottom: 14px;
+	border-bottom: 3px dashed rgba(255, 248, 232, 0.4);
+}
+
+.solo-shell .solo-hero__cta {
+	background: #f6c95e;
+	color: #1d1812;
+	font-size: 19px;
+	font-weight: 900;
+	padding: 14px 24px;
+	box-shadow: 4px 4px 0 #e0641f;
+}
+
+.solo-shell .solo-hero__cta:active {
+	transform: translate(2px, 2px);
+	box-shadow: 2px 2px 0 #e0641f;
+}
+
+.solo-hero__sub {
+	flex: 1;
+	min-width: 240px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.45;
+	color: rgba(255, 248, 232, 0.85);
+}
+
+.solo-shell .solo-start {
 	background: #e0641f;
+	color: #fff8e8;
 	font-size: 18px;
 	padding: 14px 22px;
 }

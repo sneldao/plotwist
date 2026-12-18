@@ -139,6 +139,10 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			</section>
 
 			<section class="solo-action">
+				<div class="solo-hero" data-hero hidden>
+					<button type="button" class="solo-hero__cta" data-gen-hero>Generate my show</button>
+					<p class="solo-hero__sub">Live AI writes your next lot in seconds — product, secret brief, buyer twist — streaming right here. Or pitch the curated lot already dealt below.</p>
+				</div>
 				<div class="solo-howto" data-howto>
 					<strong>How it works</strong>
 					<span>1 · Sell the lot aloud (or hold to project) and pick an opening tactic.</span>
@@ -210,6 +214,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		actionHint: panel.querySelector("[data-action-hint]"),
 		cards: panel.querySelector("[data-cards]"),
 		source: panel.querySelector("[data-source]"),
+		hero: panel.querySelector("[data-hero]"),
+		genHero: panel.querySelector("[data-gen-hero]"),
 		genToggle: panel.querySelector("[data-gen-toggle]"),
 		genButton: panel.querySelector("[data-gen-button]"),
 		genCancel: panel.querySelector("[data-gen-cancel]"),
@@ -321,6 +327,7 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		genAbort = controller;
 		genStatus = "generating";
 		refs.genPreview.hidden = false;
+		refs.genPreview.open = true;
 		refs.genText.textContent = "";
 		updateGenControls(lastSnapshot);
 		try {
@@ -375,7 +382,20 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		refs.genButton.hidden =
 			!generatedMode || generating || snap.nextLotQueued || snap.phase === "run-complete" || lastLotClosed;
 		refs.genCancel.hidden = !generating;
-		if (!generating) refs.genPreview.hidden = genStatus !== "ready";
+		if (!generating) {
+			refs.genPreview.hidden = genStatus !== "ready";
+			if (genStatus === "ready") refs.genPreview.open = false;
+		}
+		// First-impression hero: offer live generation whenever the current
+		// lot is curated, nothing is queued or streaming, and the player is
+		// between pitches. Failure paths leave it visible for a retry.
+		refs.hero.hidden =
+			generating ||
+			snap.nextLotQueued ||
+			snap.lot?.source === "generated" ||
+			snap.phase === "run-complete" ||
+			lastLotClosed ||
+			(snap.phase !== "ready" && snap.phase !== "closed");
 	}
 
 	refs.genToggle.addEventListener("change", () => {
@@ -387,6 +407,11 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			setGenStatus("Generated lots on. The next lot will be a live ShowScript; curated remains the fallback.");
 		}
 		updateGenControls(lastSnapshot);
+	});
+	refs.genHero.addEventListener("click", () => {
+		generatedMode = true;
+		refs.genToggle.checked = true;
+		void generateNextLot();
 	});
 	refs.genButton.addEventListener("click", () => void generateNextLot());
 	refs.genCancel.addEventListener("click", () => genAbort?.abort());
