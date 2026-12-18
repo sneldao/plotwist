@@ -249,6 +249,15 @@ defaults need to change. `THESYS_API_KEY` remains a valid fallback secret, but
 Gateway is preferred whenever `THESYS_API_KEY` exists (with Nebius
 fallthrough above); both keys are present on the hosted project.
 
+`MONID_API_KEY` (optional) enables live trending topics in ShowScript
+generation: the function calls Monid's `litescrape /google/trends`
+endpoint (about $0.00015 per call, cached for 10 minutes per warm isolate,
+60 seconds after a failed fetch) and injects the top queries into the
+generation prompt. `MONID_TRENDS_GEO` (default `US`) selects the trends
+region. Without the key, or on any Monid failure, generation proceeds
+without trends. The `x-monid-trends` response header reports the number of
+topics injected.
+
 As of 2026-12-11 the generation and room migrations are pushed, the
 `showrunner` Edge Function is deployed/active, and the Nebius secrets are
 present on the hosted plotwist project. Deployment verification: an
