@@ -66,6 +66,7 @@ export function adaptShowScriptToSoloLot(source, { theme } = {}) {
 	const telemetry = props.telemetry?.props ?? {};
 	const twistA = props.audience?.props?.twistA?.props ?? {};
 	const twistB = props.audience?.props?.twistB?.props ?? {};
+	const verdict = props.verdict?.props ?? {};
 
 	const hash = hashText(`${stage.productName}|${twistA.id}|${twistB.id}`);
 	const openingBest = OPENING_ORDER[hash % OPENING_ORDER.length];
@@ -75,6 +76,12 @@ export function adaptShowScriptToSoloLot(source, { theme } = {}) {
 		id: `generated-${hash.toString(36)}`,
 		source: "generated",
 		motif: stage.visualMotif || "✦",
+		palette: stage.palette || "ember",
+		countdownLabel: stage.countdownLabel || "SECONDS LEFT",
+		voiceLabel: telemetry.voiceLabel || "VOICE",
+		deadAirLabel: telemetry.deadAirLabel || "DEAD AIR",
+		soldOutLine: verdict.soldOutLine || "",
+		flopLine: verdict.flopLine || "",
 		product: stage.productName,
 		flaw: seller.hiddenFlaw,
 		promise: stage.productPromise,
