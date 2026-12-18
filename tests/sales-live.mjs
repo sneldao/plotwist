@@ -87,6 +87,37 @@ try {
 	assert.deepEqual(receipts.map((x) => x.buyer_id), [ids[1]]);
 	console.log("PASS: independent buyers, private receipts, duplicate tap = one sale, Realtime SOLD 1 then database SOLD 2");
 
+	const paymentId = await ok(a.rpc("pt_sales_payment_request", {
+		p_code: code, p_pitch: first.pitchId,
+	}));
+	const requested = await state(a);
+	assert.equal(requested.myPayment.id, paymentId);
+	assert.equal(requested.myPayment.status, "requested");
+	assert.equal(requested.myPayment.amountShannons, "1000000");
+	assert.equal((await state(host)).paymentRequests.length, 1);
+	await assert.rejects(ok(host.rpc("pt_sales_payment_update_status", {
+		p_code: code, p_request: paymentId, p_status: "paid",
+	})), /before invoice creation/);
+	const paymentHash = `0x${"c".repeat(64)}`;
+	await ok(host.rpc("pt_sales_payment_attach_invoice", {
+		p_code: code,
+		p_request: paymentId,
+		p_invoice_address: `fibt-hosted-smoke-${paymentId}`,
+		p_payment_hash: paymentHash,
+		p_expiry_seconds: 300,
+	}));
+	assert.equal((await state(a)).myPayment.status, "invoice_created");
+	await ok(host.rpc("pt_sales_payment_update_status", {
+		p_code: code, p_request: paymentId, p_status: "paid",
+	}));
+	const paid = await state(host);
+	assert.equal(paid.paidApplauseCount, 1);
+	assert.equal(paid.paidApplauseShannons, "1000000");
+	assert.equal(paid.roomPaidApplauseCount, 1);
+	assert.equal(paid.roomPaidApplauseShannons, "1000000");
+	assert.equal((await state(b)).paidApplauseCount, 1);
+	console.log("PASS: payment request, host-only invoice attach and paid applause aggregate");
+
 	await waitForClose(await state(host));
 	assert.equal((await state(host)).phase, "closed");
 	await act(a, first.pitchId, "buy"); // Retry of a previously committed receipt.

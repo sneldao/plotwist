@@ -5,7 +5,7 @@ const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Expose-Headers": "x-showrunner-generation, x-showrunner-provider",
+  "Access-Control-Expose-Headers": "x-showrunner-generation, x-showrunner-provider, x-monid-trends",
 };
 
 type InferenceConfig = {
@@ -51,6 +51,109 @@ function inferenceConfigs(): InferenceConfig[] {
     });
   }
   return configs;
+}
+
+// Monid supplies live trending topics (Google Trends via litescrape) so
+// generated ShowScripts can riff on real current events. The API key stays
+// server-side; every failure degrades to no trends rather than blocking
+// generation. Module scope caches across warm isolates.
+const MONID_API_URL = "https://api.monid.ai";
+const MONID_PROVIDER = "litescrape";
+const MONID_ENDPOINT = "/google/trends";
+const TRENDS_CACHE_MS = 10 * 60 * 1000;
+const TRENDS_MISS_CACHE_MS = 60 * 1000;
+// /v1/run can hold the request open until the provider run finishes
+// (~5-12s observed), so the POST needs a longer timeout than poll GETs.
+const TRENDS_DEADLINE_MS = 20_000;
+const TRENDS_RUN_TIMEOUT_MS = 18_000;
+const TRENDS_POLL_MS = 1_500;
+
+let trendsCache: { topics: string[]; fetchedAt: number } | null = null;
+let trendsInflight: Promise<string[]> | null = null;
+
+function monidKey(): string | null {
+  return Deno.env.get("MONID_API_KEY")?.trim() || null;
+}
+
+async function monidRequest(path: string, init: RequestInit, timeoutMs = 8_000): Promise<unknown | null> {
+  const key = monidKey();
+  if (!key) return null;
+  try {
+    const response = await fetch(`${MONID_API_URL}${path}`, {
+      ...init,
+      headers: {
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        "x-monid-client": "plotwist-showrunner/1.0",
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function cleanTrendTopics(run: unknown): string[] {
+  const output = (run as { output?: { results?: unknown; trends?: unknown } })?.output;
+  const results = Array.isArray(output?.results) ? output.results : output?.trends;
+  if (!Array.isArray(results)) return [];
+  const seen = new Set<string>();
+  const topics: string[] = [];
+  for (const item of results) {
+    const raw = (item as { query?: unknown; name?: unknown });
+    const query = typeof raw?.query === "string" ? raw.query : raw?.name;
+    if (typeof query !== "string") continue;
+    const topic = query.replace(/[\r\n]+/g, " ").trim().slice(0, 80);
+    const dedupe = topic.toLowerCase();
+    if (topic.length < 3 || seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    topics.push(topic);
+    if (topics.length >= 8) break;
+  }
+  return topics;
+}
+
+async function pollMonidRun(runId: string, deadline: number): Promise<unknown | null> {
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, TRENDS_POLL_MS));
+    const run = await monidRequest(`/v1/runs/${encodeURIComponent(runId)}`, { method: "GET" });
+    const status = (run as { status?: string })?.status;
+    if (status === "COMPLETED") return run;
+    if (status === "FAILED" || status === "BLOCKED" || status === "STOPPED") return null;
+  }
+  return null;
+}
+
+async function loadTrendingTopics(): Promise<string[]> {
+  const key = monidKey();
+  if (!key) return [];
+  const cacheTtl = trendsCache?.topics.length ? TRENDS_CACHE_MS : TRENDS_MISS_CACHE_MS;
+  if (trendsCache && Date.now() - trendsCache.fetchedAt < cacheTtl) return trendsCache.topics;
+  if (trendsInflight) return trendsInflight;
+  trendsInflight = (async () => {
+    const deadline = Date.now() + TRENDS_DEADLINE_MS;
+    const geo = (Deno.env.get("MONID_TRENDS_GEO") ?? "US").toUpperCase();
+    const started = await monidRequest("/v1/run", {
+      method: "POST",
+      body: JSON.stringify({
+        provider: MONID_PROVIDER,
+        endpoint: MONID_ENDPOINT,
+        input: { queryParams: { geo, limit: 12 } },
+      }),
+    }, TRENDS_RUN_TIMEOUT_MS);
+    let run = started;
+    const status = (started as { status?: string } | null)?.status;
+    const runId = (started as { runId?: string } | null)?.runId;
+    if (status !== "COMPLETED" && runId) run = await pollMonidRun(runId, deadline);
+    const topics = run ? cleanTrendTopics(run) : [];
+    trendsCache = { topics, fetchedAt: Date.now() };
+    return topics;
+  })().finally(() => {
+    trendsInflight = null;
+  });
+  return trendsInflight;
 }
 
 function jsonResponse(message: string, status: number, extra: Record<string, string> = {}) {
@@ -101,6 +204,11 @@ Deno.serve(async (request) => {
     return jsonResponse(message, message.includes("rate limit") || message.includes("busy") ? 429 : 403);
   }
 
+  const trends = await loadTrendingTopics();
+  const trendLine = trends.length
+    ? `Live trending topics right now: ${trends.join("; ")}\nIf one fits the fiction, let it shape the product, a twist or the verdict; otherwise ignore it.\n`
+    : "";
+
   const upstreamAbort = new AbortController();
   request.signal.addEventListener("abort", () => upstreamAbort.abort(), { once: true });
 
@@ -123,7 +231,7 @@ Deno.serve(async (request) => {
         },
         body: JSON.stringify({
           model: inference.model,
-          input: `Host brief: ${brief}\nChaos level: ${chaos}/10\nGenerate one ShowScript now.`,
+          input: `Host brief: ${brief}\nChaos level: ${chaos}/10\n${trendLine}Generate one ShowScript now.`,
           instructions: inference.cloud ? SHOWRUNNER_CLOUD_SYSTEM_PROMPT : SHOWRUNNER_SYSTEM_PROMPT,
           stream: true,
           store: false,
@@ -221,6 +329,7 @@ Deno.serve(async (request) => {
       "x-accel-buffering": "no",
       "x-showrunner-generation": String(generationId),
       "x-showrunner-provider": usedProvider?.name ?? "unknown",
+      "x-monid-trends": String(trends.length),
     },
   });
 });

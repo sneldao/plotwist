@@ -1054,3 +1054,39 @@
 		}
 	}
 }
+
+/* Fiber payment rail status and paid-applause meter. */
+.pt-sales__fiber {
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 900;
+	font-size: clamp(10px, 1.1vw, 14px);
+	letter-spacing: 0.18em;
+	border: 2px solid var(--ink);
+	padding: 3px 7px;
+	background: var(--cream);
+}
+
+.pt-sales__fiber[data-status="online"] {
+	background: var(--orange);
+	color: var(--ink);
+}
+
+.pt-sales__fiber[data-status="offline"],
+.pt-sales__fiber[data-status="error"],
+.pt-sales__fiber[data-status="unavailable"] {
+	color: var(--cobalt);
+	border-color: var(--cobalt);
+}
+
+.pt-sales__applause .pt-sales__applausenum {
+	font-size: clamp(28px, 4.2vw, 62px);
+	color: var(--cobalt);
+}
+
+.pt-sales__applause-total {
+	font-family: "Courier New", Courier, monospace;
+	font-weight: 700;
+	font-size: clamp(11px, 1.2vw, 16px);
+	letter-spacing: 0.12em;
+	color: var(--ink);
+}

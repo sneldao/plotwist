@@ -104,7 +104,7 @@ function mountJoinForm(root) {
 	const intro = document.createElement("p");
 	intro.className = "sales-join__intro";
 	intro.textContent =
-		"Enter the code on the projector. When the pitch starts, tap once if you'd buy it. No payment.";
+		"Enter the code on the projector. When the pitch starts, tap once if you'd buy it. Paid applause is optional.";
 	const form = document.createElement("form");
 	form.className = "sales-join";
 	form.noValidate = true;
