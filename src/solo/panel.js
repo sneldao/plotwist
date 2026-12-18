@@ -4,6 +4,9 @@ import { createSoloGame } from "./machine.js";
 // NOTE: showrunner generation (generate.js → Supabase client, generated-lot.js
 // → OpenUI parser) is imported dynamically inside generateNextLot so the
 // curated solo path stays light and works fully offline.
+import { decodeText, writeLive } from "./fx-decode.js";
+import { createTransmission } from "./fx-transmission.js";
+import { createVoiceBands } from "./fx-voice.js";
 import { createTelemetryBridge, TELEMETRY_EVENT } from "./telemetry.js";
 import { createVoiceHighway } from "./voice-highway.js";
 import "./solo.css";
@@ -48,6 +51,9 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 
 	const panel = el(`
 		<main class="solo-shell" data-scene="deal">
+			<canvas class="solo-transmission" data-transmission aria-hidden="true"></canvas>
+			<div class="solo-air" data-air aria-hidden="true"></div>
+			<div class="solo-cut" data-cut aria-hidden="true"></div>
 			<header class="solo-mast">
 				<div class="solo-mast__bug">
 					<span class="solo-eyebrow">PLOTWIST · SOLO</span>
@@ -209,6 +215,9 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		</main>`);
 
 	const refs = {
+		transmission: panel.querySelector("[data-transmission]"),
+		air: panel.querySelector("[data-air]"),
+		cut: panel.querySelector("[data-cut]"),
 		runline: panel.querySelector("[data-runline]"),
 		clock: panel.querySelector("[data-clock]"),
 		clockLabel: panel.querySelector("[data-clock-label]"),
@@ -302,6 +311,29 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		}
 	}
 	const sfx = {
+		cut() {
+			// Signal-cut static: a short shaped noise burst, quieter than music
+			// but sharp enough to read as a transmission switching.
+			if (!soundOn) return;
+			const ctx = ensureAudio();
+			if (!ctx) return;
+			const len = Math.floor(ctx.sampleRate * 0.14);
+			const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+			const data = buffer.getChannelData(0);
+			for (let i = 0; i < len; i++) {
+				data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 1.6;
+			}
+			const src = ctx.createBufferSource();
+			src.buffer = buffer;
+			const filter = ctx.createBiquadFilter();
+			filter.type = "bandpass";
+			filter.frequency.value = 1800;
+			filter.Q.value = 0.7;
+			const env = ctx.createGain();
+			env.gain.value = 0.05;
+			src.connect(filter).connect(env).connect(ctx.destination);
+			src.start();
+		},
 		card() {
 			tone(520, 0.07, "triangle", 0.04);
 		},
@@ -605,6 +637,43 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	}
 	refs.start.addEventListener("click", () => game.startPitch());
 
+	// --- transmission + embodiment: the broadcast as a living medium ---
+	const transmission = createTransmission(refs.transmission);
+	const voiceBands = createVoiceBands();
+	let bandState = { level: 0, bass: 0, mid: 0, treble: 0 };
+
+	// One embodiment loop drives all voice-reactive surfaces: the shader
+	// field, the css strain variables and the highway texture. Runs
+	// continuously but costs nothing when silent — bands decay to zero and
+	// the var writes are no-ops.
+	let embodyRaf = 0;
+	let embodyLast = 0;
+	let lastWarp = "";
+	function embody(now) {
+		embodyRaf = requestAnimationFrame(embody);
+		const dt = embodyLast ? Math.min(0.1, (now - embodyLast) / 1000) : 0.016;
+		embodyLast = now;
+		const snap = lastSnapshot;
+		const live = snap && (snap.phase === "opening" || snap.phase === "pivot");
+		const rawLevel = analyser ? readMicLevel() : 0;
+		bandState = voiceBands.update(dt, {
+			analyser: live ? analyser : null,
+			level: rawLevel,
+			holdActive: live && holdActive,
+			now,
+		});
+		transmission.setEnergy(bandState.level * 0.7 + bandState.mid * 0.3, bandState.bass);
+		// CSS strain vars — quantized to avoid style recalc spam.
+		const warp = `${Math.round(bandState.bass * 20)}|${Math.round(bandState.level * 20)}|${Math.round(bandState.treble * 20)}`;
+		if (warp !== lastWarp) {
+			lastWarp = warp;
+			panel.style.setProperty("--bass", bandState.bass.toFixed(2));
+			panel.style.setProperty("--voice", bandState.level.toFixed(2));
+			panel.style.setProperty("--treble", bandState.treble.toFixed(2));
+		}
+	}
+	embodyRaf = requestAnimationFrame(embody);
+
 	// --- voice highway: the performer feedback centrepiece ---
 	const highway = createVoiceHighway(refs.highwayCanvas, () => {
 		const snap = lastSnapshot;
@@ -618,6 +687,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			level,
 			live,
 			danger: live && snap.energy.deadStreakMs > 2000,
+			bass: bandState.bass,
+			treble: bandState.treble,
 		};
 	});
 
@@ -743,6 +814,14 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			</div>`;
 		refs.verdict.querySelector("h2").textContent = verdictLine ||
 			(result.sold ? "The simulated buyer said yes." : "The simulated buyer walked.");
+		// The verdict is the last thing the showrunner writes this lot — it
+		// compiles too, stamp first like a slammed approval form.
+		decodeText(refs.verdict.querySelector(".solo-verdict__stamp"), result.sold ? "SOLD" : "UNSOLD", {
+			duration: 500,
+		});
+		decodeText(refs.verdict.querySelector("h2"), refs.verdict.querySelector("h2").textContent, {
+			duration: 800,
+		});
 		refs.verdict.querySelector(".solo-verdict__score").textContent =
 			`${Math.round(result.conviction)} conviction vs ${result.threshold} needed · ${result.lotScore} pts`;
 		const rows = [
@@ -813,6 +892,16 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 		if (panel.dataset.scene !== scene) {
 			panel.dataset.scene = scene;
 			window.scrollTo({ top: 0, behavior: "instant" });
+			// Broadcasts don't fade — the signal cuts. A static burst and a
+			// vertical-lock shudder as the new scene's transmission locks in.
+			if (prev && prev.phase !== snap.phase) {
+				sfx.cut();
+				refs.cut.classList.remove("solo-cut--active");
+				panel.classList.remove("solo-shell--locking");
+				void refs.cut.offsetWidth;
+				refs.cut.classList.add("solo-cut--active");
+				panel.classList.add("solo-shell--locking");
+			}
 		}
 		panel.classList.toggle("solo-shell--closing", snap.closeWindowOpen === true);
 		refs.neverTag.hidden = scene !== "perform";
@@ -832,14 +921,18 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 			refs.motif.textContent = snap.lot.motif;
 			refs.stage.dataset.palette = snap.lot.palette || "ember";
 			panel.dataset.palette = snap.lot.palette || "ember";
-			refs.product.textContent = snap.lot.product;
-			refs.flaw.textContent = snap.lot.flaw;
-			refs.promise.textContent = snap.lot.promise;
-			refs.persona.textContent = snap.lot.persona;
-			refs.hiddenFlaw.textContent = snap.lot.hiddenFlaw;
-			refs.forbidden.textContent = snap.lot.forbiddenClaim;
-			refs.recovery.textContent = snap.lot.recoveryLine;
-			refs.neverClaim.textContent = snap.lot.forbiddenClaim;
+			transmission.setPalette(snap.lot.palette || "ember");
+			// The deal compiles into existence: everything the showrunner wrote
+			// descrambles rather than appearing. Curated lots decode too — the
+			// language of the interface is authorship, not provenance.
+			decodeText(refs.product, snap.lot.product, { duration: 700 });
+			decodeText(refs.flaw, snap.lot.flaw, { duration: 900 });
+			decodeText(refs.promise, snap.lot.promise, { duration: 1000 });
+			decodeText(refs.persona, snap.lot.persona, { duration: 800 });
+			decodeText(refs.hiddenFlaw, snap.lot.hiddenFlaw, { duration: 950 });
+			decodeText(refs.forbidden, snap.lot.forbiddenClaim, { duration: 900 });
+			decodeText(refs.recovery, snap.lot.recoveryLine, { duration: 1000 });
+			decodeText(refs.neverClaim, snap.lot.forbiddenClaim, { duration: 700 });
 			refs.source.textContent = snap.lot.source === "generated" ? "GENERATED LOT · LIVE AI SHOWSCRIPT" : "CURATED LOT";
 			refs.source.dataset.source = snap.lot.source;
 			refs.voiceLabel.textContent = snap.lot.voiceLabel ? `${snap.lot.voiceLabel} ENERGY` : "VOICE ENERGY";
@@ -847,11 +940,19 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 
 		if (snap.buyer) {
 			refs.buyerCard.dataset.state = "revealed";
-			refs.buyerTag.textContent = `SIMULATED BUYER · BUYS AT ${snap.buyer.threshold}`;
-			refs.buyerName.textContent = snap.buyer.archetype;
-			refs.buyerNeed.textContent = snap.buyer.need;
+			writeLive(refs.buyerTag, `SIMULATED BUYER · BUYS AT ${snap.buyer.threshold}`);
+			// On the reveal frame the buyer's identity compiles out of glyph
+			// noise — the showrunner writes them into the show in real time.
+			if (prev && !prev.revealed && snap.revealed) {
+				decodeText(refs.buyerTag, `SIMULATED BUYER · BUYS AT ${snap.buyer.threshold}`, { duration: 650 });
+				decodeText(refs.buyerName, snap.buyer.archetype, { duration: 800 });
+				decodeText(refs.buyerNeed, snap.buyer.need, { duration: 1100 });
+				decodeText(refs.buyerObjection, snap.buyer.objection, { duration: 1000 });
+			}
+			writeLive(refs.buyerName, snap.buyer.archetype);
+			writeLive(refs.buyerNeed, snap.buyer.need);
 			refs.buyerObjection.hidden = false;
-			refs.buyerObjection.textContent = snap.buyer.objection;
+			writeLive(refs.buyerObjection, snap.buyer.objection);
 			refs.thresholdMarker.hidden = false;
 			refs.thresholdMarker.style.left = `${snap.buyer.threshold}%`;
 			refs.thresholdLabel.hidden = false;
@@ -979,6 +1080,8 @@ export function mountSolo(root, { practice = false, daily = false } = {}) {
 	return () => {
 		clearInterval(driver);
 		highway.dispose();
+		transmission.dispose();
+		cancelAnimationFrame(embodyRaf);
 		chartUnmount?.();
 		genAbort?.abort();
 		removeEventListener(TELEMETRY_EVENT, onExternalTelemetry);

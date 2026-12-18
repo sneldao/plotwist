@@ -56,17 +56,28 @@ export function createVoiceHighway(canvas, getState) {
 		ctx.lineTo(w, mid);
 		ctx.stroke();
 
+		// Frequency texture: bass swells the ribbon's amplitude, treble
+		// crackles its edges. A voice with body reads physically different
+		// from a thin one — the highway embodies, not just displays.
+		const bass = state.bass || 0;
+		const treble = state.treble || 0;
+		const tNow = now / 1000;
+
 		ctx.beginPath();
 		for (let i = 0; i < capacity; i++) {
 			const s = samples[(head + i) % capacity];
 			const x = (i / capacity) * w;
-			const amp = Math.max(s * 0.9, 0.015) * (h * 0.46);
+			const ripple = 1 + bass * 0.45 * Math.sin((i / capacity) * 21 + tNow * 6);
+			const jitter = treble * (h * 0.05) * Math.sin((i / capacity) * 160 + tNow * 31);
+			const amp = Math.max(s * 0.9, 0.015) * (h * 0.46) * ripple + jitter;
 			ctx.lineTo(x, mid - amp);
 		}
 		for (let i = capacity - 1; i >= 0; i--) {
 			const s = samples[(head + i) % capacity];
 			const x = (i / capacity) * w;
-			const amp = Math.max(s * 0.9, 0.015) * (h * 0.46);
+			const ripple = 1 + bass * 0.45 * Math.sin((i / capacity) * 21 + tNow * 6);
+			const jitter = treble * (h * 0.05) * Math.sin((i / capacity) * 160 + tNow * 31);
+			const amp = Math.max(s * 0.9, 0.015) * (h * 0.46) * ripple - jitter;
 			ctx.lineTo(x, mid + amp);
 		}
 		ctx.closePath();
@@ -74,6 +85,25 @@ export function createVoiceHighway(canvas, getState) {
 		ctx.globalAlpha = state.live ? 0.92 : 0.35;
 		ctx.fill();
 		ctx.globalAlpha = 1;
+
+		// Treble crackle: a sparse bright thread along the top edge when the
+		// voice has air in it.
+		if (state.live && treble > 0.08) {
+			ctx.beginPath();
+			for (let i = 0; i < capacity; i += 2) {
+				const s = samples[(head + i) % capacity];
+				const x = (i / capacity) * w;
+				const ripple = 1 + bass * 0.45 * Math.sin((i / capacity) * 21 + tNow * 6);
+				const jitter = treble * (h * 0.05) * Math.sin((i / capacity) * 160 + tNow * 31);
+				const amp = Math.max(s * 0.9, 0.015) * (h * 0.46) * ripple + jitter;
+				ctx.lineTo(x, mid - amp);
+			}
+			ctx.strokeStyle = "rgba(246, 234, 208, 0.5)";
+			ctx.lineWidth = Math.max(1, h * 0.008);
+			ctx.globalAlpha = Math.min(1, treble * 1.6);
+			ctx.stroke();
+			ctx.globalAlpha = 1;
+		}
 	}
 
 	raf = requestAnimationFrame(draw);
