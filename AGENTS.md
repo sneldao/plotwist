@@ -39,3 +39,9 @@ The active keychain account may be `udirobert`, which cannot push to `sneldao/pl
 ```sh
 git -c credential.helper= -c credential.helper='!f() { echo username=sneldao; echo "password=$(gh auth token --user sneldao)"; }; f' push origin main
 ```
+
+## Fiber submission freeze
+
+`fiber-paid-applause` is a live Fiber hackathon judge-review branch. Do not push, force-push, delete or rewrite it until results/admin review are complete and the user explicitly approves. As of 2026-12-19 the submitted GitHub head is `72fe216666405a521ae78de333fe367230b481fb`; the local rewritten housekeeping branch `96deab331e3ebe1ccec8d067ec8e6fa9385d5be3` must not replace it.
+
+The rewritten local history is not pushed. Because GitHub still references the pre-purge history through the submission branch and old `main`, avoid ordinary `git fetch`/`git pull` unless intentionally inspecting or restoring that archive; fetching can re-download the old video objects. Revisit remote cleanup only after the Fiber results/review are complete.
