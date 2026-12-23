@@ -1220,3 +1220,16 @@ Docs updated: `README.md`, `docs/LIVEWIRE.md`, and the paste-ready draft kit in
 commit/push, host the proof video, reconcile the exact live DEV template/tag,
 publish once, then record the post URL. Quantitative latency/dropout validation
 and a physical-room test remain incomplete.
+
+
+## 2026-12-23 — Livewire Presage post published
+
+The Round Two entry is now public:
+<https://dev.to/papajams/plotwist-livewire-a-30-second-sales-game-where-the-lamp-listens-52m>.
+It uses the exact DEV template, required `presagechallenge` tag, `electron` and
+`gamedev` tags, a 1000×420 cover image, the concise campfire framing, and an
+unlisted YouTube proof embed (<https://youtu.be/IJEPNabFWSE>). YouTube checks
+completed with no issues. AI disclosure is set to Fully Autonomous. Public curl
+verification returned HTTP 200 and the page HTML contains the video embed id,
+`presagechallenge`, and the campfire framing. Publication time shown by DEV:
+23 Dec 2026 16:59:48. Do not publish a second entry.

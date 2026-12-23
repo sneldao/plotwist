@@ -10,7 +10,8 @@ camera proof now exists; the design, privacy contract, remaining validation
 gates and implementation plan are in [docs/LIVEWIRE.md](docs/LIVEWIRE.md).
 Pulse/HRV displays and AI sales coaching are explicitly deferred behind the
 scope conditions documented there. Classic plotwist remains playable without
-a camera.
+a camera. The Round Two submission post is published at
+[DEV](https://dev.to/papajams/plotwist-livewire-a-30-second-sales-game-where-the-lamp-listens-52m).
 
 The [mystery-item and buyer-reveal plan](docs/PLOT-TWIST.md) covers the next
 version of the sales game. Try the single-device rehearsal at
