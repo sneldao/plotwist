@@ -1,10 +1,9 @@
 # Presage SmartSpectra Round Two submission kit
 
-**Status: draft, not submitted.** Deadline: **27 Dec 2026, 11:59 PM PST**.
-Recommended category: **Best Game or Interactive Experience**. The entry is
-also eligible for overall consideration. Do not submit until the repository is
-pushed, the video is hosted, and the exact DEV template/tag have been checked
-against the live contest page.
+**Status: submitted / published 23 Dec 2026.** Deadline: **27 Dec 2026,
+11:59 PM PST**. Category entered: **Best Game or Interactive Experience** plus
+overall consideration. Published post: <https://dev.to/papajams/plotwist-livewire-a-30-second-sales-game-where-the-lamp-listens-52m>. Demo video:
+<https://youtu.be/IJEPNabFWSE>. Do not publish a second DEV entry; only the first one counts.
 
 ## Evidence assets
 
@@ -15,6 +14,8 @@ against the live contest page.
 - Contact-sheet review artifact:
   `media/livewire-validation/livewire-proof-edit-contact.jpg` (local only).
 - Public repository: <https://github.com/sneldao/plotwist>
+- Published DEV post: <https://dev.to/papajams/plotwist-livewire-a-30-second-sales-game-where-the-lamp-listens-52m>
+- Unlisted demo video: <https://youtu.be/IJEPNabFWSE>
 - Classic public web game: <https://sneldao.github.io/plotwist/>
   (Livewire itself requires the local Electron host and a SmartSpectra key.)
 
@@ -191,16 +192,24 @@ or required for the classic web game.
 
 ---
 
-## Pre-publish checklist
+## Publication record
 
-- [ ] Commit and push the SmartSpectra validation, secure key storage, PiP,
-      normalization and documentation changes to `sneldao/plotwist`.
-- [ ] Confirm the public repo shows the current README setup instructions.
-- [ ] Host `livewire-proof-edit.mp4` somewhere embeddable (DEV upload or
-      unlisted YouTube) and replace the video placeholder.
-- [ ] Open the live DEV contest page in ego-browser, copy the exact required
-      template structure, and reconcile this draft with it.
-- [ ] Ensure the post carries `#presagechallenge`.
-- [ ] Publish once only; only the first DEV entry counts.
-- [ ] Save the published URL and submission receipt/date in this file and in
-      `/Users/udingethe/Dev/opportunities/project-contests.md`.
+- [x] SmartSpectra validation, secure key storage, PiP, normalization and
+      documentation changes are public on `sneldao/plotwist` `main` via
+      fast-forward commit `7857f4fb16363683d826ca4ab7de69496e15da89` (remote
+      history was not rewritten).
+- [x] The public repo shows the current README setup instructions.
+- [x] `livewire-proof-edit.mp4` was uploaded as an unlisted YouTube video:
+      <https://youtu.be/IJEPNabFWSE>. YouTube checks completed with no issues.
+- [x] The exact live DEV template was opened in ego-browser and the post uses
+      its required sections.
+- [x] The post carries `devchallenge`, `presagechallenge`, `electron` and
+      `gamedev`; required `#presagechallenge` is present.
+- [x] A 1000×420 cover image was uploaded and the article was rewritten to be
+      more concise/visual/relatable ("campfire for a sales pitch").
+- [x] AI disclosure is set to **Fully Autonomous** because the article text was
+      agent-generated with user direction rather than human-drafted.
+- [x] Published once at 23 Dec 2026 16:59:48:
+      <https://dev.to/papajams/plotwist-livewire-a-30-second-sales-game-where-the-lamp-listens-52m>
+- [x] Public verification: page HTTP 200; HTML contains the YouTube embed id,
+      `presagechallenge`, and the campfire framing.
