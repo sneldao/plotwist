@@ -1178,3 +1178,45 @@ ShowScript prompt for the Burn the Chat "Best Use of Monid" angle:
 
 Docs: `docs/supabase.md` secret notes and `AGENTS.md` server-only list
 updated. `deno check` clean; npm lint/tests unaffected (function-only change).
+
+## 2026-12-23 — Livewire first real-camera proof captured
+
+The SmartSpectra binary gate passed on the Electron host. A real Presage key
+was transferred without printing it in chat/shell output and is stored only in
+OS-encrypted Electron user-data storage; the plaintext transfer file was
+deleted and the temporary transfer IPC surface was removed after use. Livewire
+setup now reloads the key from encrypted storage and exposes **Forget key** for
+deletion.
+
+Live validation evidence:
+
+- SmartSpectra SDK 3.5.0 validated the key/subscription, opened the camera at
+  1280×720, reached steady/ok validation, and delivered face metrics during a
+  real pitch.
+- A partial-packet reducer defect was fixed: SmartSpectra often sends talking
+  and expression in separate packets, so absent channels are now omitted rather
+  than overwriting the last measured state with `null`. Regression coverage is
+  in `tests/livewire-normalize.test.js`.
+- First saved proof capture:
+  `media/livewire-validation/livewire-validation-20261223-151156.mp4`; short
+  edit: `media/livewire-validation/livewire-proof-edit.mp4`. The source run
+  shows consent, live camera PiP, warmth change, dead air and a receipt with
+  peak warmth 27, one 3.6s dead-air stretch and 0/3 secrets.
+- A later native-screen-recorded run reached peak warmth 67, zero dead-air
+  stretches and 2/3 secrets. The values were observed in-app; the native video
+  file still needs to be located/exported before it counts as an archival
+  artifact.
+- The replay placeholder hidden-attribute bug is fixed. The live PiP is
+  smaller, defaults to the top-right corner, is draggable/snapping, and swallows
+  click/pointer propagation so moving it does not activate the underlying board.
+- CDP/screencast recording at Retina scale depressed camera throughput below
+  SmartSpectra's validation threshold. Device-scale-factor 1 plus native OS
+  recording is the practical capture path; do not present scripted replay as
+  live evidence.
+
+Docs updated: `README.md`, `docs/LIVEWIRE.md`, and the paste-ready draft kit in
+`docs/PRESAGE-SUBMISSION.md`. Checks after the fixes: `npm test` 74/74,
+`npm run lint` clean, `npm run build` passes. Still open before submission:
+commit/push, host the proof video, reconcile the exact live DEV template/tag,
+publish once, then record the post URL. Quantitative latency/dropout validation
+and a physical-room test remain incomplete.

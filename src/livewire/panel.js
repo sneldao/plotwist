@@ -3,8 +3,6 @@ import { createReplayLivewireSource } from "./replay.js";
 import { createSmartSpectraLivewireSource } from "./smartspectra.js";
 import "./panel.css";
 
-const configuredKey = import.meta.env.VITE_SMARTSPECTRA_API_KEY ?? "";
-
 function publicError(state) {
 	if (!state.error) return "";
 	if (state.mode === "replay") return "Replay unavailable — classic mode continues.";
@@ -56,13 +54,14 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 				<label class="pt-livewire__key-label">SmartSpectra API key
 					<input class="pt-livewire__key" type="password" autocomplete="off" spellcheck="false" />
 				</label>
-				<p class="pt-livewire__privacy">Telemetry is disabled. Presage is contacted to validate the key and usage; plotwist uses only coarse game state.</p>
+				<p class="pt-livewire__privacy">Telemetry is disabled. Presage is contacted to validate the key and usage. In the desktop host the key is stored with operating-system encryption and Forget key deletes it; plotwist uses only coarse game state.</p>
 				<p class="pt-livewire__error" role="alert" hidden></p>
 				<details class="pt-livewire__diagnostics" hidden><summary>Diagnostics</summary><pre></pre></details>
 				<p class="pt-livewire__desktop-note" hidden>Live camera mode needs the Livewire desktop host. Scripted replay remains available.</p>
 				<div class="pt-livewire__actions">
 					<button type="button" class="pt-livewire__primary pt-livewire__continue">Continue to seller check</button>
 					<button type="button" class="pt-livewire__secondary pt-livewire__replay">Use scripted replay</button>
+					<button type="button" class="pt-livewire__tertiary pt-livewire__forget">Forget key</button>
 					<button type="button" class="pt-livewire__tertiary pt-livewire__close">Close</button>
 				</div>
 			</section>
@@ -135,6 +134,13 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 	cardsElement.className = "pt-livewire-cards";
 	cardsElement.setAttribute("aria-live", "polite");
 
+	const pipElement = document.createElement("div");
+	pipElement.className = "pt-livewire-pip";
+	pipElement.hidden = true;
+	pipElement.innerHTML = `
+		<video class="pt-livewire-pip__video" muted playsinline></video>
+		<span class="pt-livewire-pip__label">LOCAL CAMERA · ON-DEVICE · DRAG</span>`;
+
 	const ui = {
 		title: el.querySelector("#pt-livewire-title"),
 		badge: el.querySelector(".pt-livewire__badge"),
@@ -150,6 +156,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		continue: el.querySelector(".pt-livewire__continue"),
 		replay: el.querySelector(".pt-livewire__replay"),
 		close: el.querySelector(".pt-livewire__close"),
+		forget: el.querySelector(".pt-livewire__forget"),
 		agree: el.querySelector(".pt-livewire__agree"),
 		classic: el.querySelector(".pt-livewire__classic"),
 		back: el.querySelector(".pt-livewire__back"),
@@ -172,10 +179,70 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		stopReceipt: el.querySelector(".pt-livewire__stop-receipt"),
 	};
 
-	ui.key.value = configuredKey;
+	const pipVideo = pipElement.querySelector("video");
+	pipElement.dataset.position = "top-right";
+	let pipDrag = null;
+	pipElement.addEventListener("pointerdown", (event) => {
+		if (pipElement.hidden) return;
+		const parent = pipElement.offsetParent;
+		if (!parent) return;
+		const rect = pipElement.getBoundingClientRect();
+		pipDrag = {
+			pointerId: event.pointerId,
+			parent,
+			offsetX: event.clientX - rect.left,
+			offsetY: event.clientY - rect.top,
+		};
+		pipElement.setPointerCapture(event.pointerId);
+		pipElement.dataset.dragging = "true";
+		event.preventDefault();
+		event.stopPropagation();
+	});
+	pipElement.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+	});
+	pipElement.addEventListener("pointermove", (event) => {
+		if (!pipDrag || event.pointerId !== pipDrag.pointerId) return;
+		const parentRect = pipDrag.parent.getBoundingClientRect();
+		const rect = pipElement.getBoundingClientRect();
+		const x = Math.min(Math.max(event.clientX - parentRect.left - pipDrag.offsetX, 0), parentRect.width - rect.width);
+		const y = Math.min(Math.max(event.clientY - parentRect.top - pipDrag.offsetY, 0), parentRect.height - rect.height);
+		pipElement.style.left = `${x}px`;
+		pipElement.style.top = `${y}px`;
+		pipElement.style.right = "auto";
+		pipElement.style.bottom = "auto";
+	});
+	function finishPipDrag(event) {
+		if (!pipDrag || event.pointerId !== pipDrag.pointerId) return;
+		const parentRect = pipDrag.parent.getBoundingClientRect();
+		const rect = pipElement.getBoundingClientRect();
+		const centerX = rect.left + rect.width / 2 - parentRect.left;
+		const centerY = rect.top + rect.height / 2 - parentRect.top;
+		const horizontal = centerX < parentRect.width / 2 ? "left" : "right";
+		const vertical = centerY < parentRect.height / 2 ? "top" : "bottom";
+		pipElement.dataset.position = `${vertical}-${horizontal}`;
+		pipElement.style.left = "";
+		pipElement.style.top = "";
+		pipElement.style.right = "";
+		pipElement.style.bottom = "";
+		pipElement.dataset.dragging = "false";
+		pipDrag = null;
+	}
+	pipElement.addEventListener("pointerup", finishPipDrag);
+	pipElement.addEventListener("pointercancel", finishPipDrag);
+
 	ui.key.addEventListener("input", () => {
 		renderOverlay(latestState ?? controller.snapshot());
 	});
+	if (typeof window.__plotwistHost?.getSmartSpectraKey === "function") {
+		window.__plotwistHost.getSmartSpectraKey().then((storedKey) => {
+			if (storedKey && !ui.key.value) {
+				ui.key.value = storedKey;
+				renderOverlay(latestState ?? controller.snapshot());
+			}
+		}).catch(() => {});
+	}
 	let stage = "off";
 	let gamePhase = "ready";
 	let latestState = null;
@@ -278,8 +345,18 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		if (state.stream !== lastStream) {
 			lastStream = state.stream;
 			ui.preview.srcObject = state.stream;
-			if (state.stream) ui.preview.play().catch(() => {});
+			pipVideo.srcObject = state.stream;
+			if (state.stream) {
+				ui.preview.play().catch(() => {});
+				pipVideo.play().catch(() => {});
+			}
 		}
+		pipElement.hidden = !(
+			state.running &&
+			state.mode === "live" &&
+			state.stream &&
+			stage === "live"
+		);
 		const replayMode = state.mode === "replay";
 		ui.preview.hidden = !state.stream || replayMode;
 		ui.outline.hidden = replayMode;
@@ -353,8 +430,25 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		stage = "off";
 		if (latestState) renderOverlay(latestState);
 	});
-	ui.continue.addEventListener("click", () => {
-		if (!ui.key.value.trim()) return;
+	ui.forget.addEventListener("click", async () => {
+		try {
+			await window.__plotwistHost?.clearSmartSpectraKey?.();
+		} catch {}
+		ui.key.value = "";
+		renderOverlay(latestState ?? controller.snapshot());
+	});
+	ui.continue.addEventListener("click", async () => {
+		const apiKey = ui.key.value.trim();
+		if (!apiKey) return;
+		ui.error.hidden = true;
+		try {
+			await window.__plotwistHost?.storeSmartSpectraKey?.(apiKey);
+		} catch {
+			ui.error.textContent = "The key could not be stored in encrypted host storage. It was not saved.";
+			ui.error.hidden = false;
+			renderOverlay(latestState ?? controller.snapshot());
+			return;
+		}
 		stage = "sellerConsent";
 		if (latestState) renderOverlay(latestState);
 	});
@@ -407,6 +501,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		launcher,
 		stopButton,
 		cardsElement,
+		pipElement,
 		controller,
 		reset() {
 			controller.reset();
@@ -431,6 +526,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 			launcher.remove();
 			stopButton.remove();
 			cardsElement.remove();
+			pipElement.remove();
 		},
 	};
 }

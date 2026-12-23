@@ -19,3 +19,6 @@ supabase/.branches/
 *.m4v
 *.avi
 *.mkv
+
+# Local capture/contact-sheet artifacts are distributed externally, never committed.
+media/

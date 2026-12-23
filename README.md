@@ -3,13 +3,14 @@
 **Sell me this lamp.** One seller has 30 seconds. Everyone else taps **I'd buy it**
 when they're convinced. Watch the first sale land while the seller is still talking.
 
-**Livewire mode** is the in-progress Presage SmartSpectra Round Two direction:
-the consenting seller's live talking and expression signals keep the lamp lit,
-drain it during dead air, and unlock secret selling points. The design,
-privacy contract, validation gates and implementation plan are in
-[docs/LIVEWIRE.md](docs/LIVEWIRE.md). Pulse/HRV displays and AI sales coaching
-are explicitly deferred behind the scope conditions documented there. Classic
-plotwist remains playable without a camera.
+**Livewire mode** is the Presage SmartSpectra Round Two direction: the
+consenting seller's live talking and expression signals keep the lamp lit,
+drain it during dead air, and unlock secret selling points. The first real
+camera proof now exists; the design, privacy contract, remaining validation
+gates and implementation plan are in [docs/LIVEWIRE.md](docs/LIVEWIRE.md).
+Pulse/HRV displays and AI sales coaching are explicitly deferred behind the
+scope conditions documented there. Classic plotwist remains playable without
+a camera.
 
 The [mystery-item and buyer-reveal plan](docs/PLOT-TWIST.md) covers the next
 version of the sales game. Try the single-device rehearsal at
@@ -93,6 +94,8 @@ See the [build handoff](docs/BUILDER-DAY.md), [live verification log](docs/PROGR
 and [Supabase setup](docs/supabase.md). At Builder Day the room votes decide the
 top three, who pitch to the judges for the city winner.
 
+The Mindcase contest assessment is in [docs/BREAK-THE-FEED.md](docs/BREAK-THE-FEED.md).
+
 ## Prerequisites
 
 - Node.js 22.12+ (Vite 8 requirement)
@@ -122,9 +125,10 @@ npm run evaluate:showrunner -- --count 20  # requires local NEBIUS_API_KEY or TH
 The homepage sample runs locally; its counter never includes real buyers.
 It needs no keys. Live rooms need a Supabase URL and publishable
 key at build time; players join anonymously. Livewire also needs a
-SmartSpectra API key entered in host setup before seller consent. For local
-development only it may be supplied as `VITE_SMARTSPECTRA_API_KEY`; because
-Vite embeds `VITE_*` values in the client bundle, never use that variable in a
-public or production build. When running the Electron host from local files,
+SmartSpectra API key entered in host setup before seller consent. The Electron
+host stores it in the operating system's encrypted local storage and the
+Livewire setup sheet includes a **Forget key** action. The key is never committed
+and must not be placed in a `VITE_*` variable or public build. When running the
+Electron host from local files,
 set `VITE_PLOTWIST_PUBLIC_URL` at build time so buyer QR codes point at the
 public web deployment rather than `file://`.

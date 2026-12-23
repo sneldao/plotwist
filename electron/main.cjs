@@ -1,5 +1,6 @@
+const fs = require("node:fs");
 const path = require("node:path");
-const { app, BrowserWindow, ipcMain, session } = require("electron");
+const { app, BrowserWindow, ipcMain, safeStorage, session } = require("electron");
 
 if (app.isPackaged && !process.env.SMARTSPECTRA_CAPI_PATH) {
 	const lib = {
@@ -19,6 +20,37 @@ const {
 	fiberNodeInfo,
 } = require("./fiber-rpc.cjs");
 
+
+function smartSpectraKeyStorePath() {
+	return path.join(app.getPath("userData"), "smartspectra-api-key.enc");
+}
+
+async function storeSmartSpectraKey(apiKey) {
+	const normalized = typeof apiKey === "string" ? apiKey.trim() : "";
+	if (normalized.length < 12 || normalized.length > 512 || /\s/.test(normalized)) {
+		throw new Error("SmartSpectra API key is missing or malformed");
+	}
+	if (!safeStorage.isEncryptionAvailable()) {
+		throw new Error("Operating-system encryption is unavailable");
+	}
+	const encrypted = safeStorage.encryptString(normalized);
+	const destination = smartSpectraKeyStorePath();
+	const temporary = `${destination}.${process.pid}.tmp`;
+	await fs.promises.mkdir(path.dirname(destination), { recursive: true, mode: 0o700 });
+	await fs.promises.writeFile(temporary, encrypted, { mode: 0o600 });
+	await fs.promises.rename(temporary, destination);
+	await fs.promises.chmod(destination, 0o600).catch(() => {});
+}
+
+async function readSmartSpectraKey() {
+	try {
+		const encrypted = await fs.promises.readFile(smartSpectraKeyStorePath());
+		if (!safeStorage.isEncryptionAvailable()) return "";
+		return safeStorage.decryptString(encrypted);
+	} catch {
+		return "";
+	}
+}
 
 const PRESAGE_ENDPOINTS = [
 	"https://api.physiology.presagetech.com",
@@ -50,6 +82,12 @@ async function prewarmPresageNetwork() {
 }
 
 ipcMain.handle("plotwist:prewarm-presage", () => prewarmPresageNetwork());
+ipcMain.handle("plotwist:store-smartspectra-key", (_event, apiKey) => storeSmartSpectraKey(apiKey));
+ipcMain.handle("plotwist:get-smartspectra-key", () => readSmartSpectraKey());
+ipcMain.handle("plotwist:clear-smartspectra-key", async () => {
+	await fs.promises.rm(smartSpectraKeyStorePath(), { force: true });
+	return { cleared: true };
+});
 ipcMain.handle("plotwist:fiber-node-info", () =>
 	fiberNodeInfo({ rpcUrl: process.env.FIBER_RPC_URL }),
 );
