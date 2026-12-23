@@ -13,6 +13,8 @@ announced 22 Dec. Target submission: **18–19 Dec**.
 > linked as the bigger vision. Historical room-mode plans live in git history
 > and [docs/BURN-DEMO.md](BURN-DEMO.md).
 
+> **19 Dec film update:** Solo leads. The final reveal shows the same Apology Toaster brief in multiplayer, with an audience vote driving the projector and seller cue. This is a local multi-view capture, not footage of a physical crowd.
+
 This file is the paste-ready kit: competitive positioning, form copy, the solo
 film script, launch posts, and checklist. Design and evidence contract live in
 [docs/BURN-THE-CHAT.md](BURN-THE-CHAT.md); solo design rationale in
@@ -52,19 +54,18 @@ scores whether you improvised your way out. The defensible claim:
 > **Most generative UI serves its user. plotwist's turns on them.**  
 > **AI wrote the product, the brief and the buyer. You have 30 seconds. Sell.**
 
-The multiplayer room mode (same pipeline, crowd votes the twist across physical
-phones) remains live and linked as the bigger vision — but the submission stands
-on the solo game anyone can play in one browser tab, alone, right now.
+Lead with the solo game anyone can try in one tab. Then show what changes when
+friends can interrupt the pitch.
 
 ## Submission form copy (paste-ready, solo-first)
 
 **Title**
 
-> plotwist — the AI-generated pitch gauntlet. Generative UI that turns on its user.
+> plotwist — AI-generated pitch gauntlet. Generative UI that turns on its user.
 
 **Short description** (~2 sentences, leaderboard card)
 
-> Most generative UI serves its user. plotwist's sabotages them: one prompt writes a 30-second game show around you — absurd product, secret seller brief, a buyer who reveals themselves mid-pitch — then scores your improvised performance out loud. AI wrote the product, the brief and the buyer. You have 30 seconds. Sell.
+> One prompt. A game show. Play alone or turn the room into the interface. In solo, OpenUI deals you an absurd product, a secret brief and a simulated buyer who appears ten seconds into your pitch. In multiplayer, your friends choose the twist. You have 30 seconds. Sell. Play: https://sneldao.github.io/plotwist/?mode=solo
 
 **Long description**
 
@@ -76,7 +77,7 @@ on the solo game anyone can play in one browser tab, alone, right now.
 >
 > Before each generation, the Edge Function pulls live trending topics through Monid and injects them into the prompt — so generated products, twists and verdicts can riff on what is actually happening today. This applies to solo lots too: they are generated through the same pipeline.
 >
-> The same ShowScript pipeline also drives a multiplayer room mode (host + projector + audience phones voting the twist mid-pitch, linked below) — the physical-room vision the solo game grew out of. The solo game is the artifact anyone can play right now, alone, in one tab.
+> In multiplayer, one OpenUI ShowScript gives the host a console, the seller a private brief and the audience a vote on their phones. The winning option takes over the projector and gives the seller a cue to improvise. The same phones then become buy buttons. No chat box anywhere.
 >
 > Built with OpenUI Lang + `@openuidev/react-lang` + `@openuidev/react-ui`, Supabase (Anonymous Auth, Postgres, Realtime, Edge Function generation), Monid live-trends integration, and a pure reducer game core (clock-injected, fully tested — no randomness decides the sale). No account, no install, no camera required; mic amplitude is optional, processed locally, never recorded or uploaded.
 
@@ -91,26 +92,19 @@ on the solo game anyone can play in one browser tab, alone, right now.
 
 **Monid use (Best Use of Monid, $1,500):** the showrunner Edge Function calls Monid's `litescrape /google/trends` endpoint on every generation (10-minute cache, graceful fallback) and injects up to 8 live trending queries into the ShowScript prompt. Verified live on production 18 Dec via the `x-monid-trends: 8` response header on a real generation. Implementation: `supabase/functions/showrunner/index.ts`; notes in `docs/supabase.md`.
 
-## Film script — solo, 60 seconds (main Wildcard submission)
+## Film — solo first, multiplayer reveal (62 seconds)
 
-Everything is filmable by one person: screen capture (16:9, 1080p) of the
-deployed `?mode=solo` page plus **live voice performance** — the voice is the
-product, so the mic must be on and the energy meter visibly moving. Optional
-small webcam inset of the performer in a corner during the pitch beat if it
-cuttingly helps, but screen + voice is sufficient. **Use generated lots only**,
-never the curated deck, and keep the streaming OpenUI Lang readable on screen
-for ≥3 seconds.
+| Time | Picture and sound |
+| --- | --- |
+| 0–7.3s | Wedding caterers interrupt the pitch. Cut back to the radial stage. |
+| 7.3–18s | The buyer brief and 3.5 seconds of real OpenUI Lang give way to Apology Toaster. “One prompt in. A game show out. No chat box anywhere.” |
+| 18–52.5s | Pitch, buyer reveal, pivot and itemised SOLD verdict. |
+| 52.5–57.1s | “One program. Every interface in the room.” The audience picks THE PLATE IS LATE. The projector announces it; the seller gets “Blame the clock, then hand over the apology slice.” |
+| 57.1–62s | Play solo / host a room. |
 
-| Time | Picture | Action / Audio | Burned-in caption |
-| --- | --- | --- | --- |
-| **0–3s COLD OPEN** | Mid-pitch: the buyer card flips from UNKNOWN BUYER to the revealed buyer mid-sentence | Performer stumbles/laughs live; reaction line on screen | “Ten seconds in, your buyer reveals themselves.” |
-| **3–8s PREMISE** | Fast montage: verdict receipt breakdown, GENERATED LOT badge, daily lot | Voiceover: “AI writes a game show around you. You have 30 seconds to survive it.” | “Generative UI that turns on its user.” |
-| **8–15s GENERATION** | Click **Generate my show**; streaming preview auto-opens | **OpenUI Lang visibly streaming ≥3s** — real generation provenance | “One click. Live OpenUI Lang writes the lot.” |
-| **15–22s THE DEAL** | Generated lot deals: product card + secret seller brief (hidden flaw, never-claim, if-cornered) | Voiceover: “A product you didn't choose. A claim you can't make. A buyer you can't see.” | “Your secret brief. Their hidden threshold.” |
-| **22–38s THE PITCH** | Live performance: start pitch, opening tactic card, energy meter moving with voice, buyer reveal slam at 10s, pivot card played | Real improvised pitch audio — this is the emotional payload | “Pitch aloud. Pivot when the twist lands.” |
-| **38–48s THE CLOSE** | Final 5s window: closer card, conviction bar vs threshold marker, buzzer | Performance peaks; SOLD/UNSOLD lands | “Beat their threshold before the buzzer.” |
-| **48–55s THE RECEIPT** | Verdict receipt, itemized: opening / energy / pivot / closer / dead air | Voiceover: “Every point explained. No AI judging your words — just the math of your performance.” | “Deterministic scoring. Every loss explainable.” |
-| **55–60s END CARD** | Run-complete rank screen → end card with URL | “New lots generated every run. Daily lot tomorrow. Free, one tab, no account.” | “plotwist — AI wrote the show. You have 30 seconds. Sell. sneldao.github.io/plotwist/?mode=solo” |
+**18-second room companion:** Show the product, seller brief, vote, projector takeover and cue, then follow the audience's buy action to the first sale.
+
+**Capture notes:** The solo take uses the deployed game with hold-to-project and a scripted, dubbed pitch. For multiplayer, the generated ShowScript was transcribed from that take and replayed through the real room views against an isolated local PostgreSQL database. The vote and in-game buy are automated interactions by one test audience member, not evidence of a physical playtest.
 
 **15-second vertical cut (9:16 for X):** 0–3s buyer reveal slam + reaction →
 3–8s generation streaming flash → 8–12s pitch energy + conviction climbing →
@@ -130,15 +124,21 @@ for ≥3 seconds.
 
 ## Launch copy
 
-### X — main post (publish natively with the 60s video, submit same hour)
+### X — main post (62-second film)
 
-> Most generative UI serves its user. Mine sabotages them.
+> Most generative UI serves you. Mine turns on you.
 >
-> plotwist for @openuidev's Burn the Chat: one OpenUI prompt writes a 30-second game show around you — absurd product, secret brief, a buyer who reveals themselves mid-pitch. You improvise aloud, it scores the math of your performance. AI wrote the show. You have 30 seconds. Sell.
+> OpenUI wrote the product, the brief and the buyer. You have 30 seconds. Sell. Or bring friends and let them pick the twist.
 >
-> Play it: https://sneldao.github.io/plotwist/?mode=solo
+> @openuidev #BurnTheChat
+> Play: https://sneldao.github.io/plotwist/?mode=solo
 > Vote: [burnthechat project link]
-> #BurnTheChat
+
+### X — room reply (18-second demo)
+
+> One OpenUI script. Your friends vote on their phones. The winning twist hits the big screen and you get a secret cue. Keep selling.
+>
+> Host: https://sneldao.github.io/plotwist/?mode=showrunner
 
 ### X — follow-up thread (reply carries the 15s vertical cut)
 
@@ -158,6 +158,15 @@ for ≥3 seconds.
 
 > Quick favour — I entered OpenUI's Burn the Chat with plotwist (AI writes a 30-second game show around you and scores your improvised sales pitch — it's ridiculous and genuinely good practice). Voting closes 21 Dec — would love a look/vote if it makes you laugh: [link].
 
+## Submission record — 19 Dec 2026
+
+- Burn the Chat project: https://www.burnthechat.com/leaderboard/?project=e7e2f92f-7243-49a2-ab4b-9cc9cd03a9fe
+- Public project API status at submission check: `accepted`, track `wildcard`, leaderboard rank 307, 0 upvotes; post verification remained in progress (`verified: false`, submissions page state `VERIFYING`) after submission.
+- YouTube demo (unlisted): https://youtu.be/W6I3OUHCw98 — 62 seconds, playback verified.
+- Required X post: https://x.com/thisyearnofear/status/2134280338096414774 — 62-second film attached; `@openuidev` and the project vote link verified in the rendered post.
+- X room-demo reply: https://x.com/thisyearnofear/status/2134282096285716764 — 18-second multiplayer companion attached.
+- Maker name shown publicly as `Papa Jams`.
+
 ## Schedule (18 → 22 Dec)
 
 | Day | Do |
@@ -174,12 +183,12 @@ for ≥3 seconds.
 - [x] Generate-my-show hero CTA shipped; streaming preview auto-opens during generation
 - [x] Production verified: `x-monid-trends: 8` on live generation (18 Dec)
 - [x] `npm test` (73/73), `npm run lint` green
-- [ ] GitHub Pages deploy of hero CTA confirmed live on `?mode=solo`
-- [ ] 60s film shot with live voice performance, generated lots only, OpenUI Lang stream readable ≥3s
+- [x] GitHub Pages deploy of hero CTA confirmed live on `?mode=solo` (19 Dec: page 200; live panel bundle contains “Generate my show”)
+- [x] 62s solo-first film and 18s room companion rendered; review before publishing
 - [ ] 15s vertical cut edited; legibility checked at 360px width muted
-- [ ] Build saved on `burnthechat.com` under **Wildcard** with solo-first title/description
-- [ ] Public X post tagging **@openuidev** with the project link (required for the entry to count)
-- [ ] Entry verified/accepted on leaderboard (confirming first-150 credits eligibility)
+- [x] Build saved on `burnthechat.com` under **Wildcard** with solo-first title/description — public API reports `status: accepted`
+- [x] Public X post tagging **@openuidev** with the project link (required for the entry to count): https://x.com/thisyearnofear/status/2134280338096414774
+- [x] Entry accepted on leaderboard (public project API, 19 Dec); post verification remained in progress after submission (`VERIFYING`), and the credit pool was already shown as fully claimed
 
 ## Honest limitations (keep accurate in every public copy)
 

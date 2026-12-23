@@ -49,8 +49,8 @@ export function normalizeSmartSpectraFace(metrics, fallbackAt) {
 
 	return {
 		at,
-		talking,
-		happy,
+		...(talking === null ? {} : { talking }),
+		...(happy === null ? {} : { happy }),
 		signal: "ok",
 		talkingStable: talkingSample?.stable ?? null,
 		expressionStable: expressionSample?.stable ?? null,

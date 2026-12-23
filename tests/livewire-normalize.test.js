@@ -46,6 +46,31 @@ test("handles enum names and missing expression data", () => {
 	assert.equal(sample.talkingStable, false);
 });
 
+
+test("packets without one face channel omit it so the reducer keeps the last measured state", () => {
+	const expressionOnly = normalizeSmartSpectraFace(
+		{
+			face: {
+				expression: [{ stable: true, timestamp: us(30000), scores: [{ type: 5, confidence: 91 }] }],
+			},
+		},
+		0,
+	);
+	assert.equal(expressionOnly.happy, 0.91);
+	assert.equal("talking" in expressionOnly, false);
+
+	const talkingOnly = normalizeSmartSpectraFace(
+		{
+			face: {
+				talking: [{ detected: true, stable: true, timestamp: us(30100) }],
+			},
+		},
+		0,
+	);
+	assert.equal(talkingOnly.talking, true);
+	assert.equal("happy" in talkingOnly, false);
+});
+
 test("returns null for empty or unusable face payloads", () => {
 	assert.equal(normalizeSmartSpectraFace({}, 100), null);
 	assert.equal(normalizeSmartSpectraFace({ face: { talking: [{}] } }, 100), null);

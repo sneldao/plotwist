@@ -244,6 +244,7 @@ export function mountSalesStage(root, show, { rehearsal = false } = {}) {
 		controls.insertBefore(livewire.stopButton, ui.sound);
 		controls.insertBefore(livewire.launcher, livewire.stopButton);
 		el.querySelector(".pt-sales__art").insertBefore(livewire.cardsElement, ui.title);
+		el.querySelector(".pt-sales__art").append(livewire.pipElement);
 		el.append(livewire.element);
 	}
 

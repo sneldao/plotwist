@@ -1,10 +1,11 @@
 # Livewire mode — SmartSpectra direction
 
-**Status: Stagehand first pass, receipt statistics and SmartSpectra
-correctness fixes are implemented locally; live camera evidence is still
-missing.** This document is the design and evidence contract for turning
-plotwist into a Round Two Presage SmartSpectra entry. Do not describe the live
-SmartSpectra mechanics as validated until the matrix below has real entries.
+**Status: first live-camera proof captured; full validation matrix still
+incomplete.** Real SmartSpectra capture has now driven the sales board, but the
+quantitative latency/dropout matrix below is not finished. This document is the
+design and evidence contract for turning plotwist into a Round Two Presage
+SmartSpectra entry. Public copy must distinguish the captured proof from the
+remaining unmeasured cases.
 
 ## Premise
 
@@ -176,7 +177,8 @@ The Electron shell should load the same sales host UI, with these constraints:
 - no SmartSpectra API key committed;
 - replay/fixture mode clearly labelled and visually distinct from live capture;
 - the custom Electron preload chains the SmartSpectra preload and exposes only
-  the plotwist host bridge needed for Presage network prewarming;
+  the plotwist host bridge needed for Presage network prewarming and encrypted
+  local key storage/deletion;
 - context isolation remains enabled and Node integration remains disabled in
   the renderer;
 - `sandbox: false` is a documented exception (13 Dec audit): the SmartSpectra
@@ -229,21 +231,60 @@ For every metric used, record:
 Add reducer tests using scripted event streams before tuning visuals. Add a
 recorded metrics-only replay fixture once the payload shape is proven.
 
+## 23 Dec real-camera observations
+
+First successful evidence, all on the Electron host with SmartSpectra SDK 3.5.0
+and telemetry disabled:
+
+- The Presage key validated, camera opened at 1280×720, validation reached the
+  steady/ok state, and face metrics arrived while the seller performed.
+- A reducer defect was found and fixed: SmartSpectra packets often contain only
+  one face channel, so absent talking/expression channels must be omitted rather
+  than written as `null` over the last measured state. Regression coverage is in
+  `tests/livewire-normalize.test.js`.
+- The first saved proof recording is
+  `media/livewire-validation/livewire-validation-20261223-151156.mp4` (local,
+  ignored by git). It shows consent, live camera PiP, warmth change, dead air,
+  and a receipt with peak warmth 27, one dead-air stretch of 3.6 seconds, and
+  0/3 secrets. `media/livewire-validation/livewire-proof-edit.mp4` is the short
+  edit prepared from that capture.
+- A later native-screen-recorded run reached the receipt with peak warmth 67,
+  zero dead-air stretches, and 2/3 secrets unlocked. The in-app receipt values
+  were observed directly; locate or export the user's native recording before
+  treating it as an archival artifact.
+- The first recording exposed two presentation defects now fixed: the replay
+  placeholder could remain visible over live preview because author CSS
+  overrode the `hidden` attribute, and the live PiP default position overlapped
+  the secret-card/instruction zone. The PiP now defaults to the top corner,
+  is smaller, and can be dragged/snapped between corners.
+- Screen capture itself can depress camera throughput. CDP/screencast recording
+  at Retina scale caused low-frame-rate validation and timestamp-gap failures;
+  forcing the Electron host to device scale factor 1 and using native OS screen
+  recording were the workarounds. Do not use scripted replay as a substitute
+  for live evidence.
+
+Still unmeasured: exact talking-sample coverage, measurement latency, dropout
+statistics, false activation rate, small-screen behavior, Bright Idea unlock,
+and a physical multi-person room test. The proof is sufficient to continue the
+entry; it is not yet the complete validation matrix.
+
 ## Implementation milestones
 
 1. **Reducer spike — implemented:** pure Livewire state machine, thresholds,
    decay, unlocks, lost-signal behavior, receipt statistics and node:test
    coverage.
-2. **Host shell — implemented, live capture unproven:** Electron loads the
+2. **Host shell — implemented, first live capture proven:** Electron loads the
    sales host board; SmartSpectra starts only after consent; replay mode can
    drive the same reducer; host-arrival-time ordering and Presage prewarm are
-   implemented but still need a successful real-camera run.
+   implemented. The API key is stored through operating-system encryption and
+   can be deleted from the setup sheet.
 3. **Stagehand presentation — first pass implemented:** setup/consent/framing
    overlay, compact live scoreboard, ON AIR transition, unlocked secret cards,
    dead-air dimming and summary receipt. Browser/device visual review is still
    needed.
-4. **Signal proof — not started:** validation matrix with real camera
-   observations, frame-rate measurements and one recorded fixture.
+4. **Signal proof — first pass captured:** one edited proof video and one
+   higher-scoring observed run exist, but the quantitative validation matrix
+   and metrics-only fixture remain incomplete.
 5. **Game feel — partial:** lamp warmth, dimming, secret-card reveal and Bright
    Idea state exist; reduced-motion and small-screen behavior need fresh visual
    review.

@@ -12,5 +12,13 @@ supabase/.branches/
 *.key
 *.log
 
-# Hackathon demo renders are distributed externally, not committed.
-/media/plotwist-fiber-demo.mp4
+# Video renders are distributed externally, never committed.
+*.mp4
+*.mov
+*.webm
+*.m4v
+*.avi
+*.mkv
+
+# Local capture/contact-sheet artifacts are distributed externally, never committed.
+media/
