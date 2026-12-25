@@ -120,6 +120,8 @@ npm run lint      # biome lint over src/
 npm run build     # vite production build
 npm run generate:showrunner  # regenerate the OpenUI library spec/prompt
 npm run validate:showrunner  # parse and contract-check the fixture with the real OpenUI parser
+npm run validate:livewire    # check the deterministic Livewire validation matrix
+npm run evidence:livewire    # regenerate docs/evidence/livewire-validation-matrix.*
 npm run evaluate:showrunner -- --count 20  # requires local NEBIUS_API_KEY or THESYS_API_KEY
 ```
 
@@ -129,7 +131,9 @@ key at build time; players join anonymously. Livewire also needs a
 SmartSpectra API key entered in host setup before seller consent. The Electron
 host stores it in the operating system's encrypted local storage and the
 Livewire setup sheet includes a **Forget key** action. The key is never committed
-and must not be placed in a `VITE_*` variable or public build. When running the
-Electron host from local files,
+and must not be placed in a `VITE_*` variable or public build. For evidence
+capture, `npm run dev:host -- --livewire-lab --livewire-scenario=<label>` adds an
+explicit **Copy evidence JSON** action; the export is metrics-only and is never
+written to disk automatically. When running the Electron host from local files,
 set `VITE_PLOTWIST_PUBLIC_URL` at build time so buyer QR codes point at the
 public web deployment rather than `file://`.

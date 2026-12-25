@@ -1,11 +1,12 @@
 # Livewire mode — SmartSpectra direction
 
-**Status: first live-camera proof captured; full validation matrix still
-incomplete.** Real SmartSpectra capture has now driven the sales board, but the
-quantitative latency/dropout matrix below is not finished. This document is the
-design and evidence contract for turning plotwist into a Round Two Presage
-SmartSpectra entry. Public copy must distinguish the captured proof from the
-remaining unmeasured cases.
+**Status: first live-camera proof captured; deterministic reducer/stream
+validation matrix passing 10/10; live-camera quantitative capture instrumentation
+added but physical capture matrix still outstanding.** Real SmartSpectra capture
+has driven the sales board. This document is the design and evidence contract
+for turning plotwist into a Round Two Presage SmartSpectra entry. Public copy
+must distinguish deterministic reducer evidence, captured proof, and the
+remaining unmeasured real-camera cases.
 
 ## Premise
 
@@ -231,6 +232,39 @@ For every metric used, record:
 Add reducer tests using scripted event streams before tuning visuals. Add a
 recorded metrics-only replay fixture once the payload shape is proven.
 
+**25 Dec reducer/stream contract update:** the deterministic half of this
+matrix now exists and passes 10/10 scenarios. The reducer is causal: the
+interval leading up to a newly arrived sample is scored under the previous
+talking/expression state, then the new sample applies forward. Signal loss or
+degradation clears the active-charge edge instead of leaving a stale lamp
+state. The generated artifact is
+[docs/evidence/livewire-validation-matrix.md](evidence/livewire-validation-matrix.md)
+([JSON](evidence/livewire-validation-matrix.json)); regenerate it with
+`npm run evidence:livewire` or check it with `npm run validate:livewire`. It
+covers continuous warm talking, neutral speech, a two-second natural pause,
+five-second silence, smiling without speech, one-channel packet dropout,
+stale input after the face leaves frame, degraded framing/low light,
+pre-pitch arming, and pitch-end receipt freeze. These are synthetic reducer
+inputs, not camera evidence; they prove the game contract, not SmartSpectra's
+real-world recognition quality.
+
+Live evidence capture is now instrumented in the Electron host. Run:
+
+```sh
+npm run dev:host -- --livewire-lab --livewire-scenario=five-second-silence
+```
+
+The **Copy evidence JSON** action appears in the framing and receipt flows.
+It copies a metrics-only object containing timestamps, coarse talking state,
+happy-expression confidence, validation events, snapshot outcomes, latency
+and gap statistics. It contains no video, audio, images, landmarks, vitals,
+seller identity, or persistent performance history, and nothing is written to
+disk automatically. Save the pasted JSON, then summarize it with:
+
+```sh
+node scripts/analyze-livewire-evidence.mjs capture.json --out=analysis.md
+```
+
 ## 23 Dec real-camera observations
 
 First successful evidence, all on the Electron host with SmartSpectra SDK 3.5.0
@@ -263,10 +297,13 @@ and telemetry disabled:
   recording were the workarounds. Do not use scripted replay as a substitute
   for live evidence.
 
-Still unmeasured: exact talking-sample coverage, measurement latency, dropout
-statistics, false activation rate, small-screen behavior, Bright Idea unlock,
-and a physical multi-person room test. The proof is sufficient to continue the
-entry; it is not yet the complete validation matrix.
+Still unmeasured against real camera input: exact talking-sample coverage,
+measurement latency distribution, dropout statistics, false activation rate,
+small-screen behavior, Bright Idea unlock, and a physical multi-person room
+test. The reducer contract is now measured deterministically and the host can
+export the missing live metrics; the remaining work is to run the labelled
+capture protocol with a consenting seller. The proof is sufficient to continue
+the entry; it is not yet the complete live-camera validation matrix.
 
 ## Implementation milestones
 
@@ -282,9 +319,11 @@ entry; it is not yet the complete validation matrix.
    overlay, compact live scoreboard, ON AIR transition, unlocked secret cards,
    dead-air dimming and summary receipt. Browser/device visual review is still
    needed.
-4. **Signal proof — first pass captured:** one edited proof video and one
-   higher-scoring observed run exist, but the quantitative validation matrix
-   and metrics-only fixture remain incomplete.
+4. **Signal proof — first pass captured, instrumentation strengthened:** one
+   edited proof video and one higher-scoring observed run exist. The
+   deterministic validation matrix now passes 10/10 reducer/stream scenarios,
+   and the host has an explicit metrics-only evidence export/analysis path.
+   Real-camera quantitative captures remain the remaining evidence gap.
 5. **Game feel — partial:** lamp warmth, dimming, secret-card reveal and Bright
    Idea state exist; reduced-motion and small-screen behavior need fresh visual
    review.

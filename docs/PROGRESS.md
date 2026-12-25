@@ -1233,3 +1233,25 @@ completed with no issues. AI disclosure is set to Fully Autonomous. Public curl
 verification returned HTTP 200 and the page HTML contains the video embed id,
 `presagechallenge`, and the campfire framing. Publication time shown by DEV:
 23 Dec 2026 16:59:48. Do not publish a second entry.
+
+## 2026-12-25 — Livewire validation/evidence strengthening
+
+The deterministic reducer/stream matrix now exists and passes 10/10 scenarios
+(`npm run validate:livewire`; generated artifact in
+`docs/evidence/livewire-validation-matrix.md`). It covers warm/neutral continuous
+speech, natural pauses, deliberate silence, smiling without speech, missing
+expression packets, stale input, degraded framing, pre-pitch arming and
+pitch-end freeze. The work exposed and fixed a causal timing bug: the interval
+leading up to a new sample is now scored under the previous state, then the new
+sample applies forward; lost/degraded input also clears the active-charge edge.
+
+The Electron host gained an explicit operator-controlled evidence mode:
+`npm run dev:host -- --livewire-lab --livewire-scenario=<label>` adds a **Copy
+evidence JSON** action. Export is clipboard-only and metrics-only (coarse
+talking/expression timestamps, validation events, gaps, latency metadata and
+game outcomes), never automatic disk/network persistence.
+`scripts/analyze-livewire-evidence.mjs` summarizes pasted captures. Remote
+Daytona verification: `npm test` 78/78, Biome lint clean, Vite build pass,
+validation matrix 10/10, and the generated markdown artifact is byte-identical
+when regenerated remotely. Real-camera quantitative capture still requires a
+physical camera run; do not present the synthetic matrix as camera evidence.

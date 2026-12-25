@@ -33,8 +33,28 @@ function seconds(ms) {
 	return `${(ms / 1000).toFixed(1)}s`;
 }
 
+async function copyText(text) {
+	if (navigator.clipboard?.writeText) {
+		await navigator.clipboard.writeText(text);
+		return;
+	}
+	const area = document.createElement("textarea");
+	area.value = text;
+	area.style.position = "fixed";
+	area.style.opacity = "0";
+	document.body.append(area);
+	area.select();
+	const copied = document.execCommand("copy");
+	area.remove();
+	if (!copied) throw new Error("Clipboard copy failed");
+}
+
 export function mountLivewirePanel({ onState, onPitchAction } = {}) {
-	const controller = createLivewireController();
+	const query = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+	const labMode = query.has("livewireLab");
+	const controller = createLivewireController({
+		evidenceScenario: query.get("livewireScenario") || "unlabelled-live-capture",
+	});
 	const el = document.createElement("section");
 	el.className = "pt-livewire";
 	el.dataset.open = "false";
@@ -54,7 +74,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 				<label class="pt-livewire__key-label">SmartSpectra API key
 					<input class="pt-livewire__key" type="password" autocomplete="off" spellcheck="false" />
 				</label>
-				<p class="pt-livewire__privacy">Telemetry is disabled. Presage is contacted to validate the key and usage. In the desktop host the key is stored with operating-system encryption and Forget key deletes it; plotwist uses only coarse game state.</p>
+				<p class="pt-livewire__privacy">Telemetry is disabled. Presage is contacted to validate the key and usage. In the desktop host the key is stored with operating-system encryption and Forget key deletes it; plotwist uses only coarse game state. Optional evidence mode exports coarse talking/expression sample metadata only when the operator explicitly copies it.</p>
 				<p class="pt-livewire__error" role="alert" hidden></p>
 				<details class="pt-livewire__diagnostics" hidden><summary>Diagnostics</summary><pre></pre></details>
 				<p class="pt-livewire__desktop-note" hidden>Live camera mode needs the Livewire desktop host. Scripted replay remains available.</p>
@@ -70,7 +90,8 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 				<p class="pt-livewire__lead">Read this aloud before the camera starts.</p>
 				<ul class="pt-livewire__consent-list">
 					<li>Camera video is processed on this computer to detect talking and facial expression.</li>
-					<li>plotwist does not upload or store video, images, landmarks, or physiological time series.</li>
+					<li>plotwist does not upload or store video, images, landmarks, or physiological vital-sign time series.</li>
+					<li>Optional operator evidence mode can export only coarse talking/expression sample metadata, and only when the operator explicitly copies it.</li>
 					<li>Only lamp warmth, dead-air state, and unlocks affect the game.</li>
 					<li>The camera can be stopped whenever it is armed.</li>
 				</ul>
@@ -98,6 +119,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 						<div class="pt-livewire__actions pt-livewire__actions--stack">
 							<button type="button" class="pt-livewire__primary pt-livewire__start-pitch">Start 30-second pitch</button>
 							<button type="button" class="pt-livewire__secondary pt-livewire__stop-setup">Stop camera</button>
+							<button type="button" class="pt-livewire__tertiary pt-livewire__copy-evidence" hidden>Copy evidence JSON</button>
 							<button type="button" class="pt-livewire__tertiary pt-livewire__classic-framing">Use classic mode</button>
 						</div>
 					</div>
@@ -115,6 +137,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 				<div class="pt-livewire__actions">
 					<button type="button" class="pt-livewire__primary pt-livewire__next-seller">Next seller</button>
 					<button type="button" class="pt-livewire__secondary pt-livewire__stop-receipt">Stop camera</button>
+					<button type="button" class="pt-livewire__tertiary pt-livewire__copy-evidence" hidden>Copy evidence JSON</button>
 				</div>
 			</section>
 		</div>`;
@@ -177,6 +200,7 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		secrets: el.querySelector(".pt-livewire__secrets"),
 		nextSeller: el.querySelector(".pt-livewire__next-seller"),
 		stopReceipt: el.querySelector(".pt-livewire__stop-receipt"),
+		copyEvidence: [...el.querySelectorAll(".pt-livewire__copy-evidence")],
 	};
 
 	const pipVideo = pipElement.querySelector("video");
@@ -376,6 +400,10 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 		ui.deadLongest.textContent = seconds(state.longestDeadAirMs);
 		ui.secrets.textContent = `${state.unlockedCards.length}/3`;
 		ui.stopReceipt.textContent = replayMode ? "Stop replay" : "Stop camera";
+		for (const button of ui.copyEvidence) {
+			button.hidden = !labMode;
+			button.disabled = busy || !controller.hasValidationReport();
+		}
 	}
 
 	function renderLauncher(state) {
@@ -485,6 +513,25 @@ export function mountLivewirePanel({ onState, onPitchAction } = {}) {
 	ui.stopReceipt.addEventListener("click", () => {
 		controller.stop().catch(() => {});
 	});
+	for (const button of ui.copyEvidence) {
+		button.addEventListener("click", async () => {
+			const report = controller.validationReport({ includeSamples: true, includeSnapshots: true });
+			if (!report) return;
+			const original = button.textContent;
+			button.disabled = true;
+			try {
+				await copyText(JSON.stringify(report, null, 2));
+				button.textContent = "Evidence copied";
+			} catch {
+				button.textContent = "Copy failed";
+			} finally {
+				setTimeout(() => {
+					button.textContent = original;
+					button.disabled = false;
+				}, 1600);
+			}
+		});
+	}
 	stopButton.addEventListener("click", () => {
 		controller.stop().catch(() => {});
 	});

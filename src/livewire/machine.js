@@ -86,10 +86,13 @@ export function createLivewireMachine(options = {}) {
 		if (at < state.lastAt) throw new Error("Livewire time cannot move backwards");
 		const dt = Math.min(at - state.lastAt, tuning.maxStepMs);
 		state.lastAt = at;
-		if (!state.seenInput || dt <= 0) return;
-		if (state.signal !== "ok" && state.signal !== "replay") return;
+		if (!state.seenInput) return;
 
 		state.smiling = state.happy !== null && state.happy >= tuning.smileThreshold;
+		if (state.signal !== "ok" && state.signal !== "replay") {
+			state.activeCharge = false;
+			return;
+		}
 		if (!state.scoringActive) {
 			state.activeCharge = false;
 			return;
@@ -110,12 +113,14 @@ export function createLivewireMachine(options = {}) {
 			state.currentDeadAirMs = 0;
 		}
 
-		if (state.activeCharge) {
-			state.warmth += tuning.chargePerSecond * (dt / 1000);
-		} else if (state.deadAir) {
-			state.warmth -= tuning.drainPerSecond * (dt / 1000);
-		} else if (state.talking !== null) {
-			state.warmth -= tuning.decayPerSecond * (dt / 1000);
+		if (dt > 0) {
+			if (state.activeCharge) {
+				state.warmth += tuning.chargePerSecond * (dt / 1000);
+			} else if (state.deadAir) {
+				state.warmth -= tuning.drainPerSecond * (dt / 1000);
+			} else if (state.talking !== null) {
+				state.warmth -= tuning.decayPerSecond * (dt / 1000);
+			}
 		}
 		state.warmth = clamp(state.warmth, 0, tuning.maxWarmth);
 		state.peakWarmth = Math.max(state.peakWarmth, state.warmth);
@@ -148,23 +153,31 @@ export function createLivewireMachine(options = {}) {
 			if (!sample || typeof sample !== "object") throw new Error("Livewire input must be an object");
 			const at = sample.at;
 			if (!finiteTime(at)) throw new Error("Livewire input needs a non-negative timestamp");
-			if (sample.signal !== undefined) {
-				if (!SIGNALS.has(sample.signal)) throw new Error("Unknown Livewire signal state");
-				state.signal = sample.signal;
-			} else {
-				state.signal = "ok";
+			if (sample.signal !== undefined && !SIGNALS.has(sample.signal)) throw new Error("Unknown Livewire signal state");
+			if (
+				sample.talking !== undefined &&
+				sample.talking !== null &&
+				typeof sample.talking !== "boolean"
+			) {
+				throw new Error("Livewire talking must be true, false, or null");
 			}
+			if (
+				sample.happy !== undefined &&
+				sample.happy !== null &&
+				(!Number.isFinite(sample.happy) || sample.happy < 0 || sample.happy > 1)
+			) {
+				throw new Error("Livewire happy score must be null or between 0 and 1");
+			}
+
+			if (state.lastAt === null) state.lastAt = at;
+			else advance(at);
+
+			state.signal = sample.signal !== undefined ? sample.signal : "ok";
 			if (sample.talking !== undefined) {
-				if (sample.talking !== null && typeof sample.talking !== "boolean") {
-					throw new Error("Livewire talking must be true, false, or null");
-				}
 				state.talking = sample.talking;
 				state.seenInput = true;
 			}
 			if (sample.happy !== undefined) {
-				if (sample.happy !== null && (!Number.isFinite(sample.happy) || sample.happy < 0 || sample.happy > 1)) {
-					throw new Error("Livewire happy score must be null or between 0 and 1");
-				}
 				state.happy = sample.happy;
 				state.seenInput = true;
 			}
@@ -174,6 +187,7 @@ export function createLivewireMachine(options = {}) {
 		},
 		setSignal(signal, at = state.lastAt ?? 0) {
 			if (!SIGNALS.has(signal)) throw new Error("Unknown Livewire signal state");
+			advance(at);
 			state.signal = signal;
 			advance(at);
 			return snapshot();
@@ -195,12 +209,14 @@ export function createLivewireMachine(options = {}) {
 		},
 		tick(at) {
 			if (!finiteTime(at)) throw new Error("Livewire tick needs a non-negative timestamp");
-			if (
+			const inputWentStale =
 				state.seenInput &&
 				state.lastInputAt !== null &&
 				at - state.lastInputAt > tuning.inputTimeoutMs &&
-				(state.signal === "ok" || state.signal === "replay")
-			) {
+				(state.signal === "ok" || state.signal === "replay");
+			if (inputWentStale) {
+				const lostAt = state.lastInputAt + tuning.inputTimeoutMs;
+				if (state.lastAt !== null && lostAt > state.lastAt) advance(lostAt);
 				state.signal = "lost";
 			}
 			advance(at);

@@ -56,13 +56,13 @@ test("dead air waits for the grace window then drains warmth", () => {
 	const warmed = machine.snapshot().warmth;
 	assert.ok(warmed > 0);
 
-	let snap = feed(machine, { start: 4100, end: 6499, talking: false, happy: 0.1 });
+	let snap = feed(machine, { start: 4100, end: 6500, talking: false, happy: 0.1 });
 	assert.equal(snap.deadAir, false);
-	snap = machine.input({ at: 6500, talking: false, happy: 0.1 });
+	snap = machine.input({ at: 6600, talking: false, happy: 0.1 });
 	assert.equal(snap.deadAir, true);
 	assert.ok(snap.warmth < warmed);
 
-	snap = feed(machine, { start: 6600, end: 9000, talking: false, happy: 0.1 });
+	snap = feed(machine, { start: 6700, end: 9000, talking: false, happy: 0.1 });
 	assert.equal(snap.deadAir, true);
 	assert.ok(snap.warmth < 10);
 });
@@ -82,9 +82,12 @@ test("lost signal freezes warmth instead of fabricating charge or decay", () => 
 	feed(machine, { start: 0, end: 4000, talking: true, happy: 0.8 });
 	const warmed = machine.snapshot().warmth;
 	machine.setSignal("lost", 4100);
+	const frozenAtLoss = machine.snapshot().warmth;
+	assert.ok(frozenAtLoss >= warmed);
 	const frozen = machine.tick(6000);
 	assert.equal(frozen.signal, "lost");
-	assert.equal(frozen.warmth, warmed);
+	assert.equal(frozen.activeCharge, false);
+	assert.equal(frozen.warmth, frozenAtLoss);
 });
 
 test("stale input is marked lost by the freshness timer", () => {
@@ -134,7 +137,7 @@ test("pitch receipt statistics track peak warmth and dead-air stretches", () => 
 	let snap = feed(machine, { start: 4100, end: 7500, talking: false, happy: 0.2 });
 	assert.equal(snap.deadAir, true);
 	assert.equal(snap.deadAirCount, 1);
-	assert.equal(snap.longestDeadAirMs, 1000);
+	assert.equal(snap.longestDeadAirMs, 900);
 	feed(machine, { start: 7600, end: 7700, talking: true, happy: 0.9 });
 	snap = feed(machine, { start: 7800, end: 10300, talking: false, happy: 0.2 });
 	assert.equal(snap.deadAirCount, 2);

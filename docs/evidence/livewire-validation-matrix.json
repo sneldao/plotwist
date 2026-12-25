@@ -1,0 +1,974 @@
+{
+  "schema": "plotwist-livewire-validation-matrix/v1",
+  "evidenceClass": "deterministic reducer validation — synthetic inputs, not camera evidence",
+  "command": "npm run evidence:livewire",
+  "reproduce": "git clone https://github.com/sneldao/plotwist.git && cd plotwist && npm ci && npm run evidence:livewire",
+  "tuning": {
+    "deadAirMs": 2500,
+    "smileThreshold": 0.6,
+    "chargePerSecond": 10,
+    "decayPerSecond": 1.5,
+    "drainPerSecond": 14,
+    "inputTimeoutMs": 1200,
+    "maxStepMs": 5000,
+    "maxWarmth": 100
+  },
+  "cards": [
+    {
+      "id": "snooze-memory",
+      "threshold": 30,
+      "title": "It remembers every snooze."
+    },
+    {
+      "id": "lie-detector",
+      "threshold": 65,
+      "title": "It brightens when you lie to it."
+    },
+    {
+      "id": "afraid-dark",
+      "threshold": 100,
+      "title": "It is afraid of the dark."
+    }
+  ],
+  "passed": true,
+  "scenarioCount": 10,
+  "scenarios": [
+    {
+      "id": "continuous-warm-talking",
+      "title": "Continuous warm talking charges the lamp",
+      "summary": "Thirty seconds of talking with warm expression should reach full charge, unlock all three secrets, and produce no dead air.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 30000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 100,
+        "peakWarmth": 100,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 3,
+        "brightIdeaUnlocked": true,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "peakWarmth",
+          "op": "eq",
+          "value": 100,
+          "actual": 100,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "eq",
+          "value": 100,
+          "actual": 100,
+          "pass": true
+        },
+        {
+          "metric": "deadAirCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "unlockedCount",
+          "op": "eq",
+          "value": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "metric": "brightIdeaUnlocked",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 3000,
+          "warmth": 30,
+          "label": null,
+          "cardId": "snooze-memory",
+          "title": "It remembers every snooze."
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 6500,
+          "warmth": 65,
+          "label": null,
+          "cardId": "lie-detector",
+          "title": "It brightens when you lie to it."
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 10000,
+          "warmth": 100,
+          "label": null,
+          "cardId": "afraid-dark",
+          "title": "It is afraid of the dark."
+        },
+        {
+          "type": "bright-idea-unlocked",
+          "at": 10000,
+          "warmth": 100,
+          "label": null
+        }
+      ]
+    },
+    {
+      "id": "continuous-neutral-speech",
+      "title": "Continuous neutral speech does not charge",
+      "summary": "Talking alone keeps the input alive but must not fabricate warmth when expression stays neutral.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 30000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 0,
+        "peakWarmth": 0,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 0,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": false,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": false,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": null,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "peakWarmth",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "metric": "unlockedCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        }
+      ]
+    },
+    {
+      "id": "natural-two-second-pause",
+      "title": "A natural two-second pause stays inside the grace window",
+      "summary": "A conversational pause shorter than 2.5 seconds should not count as dead air or collapse the performance.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 8000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 56,
+        "peakWarmth": 56,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 1,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "deadAirSeen",
+          "op": "eq",
+          "value": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "metric": "deadAirCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "min",
+          "value": 50,
+          "actual": 56,
+          "pass": true
+        },
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 3000,
+          "warmth": 30,
+          "label": null,
+          "cardId": "snooze-memory",
+          "title": "It remembers every snooze."
+        },
+        {
+          "type": "active-charge-stop",
+          "at": 4000,
+          "warmth": 40,
+          "label": "natural pause"
+        },
+        {
+          "type": "active-charge-start",
+          "at": 6000,
+          "warmth": 37,
+          "label": null
+        }
+      ]
+    },
+    {
+      "id": "deliberate-five-second-silence",
+      "title": "Deliberate five-second silence crosses dead air after grace",
+      "summary": "Silence should become dead air only after the 2.5 second grace window, then drain warmth while it continues.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 9000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 1.4,
+        "peakWarmth": 40,
+        "deadAirCount": 1,
+        "longestDeadAirMs": 2400,
+        "unlockedCount": 1,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": false,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": true,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": 6500,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "deadAirSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "firstDeadAirMs",
+          "op": "within",
+          "value": 6500,
+          "tolerance": 120,
+          "actual": 6500,
+          "pass": true
+        },
+        {
+          "metric": "deadAirCount",
+          "op": "eq",
+          "value": 1,
+          "actual": 1,
+          "pass": true
+        },
+        {
+          "metric": "longestDeadAirMs",
+          "op": "within",
+          "value": 2500,
+          "tolerance": 120,
+          "actual": 2400,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "max",
+          "value": 2,
+          "actual": 1.4,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 3000,
+          "warmth": 30,
+          "label": null,
+          "cardId": "snooze-memory",
+          "title": "It remembers every snooze."
+        },
+        {
+          "type": "active-charge-stop",
+          "at": 4000,
+          "warmth": 40,
+          "label": "deliberate silence"
+        },
+        {
+          "type": "dead-air-start",
+          "at": 6500,
+          "warmth": 35,
+          "label": "deliberate silence"
+        }
+      ]
+    },
+    {
+      "id": "sustained-smile-without-speech",
+      "title": "A smile without speech cannot charge the lamp",
+      "summary": "Expression is a modifier, not a substitute for performance: silence still becomes dead air even with a warm face.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 8000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 0,
+        "peakWarmth": 0,
+        "deadAirCount": 1,
+        "longestDeadAirMs": 5400,
+        "unlockedCount": 0,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": false,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": false,
+        "deadAirSeen": true,
+        "firstActiveChargeMs": null,
+        "firstDeadAirMs": 2500,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "metric": "deadAirSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "peakWarmth",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "unlockedCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "dead-air-start",
+          "at": 2500,
+          "warmth": 0,
+          "label": null
+        }
+      ]
+    },
+    {
+      "id": "expression-packets-drop-out",
+      "title": "Missing expression packets retain the last measured channel",
+      "summary": "SmartSpectra packets can carry one face channel without the other. Missing expression data must not overwrite the last measured state with null.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 7000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 69,
+        "peakWarmth": 69,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 2,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "min",
+          "value": 60,
+          "actual": 69,
+          "pass": true
+        },
+        {
+          "metric": "deadAirCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 3000,
+          "warmth": 30,
+          "label": "expression channel absent",
+          "cardId": "snooze-memory",
+          "title": "It remembers every snooze."
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 6500,
+          "warmth": 65,
+          "label": "expression channel absent",
+          "cardId": "lie-detector",
+          "title": "It brightens when you lie to it."
+        }
+      ]
+    },
+    {
+      "id": "face-leaves-frame-stale-input",
+      "title": "When the face leaves frame, stale input is lost rather than scored",
+      "summary": "If packets stop arriving, the freshness timer marks the signal lost, freezes scoring, and recovers only when fresh input returns.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 5000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 40,
+        "peakWarmth": 40,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 1,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": true,
+        "recoveredSignalSeen": true,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": true,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "lostSignalSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "recoveredSignalSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "warmthFrozenWhileLost",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "finalSignal",
+          "op": "eq",
+          "value": "ok",
+          "actual": "ok",
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "secret-unlocked",
+          "at": 3000,
+          "warmth": 30,
+          "label": "camera input absent",
+          "cardId": "snooze-memory",
+          "title": "It remembers every snooze."
+        },
+        {
+          "type": "active-charge-stop",
+          "at": 3200,
+          "warmth": 31,
+          "label": "camera input absent"
+        },
+        {
+          "type": "signal-change",
+          "at": 3200,
+          "warmth": 31,
+          "label": "camera input absent",
+          "from": "ok",
+          "to": "lost"
+        },
+        {
+          "type": "active-charge-start",
+          "at": 4000,
+          "warmth": 31,
+          "label": "fresh input returns"
+        },
+        {
+          "type": "signal-change",
+          "at": 4000,
+          "warmth": 31,
+          "label": "fresh input returns",
+          "from": "lost",
+          "to": "ok"
+        }
+      ]
+    },
+    {
+      "id": "degraded-low-light-freezes-scoring",
+      "title": "Degraded framing/low light freezes scoring instead of guessing",
+      "summary": "A degraded validation state should neither charge nor drain the lamp; scoring resumes only when the signal is OK again.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 5000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 29,
+        "peakWarmth": 29,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 0,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": true,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": true,
+        "warmthFrozenWhilePaused": false
+      },
+      "checks": [
+        {
+          "metric": "degradedSignalSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "warmthFrozenWhileDegraded",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "min",
+          "value": 25,
+          "actual": 29,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "active-charge-stop",
+          "at": 2000,
+          "warmth": 20,
+          "label": "degraded framing"
+        },
+        {
+          "type": "signal-change",
+          "at": 2000,
+          "warmth": 20,
+          "label": "degraded framing",
+          "from": "ok",
+          "to": "degraded"
+        },
+        {
+          "type": "active-charge-start",
+          "at": 4000,
+          "warmth": 20,
+          "label": "signal recovered"
+        },
+        {
+          "type": "signal-change",
+          "at": 4000,
+          "warmth": 20,
+          "label": "signal recovered",
+          "from": "degraded",
+          "to": "ok"
+        }
+      ]
+    },
+    {
+      "id": "prearmed-camera-does-not-score",
+      "title": "Camera warmup before the pitch does not score",
+      "summary": "The seller can be framed before the clock starts without banking warmth or accumulating dead air.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 5000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 19,
+        "peakWarmth": 19,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 0,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": true,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 3000,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": true
+      },
+      "checks": [
+        {
+          "metric": "warmthFrozenWhilePaused",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "finalWarmth",
+          "op": "min",
+          "value": 15,
+          "actual": 19,
+          "pass": true
+        },
+        {
+          "metric": "deadAirCount",
+          "op": "eq",
+          "value": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "scoring-paused",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": "framing before pitch",
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "scoring-resumed",
+          "at": 3000,
+          "warmth": 0,
+          "label": "pitch starts"
+        },
+        {
+          "type": "active-charge-start",
+          "at": 3000,
+          "warmth": 0,
+          "label": null
+        }
+      ]
+    },
+    {
+      "id": "pitch-end-freezes-the-receipt",
+      "title": "End of pitch freezes the receipt",
+      "summary": "When scoring is disarmed, continued camera input may update status but cannot change the pitch outcome.",
+      "evidenceClass": "deterministic reducer input — not camera evidence",
+      "stepMs": 100,
+      "durationMs": 6000,
+      "passed": true,
+      "final": {
+        "signal": "ok",
+        "finalWarmth": 30,
+        "peakWarmth": 30,
+        "deadAirCount": 0,
+        "longestDeadAirMs": 0,
+        "unlockedCount": 1,
+        "brightIdeaUnlocked": false,
+        "finalActiveCharge": false,
+        "finalSignal": "ok"
+      },
+      "derived": {
+        "activeChargeSeen": true,
+        "deadAirSeen": false,
+        "firstActiveChargeMs": 0,
+        "firstDeadAirMs": null,
+        "lostSignalSeen": false,
+        "recoveredSignalSeen": false,
+        "degradedSignalSeen": false,
+        "warmthFrozenWhileLost": false,
+        "warmthFrozenWhileDegraded": false,
+        "warmthFrozenWhilePaused": true
+      },
+      "checks": [
+        {
+          "metric": "warmthFrozenWhilePaused",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "activeChargeSeen",
+          "op": "eq",
+          "value": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "finalActiveCharge",
+          "op": "eq",
+          "value": false,
+          "actual": false,
+          "pass": true
+        }
+      ],
+      "events": [
+        {
+          "type": "active-charge-start",
+          "at": 0,
+          "warmth": 0,
+          "label": null
+        },
+        {
+          "type": "signal-change",
+          "at": 0,
+          "warmth": 0,
+          "label": null,
+          "from": "offline",
+          "to": "ok"
+        },
+        {
+          "type": "scoring-paused",
+          "at": 3000,
+          "warmth": 30,
+          "label": "pitch ends"
+        }
+      ]
+    }
+  ]
+}

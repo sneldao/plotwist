@@ -6,6 +6,8 @@
 - `npm run lint` — Biome over `src/`
 - `npm run build` — Vite production build
 - `npm run validate:showrunner` — validates the fixture with the real OpenUI parser plus game-contract checks
+- `npm run validate:livewire` — checks the deterministic Livewire reducer/stream matrix
+- `npm run evidence:livewire` — regenerates `docs/evidence/livewire-validation-matrix.*`
 - `deno check supabase/functions/showrunner/index.ts` — Edge Function typecheck
 
 ## Sales rehearsal

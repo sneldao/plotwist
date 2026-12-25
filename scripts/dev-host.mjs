@@ -1,7 +1,11 @@
 import { spawn } from "node:child_process";
 
 const port = 5173;
-const hostUrl = `http://127.0.0.1:${port}/?mode=sell&host=1`;
+const hostUrl = new URL(`http://127.0.0.1:${port}/?mode=sell&host=1`);
+const cliArgs = process.argv.slice(2);
+if (cliArgs.includes("--livewire-lab")) hostUrl.searchParams.set("livewireLab", "1");
+const scenarioArg = cliArgs.find((arg) => arg.startsWith("--livewire-scenario="));
+if (scenarioArg) hostUrl.searchParams.set("livewireScenario", scenarioArg.slice("--livewire-scenario=".length));
 const children = new Set();
 let stopping = false;
 
@@ -45,7 +49,7 @@ try {
 	await waitForServer(`http://127.0.0.1:${port}/`);
 	const electronCommand = process.platform === "win32" ? "electron.cmd" : "electron";
 	run(electronCommand, ["."], {
-		env: { ...process.env, PLOTWIST_HOST_URL: hostUrl },
+		env: { ...process.env, PLOTWIST_HOST_URL: hostUrl.toString() },
 		shell: process.platform === "win32",
 	});
 } catch (error) {

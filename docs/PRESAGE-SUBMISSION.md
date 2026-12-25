@@ -173,6 +173,11 @@ or required for the classic web game.
   user-data storage so the host does not need it re-entered every run. It can
   be deleted with **Forget key**. It is not written to git, the static web
   bundle, Supabase or any remote plotwist service.
+- **Evidence export is explicit:** optional operator lab mode can copy a
+  metrics-only JSON evidence report (timestamps, coarse talking/expression
+  metadata, validation events, latency/gap statistics and game outcomes). It
+  contains no video, audio, images, landmarks, vitals, seller identity or
+  performance history, and nothing is written to disk automatically.
 - **Derived game-state retention:** pitch receipts are transient UI state in
   this submission. plotwist does not save a seller performance history.
 - **Scope:** performance instrumentation only. The app does not diagnose,
@@ -182,9 +187,13 @@ or required for the classic web game.
 ### Known Limits
 
 - The video proof is a trimmed edit, not represented as an uncut capture.
-- The first quantitative validation matrix is incomplete: exact talking-sample
-  coverage, measurement latency, dropout rate and false activation rate still
-  need instrumentation.
+- The deterministic reducer/stream validation matrix now passes 10/10
+  scenarios (`npm run validate:livewire`; artifact in `docs/evidence/`). It is
+  synthetic game-contract evidence, not camera evidence.
+- Exact real-camera talking-sample coverage, measurement latency distribution,
+  dropout rate and false activation rate still need labelled physical captures
+  with a consenting seller. The Electron host now has the metrics-only export
+  and analysis path needed to produce those measurements.
 - Livewire has not yet been tested with a full physical audience.
 - Screen recording can compete with camera throughput on a small laptop; using
   native OS recording or a lower device scale factor is recommended when making

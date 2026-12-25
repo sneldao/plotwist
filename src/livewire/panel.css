@@ -606,3 +606,7 @@
 		transition: none;
 	}
 }
+
+.pt-livewire__copy-evidence[hidden] {
+	display: none;
+}

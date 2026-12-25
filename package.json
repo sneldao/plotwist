@@ -14,7 +14,9 @@
     "validate:showrunner": "node scripts/validate-showrunner-program.mjs",
     "start:host": "npm run build && electron .",
     "test": "node --test tests/*.test.js tests/*.test.mjs",
-    "verify:fiber-e2e": "node --env-file=.env.local scripts/fiber-e2e-demo.mjs"
+    "verify:fiber-e2e": "node --env-file=.env.local scripts/fiber-e2e-demo.mjs",
+    "validate:livewire": "node scripts/livewire-validation-matrix.mjs --check",
+    "evidence:livewire": "node scripts/livewire-validation-matrix.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
